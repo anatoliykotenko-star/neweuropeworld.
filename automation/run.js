@@ -456,7 +456,7 @@ async function pickNews(items, want) {
 /* some publishers refuse requests that do not look like a feed reader */
 const FEED_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0; +' + (SITE_URL || 'https://neweuropeworld.duckdns.org') + ')', 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' };
 async function taskFeeds() {
-  for (const feed of (CFG.news && CFG.news.feeds) || []) {
+  for (const feed of ((CFG.news && CFG.news.feeds) || []).concat((CFG.news && CFG.news.feedsTest) || [])) {
     try { const r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) }); log('feed', feed.name, r.status, r.ok ? S.feedItems(await r.text()).length + ' items' : ''); }
     catch (e) { log('feed', feed.name, e.message); }
   }
