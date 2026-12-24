@@ -364,7 +364,7 @@ async function taskBot() {
       } catch (e) { log('update', up.update_id, e.message); }
     }
   }
-  if ((state.reformat || 0) < 1) {
+  if ((state.reformat || 0) < 2) {
     for (const [mid, pid] of Object.entries(state.posted || {})) {
       const post = site.posts.find(p => p.id === pid);
       if (!post) continue;
@@ -372,7 +372,7 @@ async function taskBot() {
       await tg('editMessageText', Object.assign({ chat_id: NEWS_CHANNEL, message_id: Number(mid), text: str(msg.text, 4096), disable_web_page_preview: true }, msg.entities.length ? { entities: msg.entities } : {}))
         .then(() => log('reformatted channel post', mid)).catch(e => log('reformat', mid, e.message));
     }
-    state.reformat = 1; stateDirty = true;
+    state.reformat = 2; stateDirty = true;
   }
   if (!state.unsentSeeded) {
     /* items the bot approved before it could post to the channel (published before this check existed) */
@@ -418,7 +418,8 @@ async function taskNews() {
   const seen = new Set(state.seen), kw = (cfg.keywords || []).map(k => k.toLowerCase()), fresh = [];
   for (const feed of cfg.feeds || []) {
     try {
-      const r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) });
+      let r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) });
+      if (r.status === 406) r = await fetch(feed.url, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'] }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) { log('feed', feed.name, r.status); continue; }
       for (const it of S.feedItems(await r.text())) {
         if (seen.has(it.link)) continue;
