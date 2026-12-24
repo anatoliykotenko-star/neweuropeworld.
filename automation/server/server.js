@@ -481,13 +481,15 @@ async function sendToTelegram(p) {
 }
 
 /* ---------------- Claude ---------------- */
-async function claude(content_, maxTokens) {
+/* task: a name from ai.tasks in config.json ('pick', 'translate') with its own model and effort; everything else uses ai.model */
+async function claude(content_, maxTokens, task) {
+  const ai = CFG.ai || {}, own = (task && ai.tasks && ai.tasks[task]) || {};
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw fail('ai_disabled', 'Не задан ANTHROPIC_API_KEY');
   const r = await fetchWithTimeout((process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '') + '/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: (CFG.ai && CFG.ai.model) || 'claude-sonnet-5-5', max_tokens: maxTokens || 1200, messages: [{ role: 'user', content: content_ }] }),
+    body: JSON.stringify(Object.assign({ model: own.model || ai.model || 'claude-sonnet-5-5', max_tokens: maxTokens || 1200, messages: [{ role: 'user', content: content_ }] }, own.effort ? { output_config: { effort: own.effort } } : {})),
   }, 90000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw fail('ai_error', (j.error && j.error.message) || 'Ошибка Claude API', 502);
@@ -553,7 +555,7 @@ async function trStrings(lang, strings) {
   for (const b of batches) {
     const prompt = 'Translate each string of the JSON array below from Russian into ' + TR_NAME[lang] + '.\n' + TR_RULES.replace('{PART}', TR_PART[lang]) +
       'Return only a JSON array of exactly ' + b.length + ' strings, translation i for source string i, in the same order.\n\n' + JSON.stringify(b);
-    const r = looseArray(await claude(prompt, 8000));
+    const r = looseArray(await claude(prompt, 16000, 'translate'));
     if (!Array.isArray(r) || r.length !== b.length || r.some(x => typeof x !== 'string')) throw fail('ai_format', 'Claude вернул перевод не той длины', 502);
     out.push(...r.map(x => x.trim()));
   }

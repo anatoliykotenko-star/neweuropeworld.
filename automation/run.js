@@ -463,7 +463,7 @@ async function pickNews(items, want) {
   const list = items.map((it, i) => i + '. [' + it.feed + '] ' + it.title + (it.text ? ' - ' + str(it.text, 200) : ''));
   try {
     const t = await S.claude(NEWS_PICK + '\n\nУже опубликовано недавно:\n' + (recent.join('\n') || '-') + '\n\nКандидаты:\n' + list.join('\n') +
-      '\n\nВерни только JSON-массив подходящих, по убыванию важности: [{"i":номер,"score":0-10}].', 1500);
+      '\n\nВерни только JSON-массив подходящих, по убыванию важности: [{"i":номер,"score":0-10}].', 6000, 'pick');
     const a = t.indexOf('['), b = t.lastIndexOf(']');
     const arr = JSON.parse(t.slice(a, b + 1));
     const out = [], used = new Set();

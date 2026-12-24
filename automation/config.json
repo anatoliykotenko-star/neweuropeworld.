@@ -3,7 +3,11 @@
   "siteUrl": "https://neweuropeworld.duckdns.org",
   "userAgent": "EhreUndTreueSite/1.0 (+https://neweuropeworld.duckdns.org)",
   "ai": {
-    "model": "claude-sonnet-5-5"
+    "model": "claude-sonnet-5-5",
+    "tasks": {
+      "pick": { "model": "claude-haiku-5-5", "effort": "medium" },
+      "translate": { "model": "claude-haiku-5-5", "effort": "medium" }
+    }
   },
   "translate": {
     "enabled": true
