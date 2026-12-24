@@ -153,24 +153,29 @@ function findUser(arg) {
   return Object.values(state.users).find(u => (u.username || '').toLowerCase() === a || String(u.id) === a) || null;
 }
 
-/* the card shows the post exactly as it will appear in the channel, then where it came from */
-function approvalText(d) {
-  const post = S.tgText({ kind: 'news', mark: d.mark, title: d.title, body: d.body || [], tags: d.tags || [] });
-  return [d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение', '━━━━━━━━━━', post, '━━━━━━━━━━',
-    d.source && d.source.url ? 'Источник: ' + (d.source.name || '') + '\n' + d.source.url : ''].filter(Boolean).join('\n\n');
+/* the card shows the post exactly as it will appear in the channel, with the same clickable signature */
+const CARD_HINT = 'Чтобы поправить текст, ответьте на это сообщение исправленным вариантом.';
+function card(d, tail) {
+  const msg = S.tgMessage({ kind: 'news', mark: d.mark, title: d.title, body: d.body || [], tags: d.tags || [] });
+  const head = (d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение') + '\n\n━━━━━━━━━━\n\n';
+  const text = head + msg.text + '\n\n━━━━━━━━━━\n\n' + tail;
+  const entities = msg.entities.map(e => Object.assign({}, e, { offset: e.offset + head.length }));
+  return { text: str(text, 4000), entities: entities.filter(e => e.offset + e.length <= 4000) };
 }
+const approvalText = d => card(d, '').text;
 const cardKb = d => ({ inline_keyboard: [[{ text: '✅ Опубликовать', callback_data: 'D:ok:' + d.id }, { text: '❌ Отклонить', callback_data: 'D:no:' + d.id }]] });
 async function sendForApproval(d) {
   d.msgs = [];
   for (const u of approvers()) {
-    try { const m = await say(u.id, approvalText(d) + '\n\nЧтобы поправить текст, ответьте на это сообщение исправленным вариантом.', { reply_markup: cardKb(d) }); d.msgs.push([u.id, m.message_id]); }
+    try { const c = card(d, CARD_HINT); const m = await say(u.id, c.text, { reply_markup: cardKb(d), entities: c.entities }); d.msgs.push([u.id, m.message_id]); }
     catch (e) { log('approval to', u.id, e.message); }
   }
   return d.msgs.length;
 }
 async function refreshCards(d, mark) {
   for (const [chat, mid] of d.msgs || []) {
-    await tg('editMessageText', Object.assign({ chat_id: chat, message_id: mid, text: str(approvalText(d) + (mark ? '\n\n' + mark : '\n\nЧтобы поправить текст, ответьте на это сообщение исправленным вариантом.'), 4000), disable_web_page_preview: true },
+    const c = card(d, mark || CARD_HINT);
+    await tg('editMessageText', Object.assign({ chat_id: chat, message_id: mid, text: c.text, entities: c.entities, disable_web_page_preview: true },
       mark ? {} : { reply_markup: cardKb(d) })).catch(e => { if (!/not modified/.test(e.message)) log('edit card', e.message); });
   }
 }
@@ -251,10 +256,26 @@ async function onChannelPost(m) {
   log('imported channel post', id);
 }
 
+async function relayToOwner(m, u, isNew) {
+  const owners = Object.values(state.users).filter(x => x.role === 'owner');
+  state.fb = state.fb || {};
+  for (const o of owners) {
+    try {
+      const head = await say(o.id, '💬 Сообщение от ' + nameOf(u) + (u.username ? ' @' + u.username : '') + ' (id ' + u.id + ')' + (isNew ? ', пишет впервые' : '') + '. Чтобы ответить, ответьте на пересланное сообщение ниже.');
+      const fwd = await tg('forwardMessage', { chat_id: o.id, from_chat_id: m.chat.id, message_id: m.message_id });
+      state.fb[o.id + ':' + fwd.message_id] = m.chat.id;
+      state.fb[o.id + ':' + head.message_id] = m.chat.id;
+    } catch (e) { log('relay', e.message); }
+  }
+  const keys = Object.keys(state.fb);
+  if (keys.length > 2000) for (const k of keys.slice(0, keys.length - 2000)) delete state.fb[k];
+  if (!u.thanked) { u.thanked = true; await say(m.chat.id, 'Спасибо! Сообщение передано редакции. Ответ придёт сюда же.'); }
+}
+
 function helpText(u) {
   const r = roleOf(u);
   const site = SITE_URL ? ' (' + SITE_URL + ')' : '';
-  if (r === 'member' || !r) return 'Здравствуйте! Это бот сайта Ehre und Treue' + site + '.\n\nРедакторов назначает владелец сайта. Когда он это сделает, здесь появятся новости на одобрение.\n\nБот отвечает не сразу, а примерно в течение 10-15 минут.';
+  if (r === 'member' || !r) return 'Здравствуйте! Это бот New Europe: Ehre und Treue, New Europe News, Extrema dies Europae, New Europe Meme' + site + '.\n\nНапишите сюда сообщение, и редакция его получит. Ответ придёт в этот же чат.';
   const lines = ['Вы ' + (r === 'owner' ? 'владелец' : 'редактор') + ' сайта' + site + '.', '',
     'Новости, которые бот находит сам, приходят сюда с кнопками «Опубликовать» и «Отклонить». После одобрения новость появляется на сайте (с переводом на все языки) и в канале ' + NEWS_CHANNEL + '.', '',
     'Как прислать свою новость: напишите её сюда обычным сообщением. Первый абзац станет заголовком. Флаг-эмодзи в начале и хэштеги в конце сохранятся.',
@@ -262,7 +283,7 @@ function helpText(u) {
     '/status - что происходит, сколько новостей найдено сегодня',
     '/news - поискать новости прямо сейчас',
     '/delete ссылка - снять новость с сайта (ссылка на неё на сайте или в канале)'];
-  if (r === 'owner') lines.push('', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
+  if (r === 'owner') lines.push('', 'Сообщения читателей бот пересылает сюда. Чтобы ответить читателю, ответьте на пересланное сообщение.', '', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
   lines.push('', 'Бот отвечает примерно в течение 10-15 минут: он просыпается по расписанию.');
   return lines.join('\n');
 }
@@ -272,12 +293,16 @@ async function onPrivate(m) {
   const r = roleOf(u);
   const chat = m.chat.id;
   const text = String(m.text || m.caption || '').trim();
-  if (isNew && r === 'member') {
-    for (const o of Object.values(state.users).filter(x => x.role === 'owner')) await say(o.id, 'Новый участник: ' + nameOf(u) + (u.username ? ' (@' + u.username + ')' : '') + '.\nСделать редактором: /add ' + (u.username ? '@' + u.username : u.id)).catch(() => {});
-  }
   if (!r) return;
-  if (!text) return say(chat, 'Пришлите текст сообщением.');
   const cmd = /^\/(\w+)(?:@\w+)?\s*([\s\S]*)$/.exec(text);
+  /* the bot is also the contact bot: whatever a reader writes goes to the owner, who can answer by replying */
+  if (!isEditor(u) && !(cmd && ['start', 'help'].includes(cmd[1].toLowerCase()))) return relayToOwner(m, u, isNew);
+  if (isEditor(u) && m.reply_to_message && state.fb && state.fb[chat + ':' + m.reply_to_message.message_id]) {
+    const to = state.fb[chat + ':' + m.reply_to_message.message_id];
+    try { await tg('copyMessage', { chat_id: to, from_chat_id: chat, message_id: m.message_id }); return say(chat, '✉️ Ответ отправлен.', { reply_to_message_id: m.message_id }); }
+    catch (e) { return say(chat, 'Не удалось отправить ответ: ' + e.message.replace(/^copyMessage: /, '')); }
+  }
+  if (!text) return say(chat, 'Пришлите текст сообщением.');
   if (cmd) {
     const name = cmd[1].toLowerCase(), arg = cmd[2].trim();
     if (name === 'start' || name === 'help') return say(chat, helpText(u));
@@ -363,6 +388,10 @@ async function taskBot() {
         else if (up.message && up.message.chat && up.message.chat.type === 'private' && up.message.from && !up.message.from.is_bot) await onPrivate(up.message);
       } catch (e) { log('update', up.update_id, e.message); }
     }
+  }
+  if ((state.cardsV || 0) < 2) {                                   /* cards already sent get the current look */
+    for (const d of state.drafts) await refreshCards(d);
+    state.cardsV = 2; stateDirty = true;
   }
   if ((state.reformat || 0) < 2) {
     for (const [mid, pid] of Object.entries(state.posted || {})) {
