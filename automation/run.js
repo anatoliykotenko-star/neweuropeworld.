@@ -1,0 +1,514 @@
+#!/usr/bin/env node
+/*
+ * Automation of the static site on GitHub Pages. GitHub Actions runs it on a schedule
+ * (.github/workflows/automation.yml); there is no server, so every run does its work and exits.
+ *
+ *   channels   subscriber counts and the last post of every channel, from the public t.me pages
+ *   bot        reads what was sent to the site bot since the last run: approvals, editors' news,
+ *              owner commands, posts written by hand in the news channel
+ *   news       finds fresh news in RSS feeds, formats it with Claude, sends it to editors for approval
+ *   translate  translates new news items and the chapters of the book into the six site languages
+ *
+ * The site data lives in the <script id="data"> block of index.html; changes are recorded as
+ * operations, so they can be replayed on a newer index.html if someone pushed meanwhile.
+ * The bot's own state (update offset, drafts, editors) is kept encrypted in automation/state.enc
+ * with a key derived from the bot token, because the repository is public.
+ *
+ * Environment: TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY, OWNER_TELEGRAM_USERNAME (all optional),
+ * TASKS (comma list, default: bot,news,translate), NO_GIT=1 for local tests,
+ * TELEGRAM_API, TME_BASE, ANTHROPIC_BASE_URL for tests against a mock.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const HERE = __dirname;
+const REPO = path.resolve(HERE, '..');
+const INDEX = path.join(REPO, 'index.html');
+const STATE_FILE = path.join(HERE, 'state.enc');
+const S = require('./server/server.js');
+const C = S.C;
+const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
+const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+const AI = !!process.env.ANTHROPIC_API_KEY;
+const OWNER = (process.env.OWNER_TELEGRAM_USERNAME || '').trim().replace(/^@/, '').toLowerCase();
+const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
+const TME = (process.env.TME_BASE || 'https://t.me').replace(/\/$/, '');
+const NO_GIT = process.env.NO_GIT === '1';
+const TASKS = new Set((process.env.TASKS || 'bot,news,translate').split(',').map(s => s.trim()).filter(Boolean));
+const T0 = Date.now();
+const TR_BUDGET_MS = Number(process.env.TR_BUDGET_MS || 7 * 60000);
+const TR_ORDER = ['en', 'de', 'uk', 'fr', 'it', 'isv'];
+const NEWS_CHANNEL = ((CFG.telegram && CFG.telegram.channels && CFG.telegram.channels.news) || '@NewEuropeNews').trim();
+const SITE_URL = (CFG.siteUrl || '').replace(/\/$/, '');
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+const today = () => new Date().toISOString().slice(0, 10);
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+const safeUrl = u => { u = String(u || '').trim(); return /^https?:\/\/[^\s<>"']+$/i.test(u) && u.length < 2000 ? u : ''; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------------- site data in index.html ---------------- */
+const DATA_RE = /(<script type="application\/json" id="data">)([\s\S]*?)(<\/script>)/;
+function readSite() {
+  const m = DATA_RE.exec(fs.readFileSync(INDEX, 'utf8'));
+  if (!m) throw new Error('index.html: data block not found');
+  return JSON.parse(m[2]);
+}
+const safeJSON = o => JSON.stringify(o).replace(/</g, '\\u003c');
+function writeSite(c) {
+  const html = fs.readFileSync(INDEX, 'utf8');
+  fs.writeFileSync(INDEX, html.replace(DATA_RE, (a, b, x, e) => b + safeJSON(c) + e));
+}
+let site = readSite();
+const ops = [];
+function op(o) { ops.push(o); applyOp(site, o); }
+function applyOp(c, o) {
+  if (o.op === 'channels') {
+    for (const ch of (c.site && c.site.channels) || []) if (o.data[ch.link]) Object.assign(ch, o.data[ch.link]);
+  } else if (o.op === 'add') {
+    c.posts = c.posts.filter(p => p.id !== o.post.id);
+    c.posts.push(JSON.parse(JSON.stringify(o.post)));
+  } else if (o.op === 'remove') {
+    c.posts = c.posts.filter(p => p.id !== o.id);
+  } else if (o.op === 'i18n') {
+    const p = c.posts.find(x => x.id === o.id);
+    if (!p) return;
+    p.i18n = p.i18n || {};
+    if (o.n == null) {
+      if (S.trHash(S.trSource(p)) !== o.t._h) return;                 /* the text changed meanwhile */
+      const keep = p.i18n[o.lang] && p.i18n[o.lang].chapters;
+      p.i18n[o.lang] = Object.assign({}, o.t, keep ? { chapters: keep } : {});
+    } else {
+      const ch = p.chapters && p.chapters[o.n];
+      if (!ch || S.trHash(S.chapSource(ch)) !== o.t._h) return;
+      const t = p.i18n[o.lang] = p.i18n[o.lang] || {};
+      t.chapters = Array.isArray(t.chapters) ? t.chapters : [];
+      while (t.chapters.length < p.chapters.length) t.chapters.push(null);
+      t.chapters[o.n] = o.t;
+    }
+  }
+}
+const newsName = () => ((site.site && site.site.channels) || []).map(c => c.name).find(n => /news/i.test(n)) || 'New Europe News';
+
+/* ---------------- encrypted bot state ---------------- */
+const KEY = TOKEN ? crypto.createHash('sha256').update('eut-automation-state:' + TOKEN).digest() : null;
+function freshState() { return { v: 1, offset: 0, users: {}, drafts: [], seen: [], sent: [], posted: {}, auto: { day: '', found: 0 }, lastNews: 0, forceNews: false, cmds: false }; }
+function loadState() {
+  if (!KEY || !fs.existsSync(STATE_FILE)) return freshState();
+  try {
+    const b = Buffer.from(fs.readFileSync(STATE_FILE, 'utf8').trim(), 'base64');
+    const d = crypto.createDecipheriv('aes-256-gcm', KEY, b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return Object.assign(freshState(), JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')));
+  } catch (e) {
+    log('state: cannot be read with this bot token, starting fresh');
+    return freshState();
+  }
+}
+let state = loadState();
+let stateDirty = false;
+function saveState() {
+  if (!KEY) return;
+  state.drafts = state.drafts.slice(0, 100);
+  state.seen = state.seen.slice(-3000);
+  state.sent = state.sent.slice(-500);
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
+  const body = Buffer.concat([c.update(JSON.stringify(state), 'utf8'), c.final()]);
+  fs.writeFileSync(STATE_FILE, Buffer.concat([iv, c.getAuthTag(), body]).toString('base64') + '\n');
+}
+
+/* ---------------- Telegram ---------------- */
+async function tg(method, payload) {
+  const r = await fetch(TG + '/bot' + TOKEN + '/' + method, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}), signal: AbortSignal.timeout(40000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) { const e = new Error(method + ': ' + (j.description || 'HTTP ' + r.status)); e.code = j.error_code; throw e; }
+  return j.result;
+}
+const say = (chat, text, extra) => tg('sendMessage', Object.assign({ chat_id: chat, text: str(text, 4000), disable_web_page_preview: true }, extra || {}));
+const nameOf = u => (u && (u.name || (u.username ? '@' + u.username : 'id ' + u.id))) || '?';
+
+function roleOf(u) {
+  if (!u || u.blocked) return null;
+  return u.role === 'owner' ? 'owner' : u.role === 'editor' ? 'editor' : 'member';
+}
+const isEditor = u => ['owner', 'editor'].includes(roleOf(u));
+const approvers = () => Object.values(state.users).filter(isEditor);
+function touchUser(from) {
+  const id = String(from.id);
+  const isNew = !state.users[id];
+  const u = state.users[id] = Object.assign(state.users[id] || { id: from.id, role: 'member', since: Date.now() },
+    { username: str(from.username, 64), name: str([from.first_name, from.last_name].filter(Boolean).join(' '), 80) });
+  const ownerTaken = Object.values(state.users).some(x => x.role === 'owner');
+  if (!ownerTaken && OWNER && u.username.toLowerCase() === OWNER) u.role = 'owner';
+  return { u, isNew };
+}
+function findUser(arg) {
+  const a = String(arg || '').trim().replace(/^@/, '').toLowerCase();
+  if (!a) return null;
+  return Object.values(state.users).find(u => (u.username || '').toLowerCase() === a || String(u.id) === a) || null;
+}
+
+function approvalText(d) {
+  return [d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение', (d.mark ? d.mark + ' ' : '') + d.title, (d.body || []).join('\n\n'),
+    d.source && d.source.url ? 'Источник: ' + (d.source.name || '') + '\n' + d.source.url : ''].filter(Boolean).join('\n\n');
+}
+const cardKb = d => ({ inline_keyboard: [[{ text: '✅ Опубликовать', callback_data: 'D:ok:' + d.id }, { text: '❌ Отклонить', callback_data: 'D:no:' + d.id }]] });
+async function sendForApproval(d) {
+  d.msgs = [];
+  for (const u of approvers()) {
+    try { const m = await say(u.id, approvalText(d) + '\n\nЧтобы поправить текст, ответьте на это сообщение исправленным вариантом.', { reply_markup: cardKb(d) }); d.msgs.push([u.id, m.message_id]); }
+    catch (e) { log('approval to', u.id, e.message); }
+  }
+  return d.msgs.length;
+}
+async function refreshCards(d, mark) {
+  for (const [chat, mid] of d.msgs || []) {
+    await tg('editMessageText', Object.assign({ chat_id: chat, message_id: mid, text: str(approvalText(d) + (mark ? '\n\n' + mark : '\n\nЧтобы поправить текст, ответьте на это сообщение исправленным вариантом.'), 4000), disable_web_page_preview: true },
+      mark ? {} : { reply_markup: cardKb(d) })).catch(e => { if (!/not modified/.test(e.message)) log('edit card', e.message); });
+  }
+}
+
+/* a news item on the site and in the channel */
+async function publish(d, byName) {
+  const post = { id: d.id, kind: 'news', title: str(d.title, 400), mark: str(d.mark, 40), body: (d.body || []).slice(0, 12).map(x => str(x, 3000)), date: today(),
+    source: d.source && safeUrl(d.source.url) ? { name: str(d.source.name, 200), url: safeUrl(d.source.url) } : { name: newsName(), url: '' }, tags: (d.tags || []).slice(0, 8).map(t => str(t, 60)) };
+  let note = '';
+  try {
+    const m = await tg('sendMessage', { chat_id: NEWS_CHANNEL, text: str(S.tgText(post), 4096), disable_web_page_preview: true });
+    state.sent.push(m.message_id);
+    state.posted[m.message_id] = post.id;
+    if (!post.source.url) post.source = { name: newsName(), url: 'https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/' + m.message_id };
+  } catch (e) {
+    note = '\n⚠️ В канал не отправлено: ' + e.message.replace(/^sendMessage: /, '') + '. Проверьте, что бот - администратор ' + NEWS_CHANNEL + ' с правом публикации.';
+    log('channel post failed', e.message);
+  }
+  op({ op: 'add', post });
+  state.drafts = state.drafts.filter(x => x.id !== d.id);
+  return note;
+}
+
+/* ---------------- incoming updates ---------------- */
+async function onCallback(q) {
+  const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text: text || '' }).catch(() => {});
+  const m = /^D:(ok|no):([\w-]{1,40})$/.exec(q.data || '');
+  if (!m) return answer();
+  const u = state.users[String(q.from.id)] || touchUser(q.from).u;
+  if (!isEditor(u)) return answer('Нет прав редактора');
+  const d = state.drafts.find(x => x.id === m[2]);
+  if (!d) return answer('Уже обработано');
+  let mark;
+  if (m[1] === 'ok') {
+    const note = await publish(d, nameOf(u));
+    mark = '✅ Опубликовал(а): ' + nameOf(u) + note;
+  } else {
+    state.drafts = state.drafts.filter(x => x !== d);
+    mark = '❌ Отклонил(а): ' + nameOf(u);
+  }
+  await answer(m[1] === 'ok' ? 'Опубликовано' : 'Отклонено');
+  await refreshCards(d, mark);
+}
+
+async function onChannelPost(m) {
+  if (CFG.telegram && CFG.telegram.importNewsChannel === false) return;
+  if (String(m.chat.username || '').toLowerCase() !== NEWS_CHANNEL.replace(/^@/, '').toLowerCase()) return;
+  if (state.sent.includes(m.message_id)) return;                       /* our own post */
+  const text = m.text || m.caption || '';
+  const p = text && C.parseChannelPost(text);
+  if (!p || !p.title) return;
+  const id = 'tg' + m.message_id;
+  if (site.posts.some(x => x.id === id || (x.kind === 'news' && x.title === p.title))) return;
+  op({ op: 'add', post: { id, kind: 'news', title: p.title, mark: p.mark, body: p.body, date: new Date((m.date || Date.now() / 1000) * 1000).toISOString().slice(0, 10),
+    source: { name: newsName(), url: 'https://t.me/' + m.chat.username + '/' + m.message_id }, tags: p.tags } });
+  log('imported channel post', id);
+}
+
+function helpText(u) {
+  const r = roleOf(u);
+  const site = SITE_URL ? ' (' + SITE_URL + ')' : '';
+  if (r === 'member' || !r) return 'Здравствуйте! Это бот сайта Ehre und Treue' + site + '.\n\nРедакторов назначает владелец сайта. Когда он это сделает, здесь появятся новости на одобрение.\n\nБот отвечает не сразу, а примерно в течение 10-15 минут.';
+  const lines = ['Вы ' + (r === 'owner' ? 'владелец' : 'редактор') + ' сайта' + site + '.', '',
+    'Новости, которые бот находит сам, приходят сюда с кнопками «Опубликовать» и «Отклонить». После одобрения новость появляется на сайте (с переводом на все языки) и в канале ' + NEWS_CHANNEL + '.', '',
+    'Как прислать свою новость: напишите её сюда обычным сообщением. Первый абзац станет заголовком. Флаг-эмодзи в начале и хэштеги в конце сохранятся.',
+    'Как поправить текст на одобрении: ответьте на карточку исправленным вариантом.', '',
+    '/status - что происходит, сколько новостей найдено сегодня',
+    '/news - поискать новости прямо сейчас',
+    '/delete ссылка - снять новость с сайта (ссылка на неё на сайте или в канале)'];
+  if (r === 'owner') lines.push('', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
+  lines.push('', 'Бот отвечает примерно в течение 10-15 минут: он просыпается по расписанию.');
+  return lines.join('\n');
+}
+
+async function onPrivate(m) {
+  const { u, isNew } = touchUser(m.from);
+  const r = roleOf(u);
+  const chat = m.chat.id;
+  const text = String(m.text || m.caption || '').trim();
+  if (isNew && r === 'member') {
+    for (const o of Object.values(state.users).filter(x => x.role === 'owner')) await say(o.id, 'Новый участник: ' + nameOf(u) + (u.username ? ' (@' + u.username + ')' : '') + '.\nСделать редактором: /add ' + (u.username ? '@' + u.username : u.id)).catch(() => {});
+  }
+  if (!r) return;
+  if (!text) return say(chat, 'Пришлите текст сообщением.');
+  const cmd = /^\/(\w+)(?:@\w+)?\s*([\s\S]*)$/.exec(text);
+  if (cmd) {
+    const name = cmd[1].toLowerCase(), arg = cmd[2].trim();
+    if (name === 'start' || name === 'help') return say(chat, helpText(u));
+    if (!isEditor(u)) return say(chat, 'Эта команда доступна редакторам.');
+    if (name === 'status') {
+      const day = today(), found = state.auto.day === day ? state.auto.found : 0;
+      const ch = ((site.site && site.site.channels) || []).map(c => c.name + ': ' + (c.subs || '?')).join('\n');
+      return say(chat, ['Новостей найдено сегодня: ' + found + ' из ' + ((CFG.news && CFG.news.dailyLimit) || 10), 'Ждут одобрения: ' + state.drafts.length,
+        'Поиск новостей: ' + (AI ? 'включён, раз в час' : 'выключен, не задан ключ Claude API'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch].join('\n'));
+    }
+    if (name === 'news') {
+      if (!AI) return say(chat, 'Поиск новостей выключен: в настройках не задан ключ Claude API.');
+      state.forceNews = true;
+      return say(chat, 'Ищу новости. Карточки придут через минуту-другую.');
+    }
+    if (name === 'delete') {
+      if (!arg) return say(chat, 'Пришлите ссылку на пост в канале или часть заголовка: /delete https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/123');
+      const mm = /t\.me\/\w+\/(\d+)/.exec(arg);
+      const news = site.posts.filter(p => p.kind === 'news');
+      let found = [];
+      if (mm) found = news.filter(p => p.id === state.posted[mm[1]] || p.id === 'tg' + mm[1] || (p.source && (p.source.url || '').endsWith('/' + mm[1]) && /t\.me\//.test(p.source.url)));
+      else found = news.filter(p => p.id === arg || p.title.toLowerCase().includes(arg.toLowerCase()));
+      if (found.length > 1) return say(chat, 'Подходит несколько новостей:\n' + found.slice(0, 8).map(p => '- ' + p.title).join('\n') + '\nУточните заголовок.');
+      const post = found[0];
+      if (!post) return say(chat, 'Не нашёл такую новость. Пришлите ссылку на пост в канале или часть заголовка.');
+      op({ op: 'remove', id: post.id });
+      return say(chat, 'Снято с сайта: ' + post.title + '\nПост в канале, если он есть, удалите в Telegram вручную.');
+    }
+    if (u.role !== 'owner') return say(chat, 'Эта команда доступна владельцу.');
+    if (name === 'editors') {
+      const list = Object.values(state.users);
+      const fmt = x => nameOf(x) + (x.username ? ' @' + x.username : '') + ' - ' + (x.role === 'owner' ? 'владелец' : x.role === 'editor' ? 'редактор' : 'участник') + (x.blocked ? ', заблокирован' : '');
+      return say(chat, list.length ? list.map(fmt).join('\n') : 'Пока никого.');
+    }
+    if (name === 'add' || name === 'remove') {
+      const t = findUser(arg);
+      if (!t) return say(chat, 'Не знаю такого участника. Пусть он сначала напишет боту /start, потом повторите команду.');
+      if (t.role === 'owner') return say(chat, 'Права владельца не меняются.');
+      t.role = name === 'add' ? 'editor' : 'member';
+      if (name === 'add') await say(t.id, 'Владелец сделал вас редактором сайта.\n\n' + helpText(t)).catch(() => {});
+      return say(chat, nameOf(t) + (name === 'add' ? ' теперь редактор.' : ' больше не редактор.'));
+    }
+    return say(chat, 'Не знаю такой команды. /help - список команд.');
+  }
+  if (!isEditor(u)) return say(chat, helpText(u));
+  /* a reply to an approval card replaces the text of that draft */
+  if (m.reply_to_message) {
+    const d = state.drafts.find(x => (x.msgs || []).some(([c, mid]) => String(c) === String(chat) && mid === m.reply_to_message.message_id));
+    if (d) {
+      const p = C.parseChannelPost(text);
+      if (!p || !p.title) return say(chat, 'Не понял текст. Первый абзац - заголовок, дальше текст новости.');
+      Object.assign(d, { title: p.title, mark: p.mark || d.mark, body: p.body, tags: p.tags.length ? p.tags : d.tags || [] });
+      await refreshCards(d);
+      return say(chat, 'Текст обновлён во всех карточках. Теперь можно нажать «Опубликовать».');
+    }
+  }
+  /* any other text from an editor becomes a draft for approval */
+  const p = C.parseChannelPost(text);
+  if (!p || !p.title) return say(chat, 'Не понял текст. Первый абзац - заголовок, дальше текст новости.');
+  const d = { id: 'u' + sha(text + chat).slice(0, 10), title: p.title, mark: p.mark, body: p.body, tags: p.tags, source: { name: newsName(), url: '' }, by: nameOf(u), createdAt: Date.now() };
+  state.drafts = state.drafts.filter(x => x.id !== d.id);
+  state.drafts.unshift(d);
+  const n = await sendForApproval(d);
+  if (!(d.msgs || []).some(([c]) => String(c) === String(chat))) await say(chat, 'Черновик отправлен на одобрение (' + n + ' редакторам).');
+}
+
+async function taskBot() {
+  if (!TOKEN) return log('bot: no TELEGRAM_BOT_TOKEN, skipped');
+  if (!state.cmds) {
+    await tg('setMyCommands', { commands: [{ command: 'help', description: 'Что умеет бот' }, { command: 'status', description: 'Состояние: новости, подписчики' },
+      { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
+    state.cmds = true; stateDirty = true;
+  }
+  let n = 0;
+  for (let round = 0; round < 10; round++) {
+    const ups = await tg('getUpdates', { offset: state.offset, timeout: 0, limit: 100, allowed_updates: ['message', 'callback_query', 'channel_post'] });
+    if (!ups.length) break;
+    for (const up of ups) {
+      state.offset = up.update_id + 1; stateDirty = true; n++;
+      try {
+        if (up.callback_query) await onCallback(up.callback_query);
+        else if (up.channel_post) await onChannelPost(up.channel_post);
+        else if (up.message && up.message.chat && up.message.chat.type === 'private' && up.message.from && !up.message.from.is_bot) await onPrivate(up.message);
+      } catch (e) { log('update', up.update_id, e.message); }
+    }
+  }
+  /* drafts nobody answered in three days are dropped */
+  const old = state.drafts.filter(d => Date.now() - (d.createdAt || 0) > 3 * 86400000);
+  for (const d of old) await refreshCards(d, '⌛ Не дождалась одобрения за три дня');
+  if (old.length) { state.drafts = state.drafts.filter(d => !old.includes(d)); stateDirty = true; }
+  log('bot: ' + n + ' updates, ' + approvers().length + ' editors, ' + state.drafts.length + ' drafts');
+}
+
+/* ---------------- news search ---------------- */
+async function taskNews() {
+  const cfg = CFG.news || {};
+  if (!TOKEN || !AI || cfg.enabled === false) return log('news: needs TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY, skipped');
+  if (!approvers().length) return log('news: nobody to approve yet (the owner has to write /start to the bot)');
+  const every = Math.max(10, cfg.intervalMinutes || 60) * 60000;
+  if (!state.forceNews && Date.now() - (state.lastNews || 0) < every - 5 * 60000) return;
+  state.forceNews = false; state.lastNews = Date.now(); stateDirty = true;
+  const day = today();
+  if (state.auto.day !== day) state.auto = { day, found: 0 };
+  const left = Math.max(0, (cfg.dailyLimit || 10) - state.auto.found);
+  if (!left) return log('news: daily limit reached');
+  const seen = new Set(state.seen), kw = (cfg.keywords || []).map(k => k.toLowerCase()), fresh = [];
+  for (const feed of cfg.feeds || []) {
+    try {
+      const r = await fetch(feed.url, { headers: { 'User-Agent': CFG.userAgent || 'EhreUndTreueSite/1.0' }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) { log('feed', feed.name, r.status); continue; }
+      for (const it of S.feedItems(await r.text())) {
+        if (seen.has(it.link)) continue;
+        seen.add(it.link);
+        const age = Date.now() - (Date.parse(it.date) || Date.now());
+        const hay = (it.title + ' ' + it.text).toLowerCase();
+        if (age > 36 * 3600000 || (kw.length && !kw.some(k => hay.includes(k)))) continue;
+        fresh.push(Object.assign({ feed: feed.name }, it));
+      }
+    } catch (e) { log('feed', feed.name, e.message); }
+  }
+  state.seen = Array.from(seen);
+  fresh.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  let added = 0;
+  for (const it of fresh.slice(0, Math.min(cfg.maxPerRun || 3, left))) {
+    try {
+      const f = await S.formatNews(it.title + '\n\n' + it.text + '\n\nИздание: ' + it.feed);
+      const d = { id: 'n' + sha(it.link).slice(0, 10), title: f.title, mark: f.mark, body: f.body, tags: [], source: { name: f.source_name || it.feed, url: it.link }, createdAt: Date.now() };
+      if (site.posts.some(p => p.id === d.id) || state.drafts.some(x => x.id === d.id)) continue;
+      state.drafts.unshift(d);
+      await sendForApproval(d);
+      state.auto.found++; added++;
+    } catch (e) { log('format', e.message); }
+  }
+  log('news: ' + fresh.length + ' fresh, ' + added + ' sent for approval, ' + (left - added) + ' left today');
+}
+
+/* ---------------- channel statistics ---------------- */
+async function taskChannels() {
+  const data = {};
+  let changed = 0;
+  for (const ch of (site.site && site.site.channels) || []) {
+    const m = /t\.me\/(?:s\/)?([A-Za-z0-9_]{4,64})/.exec(ch.link || '');
+    if (!m) continue;
+    const user = m[1], opts = { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'en' }, signal: AbortSignal.timeout(20000) };
+    let subs = null, last = null;
+    try { const r = await fetch(TME + '/' + user, opts); if (r.ok) subs = C.parseSubs(await r.text()); } catch (e) { log('t.me', user, e.message); }
+    if (subs == null && TOKEN) { try { subs = await tg('getChatMemberCount', { chat_id: '@' + user }); } catch (e) {} }
+    try { const r = await fetch(TME + '/s/' + user, Object.assign({}, opts, { signal: AbortSignal.timeout(20000) })); if (r.ok) last = C.parseLast(await r.text(), user); } catch (e) {}
+    const v = {};
+    if (subs && subs !== ch.subs) { v.subs = subs; changed++; }
+    if (last && JSON.stringify(last) !== JSON.stringify(ch.last || null)) { v.last = last; changed++; }
+    if (Object.keys(v).length) { v.checked = Date.now(); data[ch.link] = v; }
+    log('channel', user, subs, last ? last.date : '-');
+    await sleep(1200);
+  }
+  if (changed) op({ op: 'channels', data });
+  log('channels: ' + changed + ' changes');
+}
+
+/* ---------------- translations ---------------- */
+async function translatePost(p, l) {
+  const keys = ['title', 'lede', 'series', 'author', 'subtitle'];
+  if (p.kind === 'quote') keys.push('source');
+  if (p.cover) keys.push('alt');
+  const segs = [];
+  for (const k of keys) if (typeof p[k] === 'string' && p[k].trim()) segs.push([k, p[k]]);
+  if (p.kind === 'news' && p.source && /[А-Яа-яЁё]/.test(p.source.name || '')) segs.push(['srcName', p.source.name]);
+  (p.body || []).forEach((x, i) => { if (String(x).trim()) segs.push(['body.' + i, x]); });
+  const r = await S.trStrings(l, segs.map(s => s[1]));
+  const t = { _h: S.trHash(S.trSource(p)) };
+  if (p.body && p.body.length) t.body = p.body.slice();
+  segs.forEach((s, i) => { if (s[0].startsWith('body.')) t.body[Number(s[0].slice(5))] = r[i]; else t[s[0]] = r[i]; });
+  return t;
+}
+async function translateChapter(c, l) {
+  const segs = [];
+  for (const k of ['title', 'sub', 'partLabel', 'partTitle', 'partSub']) if (typeof c[k] === 'string' && c[k].trim()) segs.push([k, c[k]]);
+  if (c.epigraph) for (const k of ['motto', 'text', 'by']) if (typeof c.epigraph[k] === 'string' && c.epigraph[k].trim()) segs.push(['epigraph.' + k, c.epigraph[k]]);
+  (c.blocks || []).forEach((b, i) => segs.push(['b.' + i, b.x]));
+  const r = await S.trStrings(l, segs.map(s => s[1]));
+  const t = { _h: S.trHash(S.chapSource(c)), blocks: (c.blocks || []).map(b => b.x) };
+  segs.forEach((s, i) => {
+    if (s[0].startsWith('b.')) t.blocks[Number(s[0].slice(2))] = r[i];
+    else if (s[0].startsWith('epigraph.')) { t.epigraph = t.epigraph || {}; t.epigraph[s[0].slice(9)] = r[i]; }
+    else t[s[0]] = r[i];
+  });
+  const lost = (c.blocks || []).filter((b, i) => (String(b.x).match(/\[\^\d+\]/g) || []).length !== (String(t.blocks[i]).match(/\[\^\d+\]/g) || []).length).length;
+  if (lost) log('translate: footnote markers differ in ' + lost + ' blocks of "' + c.title + '" (' + l + ')');
+  return t;
+}
+async function taskTranslate() {
+  if (!AI) return log('translate: no ANTHROPIC_API_KEY, skipped');
+  const todo = S.trTodo(site).filter(j => j.type === 'post' || j.type === 'chapter');
+  /* new posts first, then the book one language at a time */
+  todo.sort((a, b) => (a.type === 'post' ? 0 : 1) - (b.type === 'post' ? 0 : 1) || TR_ORDER.indexOf(a.lang) - TR_ORDER.indexOf(b.lang) || (a.n || 0) - (b.n || 0));
+  let done = 0, failed = 0;
+  for (const j of todo) {
+    if (Date.now() - T0 > TR_BUDGET_MS) break;
+    const p = site.posts.find(x => x.id === j.id);
+    if (!p) continue;
+    try {
+      if (j.type === 'post') op({ op: 'i18n', id: p.id, lang: j.lang, t: await translatePost(p, j.lang) });
+      else op({ op: 'i18n', id: p.id, lang: j.lang, n: j.n, t: await translateChapter(p.chapters[j.n], j.lang) });
+      done++;
+    } catch (e) {
+      failed++; log('translate', j.type, j.id, j.lang, j.n == null ? '' : j.n, e.message);
+      if (failed >= 3) break;
+    }
+  }
+  log('translate: ' + done + ' done, ' + (todo.length - done) + ' left');
+}
+
+/* ---------------- commit and push ---------------- */
+function git(...a) { return execFileSync('git', a, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+function describe() {
+  const k = {};
+  for (const o of ops) k[o.op] = (k[o.op] || 0) + 1;
+  const parts = [];
+  if (k.add) parts.push('новости: ' + k.add);
+  if (k.remove) parts.push('снято: ' + k.remove);
+  if (k.channels) parts.push('данные каналов');
+  if (k.i18n) parts.push('переводы: ' + k.i18n);
+  return 'Автоматика: ' + (parts.join(', ') || 'состояние бота');
+}
+async function commit() {
+  if (!ops.length && !stateDirty) return log('nothing to save');
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    if (ops.length) writeSite(site);
+    if (stateDirty) saveState();
+    if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
+    try {
+      git('add', '--', 'index.html', path.relative(REPO, STATE_FILE));
+      if (!git('status', '--porcelain', '--', 'index.html', path.relative(REPO, STATE_FILE)).trim()) return log('no changes');
+      git('commit', '-q', '-m', describe());
+      git('push', '-q', 'origin', 'HEAD:main');
+      if (ops.length) git('push', '-q', '-f', 'origin', 'HEAD:gh-pages');
+      return log('pushed: ' + describe());
+    } catch (e) {
+      log('push attempt ' + attempt + ' failed, replaying on the newest version');
+      await sleep(3000 * attempt);
+      git('fetch', '-q', 'origin', 'main');
+      git('reset', '-q', '--hard', 'origin/main');
+      site = readSite();
+      for (const o of ops) applyOp(site, o);
+    }
+  }
+  throw new Error('could not push after 4 attempts');
+}
+
+(async () => {
+  log('tasks: ' + Array.from(TASKS).join(', ') + ' | bot ' + (TOKEN ? 'on' : 'off') + ', Claude ' + (AI ? 'on' : 'off'));
+  const run = async (name, fn) => { if (!TASKS.has(name)) return; try { await fn(); } catch (e) { log(name + ' failed: ' + e.message); } };
+  await run('channels', taskChannels);
+  await run('bot', taskBot);
+  await run('news', taskNews);
+  await run('translate', taskTranslate);
+  await commit();
+})().catch(e => { console.error(e.message); process.exit(1); });

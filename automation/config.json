@@ -1,0 +1,115 @@
+{
+  "port": 8080,
+  "siteUrl": "https://neweuropeworld.duckdns.org",
+  "userAgent": "EhreUndTreueSite/1.0 (+https://neweuropeworld.duckdns.org)",
+  "ai": {
+    "model": "claude-sonnet-5-5"
+  },
+  "translate": {
+    "enabled": true
+  },
+  "telegram": {
+    "channels": {
+      "news": "@NewEuropeNews",
+      "article": "@EhreUndTreueNewEurope",
+      "quote": "@EhreUndTreueNewEurope",
+      "book": "@EhreUndTreueNewEurope"
+    },
+    "importNewsChannel": true
+  },
+  "news": {
+    "enabled": true,
+    "intervalMinutes": 60,
+    "maxPerRun": 3,
+    "dailyLimit": 10,
+    "approval": "telegram",
+    "autoPublish": false,
+    "autoTelegram": false,
+    "feeds": [
+      {
+        "name": "BBC News",
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+      },
+      {
+        "name": "DW",
+        "url": "https://rss.dw.com/rdf/rss-en-all"
+      },
+      {
+        "name": "France 24",
+        "url": "https://www.france24.com/en/europe/rss"
+      },
+      {
+        "name": "Politico Europe",
+        "url": "https://www.politico.eu/feed/"
+      },
+      {
+        "name": "Meduza",
+        "url": "https://meduza.io/rss/en/all"
+      },
+      {
+        "name": "Kyiv Independent",
+        "url": "https://kyivindependent.com/rss/"
+      }
+    ],
+    "keywords": [
+      "europe",
+      "european union",
+      " eu ",
+      "nato",
+      "germany",
+      "austria",
+      "france",
+      "italy",
+      "poland",
+      "hungary",
+      "serbia",
+      "ukraine",
+      "russia",
+      "kremlin",
+      "migration",
+      "migrant",
+      "asylum",
+      "border",
+      "election",
+      "parliament",
+      "afd",
+      "fpö",
+      "national rally",
+      "meloni",
+      "orbán",
+      "magyar",
+      "trump",
+      "china",
+      "sanctions",
+      "frontex"
+    ]
+  },
+  "images": {
+    "enabled": true,
+    "intervalHours": 24,
+    "maxPerRun": 6,
+    "minScore": 7,
+    "styleCheck": true,
+    "style": "Тёмная, драматичная, монохромная или приглушённая эстетика: античная и классическая скульптура из мрамора и бронзы, руины храмов, римские бюсты, гравюры, старая европейская живопись; контрастный свет, торжественность; без современных бытовых сцен, текста, логотипов и водяных знаков.",
+    "queries": [
+      "ancient greek marble statue",
+      "roman marble bust",
+      "classical sculpture black and white",
+      "neoclassical marble sculpture",
+      "roman eagle sculpture",
+      "ancient temple ruins old photograph",
+      "baroque marble sculpture",
+      "Albrecht Dürer engraving",
+      "medieval knight engraving",
+      "Gustave Doré engraving"
+    ]
+  },
+  "allowedHosts": [
+    "example.com",
+    "www.example.com"
+  ],
+  "channelStats": {
+    "enabled": true,
+    "refreshHours": 3
+  }
+}
