@@ -153,8 +153,10 @@ function findUser(arg) {
   return Object.values(state.users).find(u => (u.username || '').toLowerCase() === a || String(u.id) === a) || null;
 }
 
+/* the card shows the post exactly as it will appear in the channel, then where it came from */
 function approvalText(d) {
-  return [d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение', (d.mark ? d.mark + ' ' : '') + d.title, (d.body || []).join('\n\n'),
+  const post = S.tgText({ kind: 'news', mark: d.mark, title: d.title, body: d.body || [], tags: d.tags || [] });
+  return [d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение', '━━━━━━━━━━', post, '━━━━━━━━━━',
     d.source && d.source.url ? 'Источник: ' + (d.source.name || '') + '\n' + d.source.url : ''].filter(Boolean).join('\n\n');
 }
 const cardKb = d => ({ inline_keyboard: [[{ text: '✅ Опубликовать', callback_data: 'D:ok:' + d.id }, { text: '❌ Отклонить', callback_data: 'D:no:' + d.id }]] });
@@ -362,6 +364,16 @@ async function taskBot() {
       } catch (e) { log('update', up.update_id, e.message); }
     }
   }
+  if ((state.reformat || 0) < 1) {
+    for (const [mid, pid] of Object.entries(state.posted || {})) {
+      const post = site.posts.find(p => p.id === pid);
+      if (!post) continue;
+      const msg = S.tgMessage(post);
+      await tg('editMessageText', Object.assign({ chat_id: NEWS_CHANNEL, message_id: Number(mid), text: str(msg.text, 4096), disable_web_page_preview: true }, msg.entities.length ? { entities: msg.entities } : {}))
+        .then(() => log('reformatted channel post', mid)).catch(e => log('reformat', mid, e.message));
+    }
+    state.reformat = 1; stateDirty = true;
+  }
   if (!state.unsentSeeded) {
     /* items the bot approved before it could post to the channel (published before this check existed) */
     const posted = new Set(Object.values(state.posted || {}));
@@ -390,7 +402,14 @@ async function taskNews() {
   if (!TOKEN || !AI || cfg.enabled === false) return log('news: needs TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY, skipped');
   if (!approvers().length) return log('news: nobody to approve yet (the owner has to write /start to the bot)');
   const every = Math.max(10, cfg.intervalMinutes || 60) * 60000;
-  if (!state.forceNews && Date.now() - (state.lastNews || 0) < every - 5 * 60000) return;
+  if (TASKS.has('newsnow')) state.forceNews = true;
+  const forced = !!state.forceNews;
+  if (!forced && cfg.activeHours) {
+    const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: cfg.activeHours.tz || 'Europe/Vienna' }).format(new Date()));
+    const { from = 8, to = 23 } = cfg.activeHours;
+    if (h < from || h >= to) return log('news: outside ' + from + ':00-' + to + ':00 (' + (cfg.activeHours.tz || 'Europe/Vienna') + '), next search in the morning');
+  }
+  if (!forced && Date.now() - (state.lastNews || 0) < every - 5 * 60000) return;
   state.forceNews = false; state.lastNews = Date.now(); stateDirty = true;
   const day = today();
   if (state.auto.day !== day) state.auto = { day, found: 0 };
@@ -414,7 +433,7 @@ async function taskNews() {
   state.seen = Array.from(seen);
   fresh.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   let added = 0;
-  for (const it of fresh.slice(0, Math.min(cfg.maxPerRun || 3, left))) {
+  for (const it of fresh.slice(0, Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left))) {
     try {
       const f = await S.formatNews(it.title + '\n\n' + it.text + '\n\nИздание: ' + it.feed);
       const d = { id: 'n' + sha(it.link).slice(0, 10), title: f.title, mark: f.mark, body: f.body, tags: [], source: { name: f.source_name || it.feed, url: it.link }, createdAt: Date.now() };

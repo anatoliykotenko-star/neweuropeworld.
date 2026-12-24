@@ -85,7 +85,12 @@
       "china",
       "sanctions",
       "frontex"
-    ]
+    ],
+    "activeHours": {
+      "from": 8,
+      "to": 23,
+      "tz": "Europe/Vienna"
+    }
   },
   "images": {
     "enabled": true,
