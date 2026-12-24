@@ -448,6 +448,14 @@ const NEWS_PICK = 'Ты выпускающий редактор русскояз
   'Не подходит (шум): спорт, шоу-бизнес и знаменитости, погода без катастрофы, бытовая и местная криминальная хроника без политического значения, мелкие корпоративные и технологические новости, «человеческие истории», мнения, колонки и разборы, анонсы, прямые трансляции и подборки; ' +
   'в криптовалютах - реклама и обзоры токенов и альткоинов, прогнозы вида «аналитик считает, что биткоин может достичь...», технический анализ графиков, мелкие листинги, партнёрства и пресс-релизы; повторы одного и того же события (оставь одну, самую содержательную) и то, что уже опубликовано.\n' +
   'score: 10 - главная новость дня, 8-9 - важное событие, 6-7 - заметное и интересное читателям канала, ниже 6 - не публиковать. Ставь выше то, что важнее для читателя. Криптовалютных новостей за раз не больше двух, только самые значимые.';
+/* when the Claude API account runs out of credit, the owner hears it from the bot once a day */
+async function aiTrouble(e) {
+  if (!/credit balance|billing|insufficient/i.test(e && e.message || '')) return;
+  if (state.aiOut === today()) return;
+  state.aiOut = today(); stateDirty = true;
+  for (const o of Object.values(state.users).filter(x => x.role === 'owner'))
+    await say(o.id, '⚠️ На счёте Claude API закончились кредиты. Пока его не пополнить, бот не ищет и не пишет новости, не переводит сайт и не подбирает цитаты.\n\nПополнить: https://platform.claude.com/settings/billing').catch(() => {});
+}
 async function pickNews(items, want) {
   if (!items.length || !want) return [];
   const minScore = (CFG.news && CFG.news.minScore) || 7;
@@ -468,7 +476,8 @@ async function pickNews(items, want) {
     return out.slice(0, want);
   } catch (e) {
     log('pick failed (' + e.message + '), nothing sent this time');
-    return [];
+    await aiTrouble(e);
+    return null;
   }
 }
 /* the feed gives one or two sentences; the article page gives the facts for a fuller write-up */
@@ -556,10 +565,12 @@ async function taskNews() {
     for (const k in byFeed) if (byFeed[k][r] && pool.length < cap) { pool.push(byFeed[k][r]); any = true; }
     if (!any) break;
   }
-  for (const it of pool) seen.add(it.link);
-  state.seen = Array.from(seen);
   const want = Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left);
   const picked = await pickNews(pool, want);
+  /* a failed pick (API down, no credit) leaves the candidates for the next run */
+  if (picked) for (const it of pool) seen.add(it.link);
+  state.seen = Array.from(seen);
+  if (!picked) return log('news: ' + fresh.length + ' fresh, kept for the next run');
   let added = 0;
   for (const it of picked) {
     try {
@@ -741,7 +752,7 @@ async function taskQuotes() {
     try {
       const t = await S.claude(QUOTE_RULES + '\n\nУже есть на сайте (не повторяй, выбери другого автора, если можно):\n' + (avoid || '-') + (rejected.length ? '\n\nНе подтвердились, не предлагай снова:\n' + rejected.join('\n') : ''), 1200);
       q = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-    } catch (e) { log('quotes: ' + e.message); continue; }
+    } catch (e) { log('quotes: ' + e.message); await aiTrouble(e); if (/credit balance|billing/i.test(e.message)) return; continue; }
     if (!q || !q.quote_ru || !q.author_ru || !q.wikiquote_page || !q.quote_en) continue;
     const ok = await wikiquoteHas(q.wikiquote_page, q.quote_en).catch(() => false);
     if (!ok) { rejected.push('- ' + q.author_en + ': ' + str(q.quote_en, 80)); log('quotes: not confirmed on Wikiquote: ' + q.author_en + ' / ' + str(q.quote_en, 60)); continue; }
@@ -834,6 +845,7 @@ async function taskTranslate() {
       done++;
     } catch (e) {
       failed++; log('translate', j.type, j.id, j.lang, j.n == null ? '' : j.n, e.message);
+      await aiTrouble(e);
       if (failed >= 3) break;
     }
   }
