@@ -249,5 +249,12 @@
     ],
     "minChars": 1200,
     "everyMinutes": 30
+  },
+  "quotes": {
+    "enabled": true,
+    "hours": [
+      11,
+      19
+    ]
   }
 }

@@ -38,6 +38,7 @@ const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$
 const TME = (process.env.TME_BASE || 'https://t.me').replace(/\/$/, '');
 const NO_GIT = process.env.NO_GIT === '1';
 const TASKS = new Set((process.env.TASKS || 'bot,news,translate').split(',').map(s => s.trim()).filter(Boolean));
+if (TASKS.has('news')) TASKS.add('quotes');          /* quotes ride along with the news search (the external timer passes a fixed list) */
 const T0 = Date.now();
 const TR_BUDGET_MS = Number(process.env.TR_BUDGET_MS || 7 * 60000);
 const TR_ORDER = ['en', 'de', 'uk', 'fr', 'it', 'isv'];
@@ -327,7 +328,7 @@ async function onPrivate(m) {
     if (name === 'delete') {
       if (!arg) return say(chat, 'Пришлите ссылку на пост в канале или часть заголовка: /delete https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/123');
       const mm = /t\.me\/\w+\/(\d+)/.exec(arg);
-      const news = site.posts.filter(p => p.kind === 'news');
+      const news = site.posts.filter(p => p.kind === 'news' || (p.kind === 'quote' && /^q-[0-9a-f]{10}$/.test(p.id)));
       let found = [];
       if (mm) found = news.filter(p => p.id === state.posted[mm[1]] || p.id === 'tg' + mm[1] || (p.source && (p.source.url || '').endsWith('/' + mm[1]) && /t\.me\//.test(p.source.url)));
       else found = news.filter(p => p.id === arg || p.title.toLowerCase().includes(arg.toLowerCase()));
@@ -635,6 +636,67 @@ async function taskImport() {
   log('import: ' + added + ' new articles');
 }
 
+/* ---------------- quotes: picked by Claude, published only if Wikiquote confirms them ---------------- */
+const QUOTE_RULES = 'Ты редактор сайта Ehre und Treue (философия, античность, история Европы, искусство). Предложи одну подлинную цитату для раздела «Цитаты».\n' +
+  'Правила:\n- Автор: европейский философ, писатель, поэт, историк, полководец или государственный деятель от античности до первой половины XX века, умерший до 1950 года. Не политические деятели XX века.\n' +
+  '- Цитата должна быть подлинной и широко известной, с точным источником (произведение, книга, глава, письмо). Если не уверен в подлинности, выбери другую.\n' +
+  '- Темы: честь, долг, воля, мужество, время, смерть, свобода, судьба, красота, искусство, история, Европа, война и мир, дух и вера, познание.\n' +
+  '- quote_en: текст цитаты по-английски точно так, как он приводится в английской Wikiquote на странице автора (обычно в устоявшемся переводе). wikiquote_page: точное название этой страницы.\n' +
+  '- quote_ru: устоявшийся русский перевод, если он есть, иначе точный перевод; в «ёлочках». author_ru: имя по-русски. source_ru: источник по-русски, например «Наедине с собой», книга IV, запись 17.\n' +
+  '- title_ru: 2-3 слова заглавными буквами в форме «О ВРЕМЕНИ», «О ДОЛГЕ». mark: одно эмодзи по теме. tag: одно слово по-английски (philosophy, history, war, art, poetry).\n' +
+  'Верни только JSON: {"author_ru":"","author_en":"","wikiquote_page":"","quote_en":"","quote_ru":"","source_ru":"","title_ru":"","mark":"","tag":""}.';
+const normQ = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function wikiquoteHas(page, quote) {
+  const u = 'https://en.wikiquote.org/w/api.php?action=parse&format=json&redirects=1&prop=wikitext&page=' + encodeURIComponent(page);
+  const r = await fetch(u, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'] }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) return false;
+  const j = await r.json().catch(() => ({}));
+  const text = normQ(((j.parse || {}).wikitext || {})['*'] || '').replace(/\s+/g, ' ');
+  const words = normQ(quote).split(' ').filter(w => w.length > 2);
+  if (!text || words.length < 4) return false;
+  /* the quote counts as confirmed when a run of 8 consecutive words (or the whole of a short quote) appears on the page */
+  const n = Math.min(8, words.length);
+  for (let i = 0; i + n <= words.length; i++) if (text.includes(words.slice(i, i + n).join(' '))) return true;
+  return false;
+}
+async function taskQuotes() {
+  const qc = CFG.quotes || {};
+  if (!AI || qc.enabled === false) return;
+  const tz = (CFG.news && CFG.news.activeHours && CFG.news.activeHours.tz) || 'Europe/Vienna';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const day = parts.year + '-' + parts.month + '-' + parts.day, hour = Number(parts.hour);
+  state.quotes = state.quotes && state.quotes.day === day ? state.quotes : { day, done: 0 };
+  const slots = qc.hours || [11, 19];
+  const due = slots.filter(h => hour >= h).length;
+  if (!TASKS.has('quotenow') && state.quotes.done >= due) return;
+  if (!KEY) return log('quotes: needs the bot token for the schedule, skipped');
+  const have = site.posts.filter(p => p.kind === 'quote');
+  const avoid = have.map(p => '- ' + p.author + ': ' + str(plainOf((p.body || [])[0] || ''), 60)).join('\n');
+  const rejected = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let q;
+    try {
+      const t = await S.claude(QUOTE_RULES + '\n\nУже есть на сайте (не повторяй, выбери другого автора, если можно):\n' + (avoid || '-') + (rejected.length ? '\n\nНе подтвердились, не предлагай снова:\n' + rejected.join('\n') : ''), 1200);
+      q = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    } catch (e) { log('quotes: ' + e.message); continue; }
+    if (!q || !q.quote_ru || !q.author_ru || !q.wikiquote_page || !q.quote_en) continue;
+    const ok = await wikiquoteHas(q.wikiquote_page, q.quote_en).catch(() => false);
+    if (!ok) { rejected.push('- ' + q.author_en + ': ' + str(q.quote_en, 80)); log('quotes: not confirmed on Wikiquote: ' + q.author_en + ' / ' + str(q.quote_en, 60)); continue; }
+    const id = 'q-' + sha(q.author_en + q.quote_en).slice(0, 10);
+    if (have.some(p => p.id === id)) { rejected.push('- ' + q.author_en + ': ' + str(q.quote_en, 80)); continue; }
+    let ru = String(q.quote_ru).trim();
+    if (!/^«/.test(ru)) ru = '«' + ru.replace(/^["“„]|["”“]$/g, '') + '»';
+    const post = { id, kind: 'quote', date: today(), mark: str(q.mark, 8), title: str(String(q.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: str(q.author_ru, 120), source: str(q.source_ru, 200),
+      tags: ['quotes', str(String(q.tag || 'philosophy').toLowerCase().replace(/[^a-z]/g, ''), 30) || 'philosophy'] };
+    op({ op: 'add', post });
+    state.quotes.done++; stateDirty = true;
+    log('quotes: published ' + q.author_en + ' (' + q.wikiquote_page + ')');
+    for (const o of Object.values(state.users).filter(x => x.role === 'owner')) await say(o.id, '📜 На сайте новая цитата:\n\n' + post.mark + ' ' + post.title + '\n' + ru + '\n- ' + post.author + ', ' + post.source + '\n\nСнять: /delete ' + post.title).catch(() => {});
+    return;
+  }
+  log('quotes: nothing confirmed this time');
+}
+
 /* ---------------- channel statistics ---------------- */
 async function taskChannels() {
   /* in combined runs (for example from an external timer every 10 minutes) the figures are refreshed every 3 hours */
@@ -721,7 +783,11 @@ function describe() {
   const k = {};
   for (const o of ops) k[o.op] = (k[o.op] || 0) + 1;
   const parts = [];
-  if (k.add) parts.push('новости: ' + k.add);
+  const kinds = {};
+  for (const o of ops) if (o.op === 'add') kinds[o.post.kind] = (kinds[o.post.kind] || 0) + 1;
+  if (kinds.news) parts.push('новости: ' + kinds.news);
+  if (kinds.article) parts.push('статьи: ' + kinds.article);
+  if (kinds.quote) parts.push('цитаты: ' + kinds.quote);
   if (k.remove) parts.push('снято: ' + k.remove);
   if (k.channels) parts.push('данные каналов');
   if (k.i18n) parts.push('переводы: ' + k.i18n);
@@ -761,6 +827,7 @@ async function commit() {
   await run('bot', taskBot);
   await run('news', taskNews);
   await run('import', taskImport);
+  await run('quotes', taskQuotes);
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
   await commit();
