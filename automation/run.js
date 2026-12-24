@@ -121,10 +121,16 @@ function saveState() {
 }
 
 /* ---------------- Telegram ---------------- */
-async function tg(method, payload) {
-  const r = await fetch(TG + '/bot' + TOKEN + '/' + method, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}), signal: AbortSignal.timeout(40000),
-  });
+async function tg(method, payload, attempt) {
+  let r;
+  try {
+    r = await fetch(TG + '/bot' + TOKEN + '/' + method, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}), signal: AbortSignal.timeout(40000),
+    });
+  } catch (e) {                                    /* a network hiccup: one more try after a pause */
+    if ((attempt || 0) < 2) { await sleep(2500); return tg(method, payload, (attempt || 0) + 1); }
+    throw new Error(method + ': ' + e.message);
+  }
   const j = await r.json().catch(() => ({}));
   if (!j.ok) { const e = new Error(method + ': ' + (j.description || 'HTTP ' + r.status)); e.code = j.error_code; throw e; }
   return j.result;
@@ -410,6 +416,7 @@ async function taskBot() {
     state.unsentSeeded = true; stateDirty = true;
   }
   if ((state.unsent || []).length) await retryUnsent();
+  for (const d of state.drafts) if (!(d.msgs || []).length && approvers().length) { await sendForApproval(d); stateDirty = true; }   /* cards that did not get through */
   /* drafts nobody answered in three days are dropped */
   const old = state.drafts.filter(d => Date.now() - (d.createdAt || 0) > 3 * 86400000);
   for (const d of old) await refreshCards(d, '⌛ Не дождалась одобрения за три дня');
