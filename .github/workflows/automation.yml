@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tasks:
-        description: 'Задачи через запятую: channels, bot, news, translate'
+        description: 'Задачи через запятую: channels, bot, news, translate, newsnow (одна новость сейчас)'
         default: 'channels,bot,news,translate'
 
 permissions:
