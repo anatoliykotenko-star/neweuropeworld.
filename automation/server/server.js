@@ -446,7 +446,16 @@ function tgMessage(p) {
   const links = (CFG.telegram && CFG.telegram.signatureLinks) || {};
   const url = safeUrl(links[p.kind === 'news' ? 'news' : 'article'] || '');
   const lead = (/^\P{L}*/u.exec(sig) || [''])[0].length;            /* the emoji before the name stays plain */
-  const entities = url && text.endsWith(sig) && sig.length > lead ? [{ type: 'text_link', offset: text.length - sig.length + lead, length: sig.length - lead, url }] : [];
+  const entities = [];
+  /* news in the channel's style: everything above the signature in italics, the headline also in bold */
+  if (p.kind === 'news' && !(CFG.telegram && CFG.telegram.newsStyle === 'plain')) {
+    const end = text.endsWith(sig) ? text.length - sig.length : text.length;
+    const bodyLen = text.slice(0, end).replace(/\s+$/, '').length;
+    const headLen = text.indexOf('\n\n') > 0 ? Math.min(text.indexOf('\n\n'), bodyLen) : bodyLen;
+    if (bodyLen) entities.push({ type: 'italic', offset: 0, length: bodyLen });
+    if (headLen) entities.push({ type: 'bold', offset: 0, length: headLen });
+  }
+  if (url && text.endsWith(sig) && sig.length > lead) entities.push({ type: 'text_link', offset: text.length - sig.length + lead, length: sig.length - lead, url });
   return { text, entities };
 }
 const TG_API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
