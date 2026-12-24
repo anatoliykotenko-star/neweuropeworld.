@@ -90,7 +90,8 @@
       "from": 8,
       "to": 23,
       "tz": "Europe/Vienna"
-    }
+    },
+    "minScore": 7
   },
   "images": {
     "enabled": true,
@@ -119,5 +120,13 @@
   "channelStats": {
     "enabled": true,
     "refreshHours": 3
+  },
+  "channelImport": {
+    "articles": [
+      "EhreUndTreueNewEurope",
+      "imperiumEurope"
+    ],
+    "minChars": 1200,
+    "everyMinutes": 30
   }
 }

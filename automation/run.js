@@ -418,6 +418,34 @@ async function taskBot() {
 }
 
 /* ---------------- news search ---------------- */
+/* Claude reads the candidates as an editor would and keeps only what matters for the channel */
+const NEWS_PICK = 'Ты выпускающий редактор русскоязычного Telegram-канала New Europe News о политике Европы и европейских наций. Из списка кандидатов отбери только значимые новости.\n' +
+  'Подходит: политика европейских стран и ЕС, выборы, партии, правительства и коалиции; миграция, границы и убежище; война России и Украины и безопасность Европы, НАТО и оборона; энергетика, экономика, налоги и цены, которые затрагивают европейцев; демография и семья; суверенитет и споры с Брюсселем; крупные мировые события с прямым влиянием на Европу (политика США, Китая, Турции, Ближний Восток).\n' +
+  'Не подходит (шум): спорт, шоу-бизнес и знаменитости, погода без катастрофы, бытовая и местная криминальная хроника без политического значения, мелкие корпоративные и технологические новости, «человеческие истории», мнения, колонки и разборы, анонсы, прямые трансляции и подборки, повторы одного и того же события (оставь одну, самую содержательную) и то, что уже опубликовано.\n' +
+  'score: 10 - главная новость дня для Европы, 8 - важное событие, 7 - заметное, ниже 7 - не публиковать.';
+async function pickNews(items, want) {
+  if (!items.length || !want) return [];
+  const minScore = (CFG.news && CFG.news.minScore) || 7;
+  const recent = site.posts.filter(p => p.kind === 'news').sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(p => '- ' + p.title);
+  const list = items.map((it, i) => i + '. [' + it.feed + '] ' + it.title + (it.text ? ' - ' + str(it.text, 280) : ''));
+  try {
+    const t = await S.claude(NEWS_PICK + '\n\nУже опубликовано недавно:\n' + (recent.join('\n') || '-') + '\n\nКандидаты:\n' + list.join('\n') +
+      '\n\nВерни только JSON-массив подходящих, по убыванию важности: [{"i":номер,"score":0-10}].', 1500);
+    const a = t.indexOf('['), b = t.lastIndexOf(']');
+    const arr = JSON.parse(t.slice(a, b + 1));
+    const out = [], used = new Set();
+    for (const x of arr) {
+      const i = Number(x.i);
+      if (!items[i] || used.has(i) || Number(x.score) < minScore) continue;
+      used.add(i); out.push(items[i]);
+      log('pick', x.score, items[i].feed, str(items[i].title, 90));
+    }
+    return out.slice(0, want);
+  } catch (e) {
+    log('pick failed (' + e.message + '), nothing sent this time');
+    return [];
+  }
+}
 /* some publishers refuse requests that do not look like a feed reader */
 const FEED_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0; +' + (SITE_URL || 'https://neweuropeworld.duckdns.org') + ')', 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' };
 async function taskFeeds() {
@@ -462,8 +490,10 @@ async function taskNews() {
   }
   state.seen = Array.from(seen);
   fresh.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  const want = Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left);
+  const picked = await pickNews(fresh.slice(0, 40), want);
   let added = 0;
-  for (const it of fresh.slice(0, Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left))) {
+  for (const it of picked) {
     try {
       const f = await S.formatNews(it.title + '\n\n' + it.text + '\n\nИздание: ' + it.feed);
       const d = { id: 'n' + sha(it.link).slice(0, 10), title: f.title, mark: f.mark, body: f.body, tags: [], source: { name: f.source_name || it.feed, url: it.link }, createdAt: Date.now() };
@@ -473,7 +503,7 @@ async function taskNews() {
       state.auto.found++; added++;
     } catch (e) { log('format', e.message); }
   }
-  log('news: ' + fresh.length + ' fresh, ' + added + ' sent for approval, ' + (left - added) + ' left today');
+  log('news: ' + fresh.length + ' fresh, ' + picked.length + ' worth it, ' + added + ' sent for approval, ' + (left - added) + ' left today');
 }
 
 /* a news item already on the site goes back to the editors as a card (task redraft=<id>), reformatted in the current style */
@@ -490,6 +520,98 @@ async function taskRedraft(id) {
   state.drafts.unshift(d);
   stateDirty = true;
   log('redraft: sent to ' + await sendForApproval(d) + ' editors');
+}
+
+/* ---------------- big posts from the other channels become articles ---------------- */
+function tmeText(h) {
+  h = String(h).replace(/<i class="emoji"[^>]*>(?:<b>)?([\s\S]*?)(?:<\/b>)?<\/i>/g, '$1')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<(b|strong)>([\s\S]*?)<\/\1>/gi, '**$2**').replace(/<(i|em)>([\s\S]*?)<\/\1>/gi, '*$2*')
+    .replace(/<a [^>]*>([\s\S]*?)<\/a>/gi, '$1').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+  return h;
+}
+function tmePosts(html) {
+  const out = [];
+  for (const b of html.split('tgme_widget_message_wrap').slice(1)) {
+    const id = /data-post="(\w+)\/(\d+)"/.exec(b);
+    if (!id) continue;
+    const tx = /<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(b);
+    const ph = /tgme_widget_message_photo_wrap[^"]*"[^>]*background-image:url\('([^']+)'\)/.exec(b);
+    const dt = /<time[^>]*datetime="([^"]+)"/.exec(b);
+    out.push({ user: id[1], id: Number(id[2]), fwd: /tgme_widget_message_forwarded_from/.test(b), text: tx ? tmeText(tx[1]) : '', photo: ph ? ph[1] : '', date: dt ? dt[1].slice(0, 10) : today() });
+  }
+  return out;
+}
+const plainOf = s => String(s).replace(/\*+/g, '').trim();
+const keyOf = s => plainOf(s).toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '').slice(0, 60);
+function articleOf(m, chName) {
+  const sig = /𝕹𝖊𝖜|𝕰𝖍𝖗𝖊|𝕸𝖊𝖒𝖊|𝕰𝖝𝖙𝖗𝖊𝖒𝖆|^⚜️\s*$|^🤎\s*$/;
+  const tags = [], paras = [];
+  for (const block of m.text.split(/\n\s*\n/)) {
+    const lines = [];
+    for (const raw of block.split('\n')) {
+      const l = raw.trim();
+      if (!l || sig.test(l) || /^https?:\/\/t\.me\/[\w/]+$/.test(l)) continue;
+      if (/^(#[\wА-Яа-яЁё]+\s*)+$/.test(plainOf(l))) { tags.push(...plainOf(l).split(/\s+/).map(t => t.replace(/^#/, '')).filter(Boolean)); continue; }
+      lines.push(l);
+    }
+    let p = lines.join(' ').replace(/\s+/g, ' ').trim();
+    if ((p.match(/\*\*/g) || []).length % 2) p = p.replace(/\*\*/g, '');
+    if (((p.replace(/\*\*/g, '')).match(/\*/g) || []).length % 2) p = p.replace(/(^|[^*])\*(?!\*)/g, '$1');
+    if (p) paras.push(p);
+  }
+  if (paras.length < 2) return null;
+  let title = plainOf(paras.shift());
+  if (title.length > 160) { const s1 = /^(.{20,150}?[.!?])\s/.exec(title); paras.unshift(title); title = s1 ? s1[1] : title.slice(0, 140).replace(/\s+\S*$/, '') + '…'; }
+  const fm = /^((?:\p{Regional_Indicator}{2}|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)+)\s*/u.exec(title);
+  const mark = fm ? fm[1] : '';
+  if (fm) title = title.slice(fm[0].length);
+  return { id: 'tg-' + m.user.toLowerCase().slice(0, 14) + '-' + m.id, kind: 'article', date: m.date, title: str(title.replace(/\.$/, ''), 400), mark, body: paras.slice(0, 200).map(x => str(x, 20000)),
+    tags: tags.slice(0, 8).map(t => str(t, 60)), link: 'https://t.me/' + m.user + '/' + m.id, series: '' };
+}
+async function saveCover(url, name) {
+  if (!/^https:\/\/[\w.-]*(telesco\.pe|cdn-telegram\.org)\//.test(url)) return '';
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return '';
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 4 * 1024 * 1024 || !(buf[0] === 0xff && buf[1] === 0xd8)) return '';
+    fs.mkdirSync(path.join(REPO, 'media', 'tg'), { recursive: true });
+    fs.writeFileSync(path.join(REPO, 'media', 'tg', name + '.jpg'), buf);
+    return '/media/tg/' + name + '.jpg';
+  } catch (e) { return ''; }
+}
+async function taskImport() {
+  const ci = CFG.channelImport || {};
+  if (!KEY || ci.enabled === false) return log('import: needs the bot token (for the saved position), skipped');
+  if (Date.now() - (state.lastImport || 0) < (ci.everyMinutes || 30) * 60000 - 120000 && !TASKS.has('importnow')) return;
+  state.lastImport = Date.now(); stateDirty = true;
+  state.chImport = state.chImport || {};
+  const known = new Set(site.posts.map(p => keyOf(p.title)));
+  let added = 0;
+  for (const user of ci.articles || []) {
+    let html = '';
+    try { const r = await fetch(TME + '/s/' + user, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) }); if (r.ok) html = await r.text(); }
+    catch (e) { log('import', user, e.message); continue; }
+    const posts = tmePosts(html).filter(m => m.user.toLowerCase() === user.toLowerCase());
+    if (!posts.length) continue;
+    const last = state.chImport[user];
+    const top = Math.max(...posts.map(m => m.id));
+    if (last == null) { state.chImport[user] = top; log('import: ' + user + ' starts after post ' + top); continue; }   /* history stays as it is on the site */
+    const chName = (((site.site && site.site.channels) || []).find(c => (c.link || '').toLowerCase().endsWith('/' + user.toLowerCase())) || {}).name || user;
+    for (const m of posts.filter(m => m.id > last).sort((a, b) => a.id - b.id)) {
+      state.chImport[user] = Math.max(state.chImport[user], m.id);
+      if (m.fwd || plainOf(m.text).length < (ci.minChars || 1200)) continue;
+      const a = articleOf(m, chName);
+      if (!a || site.posts.some(p => p.id === a.id) || known.has(keyOf(a.title))) continue;
+      if (m.photo) { const c = await saveCover(m.photo, user.toLowerCase() + '-' + m.id); if (c) { a.cover = c; a.alt = ''; } }
+      op({ op: 'add', post: a });
+      known.add(keyOf(a.title)); added++;
+      log('import: article from ' + user + ' #' + m.id + ': ' + str(a.title, 80));
+    }
+  }
+  log('import: ' + added + ' new articles');
 }
 
 /* ---------------- channel statistics ---------------- */
@@ -587,7 +709,7 @@ async function commit() {
     if (stateDirty) saveState();
     if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
     try {
-      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : []);
+      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], fs.existsSync(path.join(REPO, 'media', 'tg')) ? ['media/tg'] : []);
       git('add', '--', ...files);
       if (!git('status', '--porcelain', '--', ...files).trim()) return log('no changes');
       git('commit', '-q', '-m', describe());
@@ -613,6 +735,7 @@ async function commit() {
   await run('channels', taskChannels);
   await run('bot', taskBot);
   await run('news', taskNews);
+  await run('import', taskImport);
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
   await commit();
