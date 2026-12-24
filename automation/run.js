@@ -429,12 +429,12 @@ async function taskBot() {
 const NEWS_PICK = 'Ты выпускающий редактор русскоязычного Telegram-канала New Europe News о политике Европы и европейских наций. Из списка кандидатов отбери только значимые новости.\n' +
   'Подходит: политика европейских стран и ЕС, выборы, партии, правительства и коалиции; миграция, границы и убежище; война России и Украины и безопасность Европы, НАТО и оборона; энергетика, экономика, налоги и цены, которые затрагивают европейцев; демография и семья; суверенитет и споры с Брюсселем; крупные мировые события с прямым влиянием на Европу (политика США, Китая, Турции, Ближний Восток).\n' +
   'Не подходит (шум): спорт, шоу-бизнес и знаменитости, погода без катастрофы, бытовая и местная криминальная хроника без политического значения, мелкие корпоративные и технологические новости, «человеческие истории», мнения, колонки и разборы, анонсы, прямые трансляции и подборки, повторы одного и того же события (оставь одну, самую содержательную) и то, что уже опубликовано.\n' +
-  'score: 10 - главная новость дня для Европы, 8 - важное событие, 7 - заметное, ниже 7 - не публиковать.';
+  'score: 10 - главная новость дня для Европы, 8 - важное событие, 6-7 - заметное и интересное читателям канала, ниже 6 - не публиковать. Не будь слишком строгим: канал выходит часто, нужны и заметные новости среднего масштаба.';
 async function pickNews(items, want) {
   if (!items.length || !want) return [];
   const minScore = (CFG.news && CFG.news.minScore) || 7;
   const recent = site.posts.filter(p => p.kind === 'news').sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(p => '- ' + p.title);
-  const list = items.map((it, i) => i + '. [' + it.feed + '] ' + it.title + (it.text ? ' - ' + str(it.text, 280) : ''));
+  const list = items.map((it, i) => i + '. [' + it.feed + '] ' + it.title + (it.text ? ' - ' + str(it.text, 200) : ''));
   try {
     const t = await S.claude(NEWS_PICK + '\n\nУже опубликовано недавно:\n' + (recent.join('\n') || '-') + '\n\nКандидаты:\n' + list.join('\n') +
       '\n\nВерни только JSON-массив подходящих, по убыванию важности: [{"i":номер,"score":0-10}].', 1500);
@@ -456,7 +456,7 @@ async function pickNews(items, want) {
 /* some publishers refuse requests that do not look like a feed reader */
 const FEED_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0; +' + (SITE_URL || 'https://neweuropeworld.duckdns.org') + ')', 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' };
 async function taskFeeds() {
-  for (const feed of ((CFG.news && CFG.news.feeds) || []).concat((CFG.news && CFG.news.feedsTest) || [])) {
+  for (const feed of (CFG.news && CFG.news.feeds) || []) {
     try { const r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) }); log('feed', feed.name, r.status, r.ok ? S.feedItems(await r.text()).length + ' items' : ''); }
     catch (e) { log('feed', feed.name, e.message); }
   }
@@ -498,7 +498,7 @@ async function taskNews() {
   state.seen = Array.from(seen);
   fresh.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   const want = Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left);
-  const picked = await pickNews(fresh.slice(0, 40), want);
+  const picked = await pickNews(fresh.slice(0, cfg.pickPool || 40), want);
   let added = 0;
   for (const it of picked) {
     try {
