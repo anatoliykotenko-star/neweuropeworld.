@@ -577,6 +577,13 @@ function articleOf(m, chName) {
   return { id: 'tg-' + m.user.toLowerCase().slice(0, 14) + '-' + m.id, kind: 'article', date: m.date, title: str(title.replace(/\.$/, ''), 400), mark, body: paras.slice(0, 200).map(x => str(x, 20000)),
     tags: tags.slice(0, 8).map(t => str(t, 60)), link: 'https://t.me/' + m.user + '/' + m.id, series: '' };
 }
+/* site articles are plain text: no Telegram bold/italic stars; a "Часть N. ..." line becomes the series label */
+function cleanArticle(a) {
+  const o = JSON.parse(JSON.stringify(a));
+  o.body = (o.body || []).map(x => plainOf(x).replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (!o.series && o.body.length > 1 && /^Часть\s+\d+/i.test(o.body[0]) && o.body[0].length < 200) o.series = o.body.shift().replace(/\.$/, '');
+  return o;
+}
 async function saveCover(url, name) {
   if (!/^https:\/\/[\w.-]*(telesco\.pe|cdn-telegram\.org)\//.test(url)) return '';
   try {
@@ -595,6 +602,13 @@ async function taskImport() {
   if (Date.now() - (state.lastImport || 0) < (ci.everyMinutes || 30) * 60000 - 120000 && !TASKS.has('importnow')) return;
   state.lastImport = Date.now(); stateDirty = true;
   state.chImport = state.chImport || {};
+  if ((state.articlesClean || 0) < 1) {                      /* articles imported before the clean-up existed */
+    for (const p of site.posts.filter(p => p.kind === 'article' && /^tg-/.test(p.id))) {
+      const c = cleanArticle(p);
+      if (JSON.stringify(c.body) !== JSON.stringify(p.body) || c.series !== p.series) { delete c.i18n; op({ op: 'add', post: c }); log('import: cleaned ' + p.id); }
+    }
+    state.articlesClean = 1; stateDirty = true;
+  }
   const known = new Set(site.posts.map(p => keyOf(p.title)));
   let added = 0;
   for (const user of ci.articles || []) {
@@ -610,7 +624,7 @@ async function taskImport() {
     for (const m of posts.filter(m => m.id > last).sort((a, b) => a.id - b.id)) {
       state.chImport[user] = Math.max(state.chImport[user], m.id);
       if (m.fwd || plainOf(m.text).length < (ci.minChars || 1200)) continue;
-      const a = articleOf(m, chName);
+      const a0 = articleOf(m, chName), a = a0 && cleanArticle(a0);
       if (!a || site.posts.some(p => p.id === a.id) || known.has(keyOf(a.title))) continue;
       if (m.photo) { const c = await saveCover(m.photo, user.toLowerCase() + '-' + m.id); if (c) { a.cover = c; a.alt = ''; } }
       op({ op: 'add', post: a });
