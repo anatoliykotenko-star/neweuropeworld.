@@ -476,6 +476,22 @@ async function taskNews() {
   log('news: ' + fresh.length + ' fresh, ' + added + ' sent for approval, ' + (left - added) + ' left today');
 }
 
+/* a news item already on the site goes back to the editors as a card (task redraft=<id>), reformatted in the current style */
+async function taskRedraft(id) {
+  const p = site.posts.find(x => x.id === id && x.kind === 'news');
+  if (!p) return log('redraft: no news ' + id);
+  let f = { mark: p.mark, title: p.title, body: p.body || [] };
+  if (AI) {
+    try { const r = await S.formatNews(p.title + '\n\n' + (p.body || []).join('\n\n') + '\n\nИздание: ' + ((p.source && p.source.name) || '')); f = { mark: r.mark || p.mark, title: r.title, body: r.body }; }
+    catch (e) { log('redraft format', e.message); }
+  }
+  const d = { id: p.id, title: f.title, mark: f.mark, body: f.body, tags: p.tags || [], source: p.source, createdAt: Date.now() };
+  state.drafts = state.drafts.filter(x => x.id !== d.id);
+  state.drafts.unshift(d);
+  stateDirty = true;
+  log('redraft: sent to ' + await sendForApproval(d) + ' editors');
+}
+
 /* ---------------- channel statistics ---------------- */
 async function taskChannels() {
   const data = {};
@@ -597,6 +613,7 @@ async function commit() {
   await run('channels', taskChannels);
   await run('bot', taskBot);
   await run('news', taskNews);
+  for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
   await commit();
 })().catch(e => { console.error(e.message); process.exit(1); });
