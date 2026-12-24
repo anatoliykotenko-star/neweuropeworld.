@@ -616,6 +616,10 @@ async function taskImport() {
 
 /* ---------------- channel statistics ---------------- */
 async function taskChannels() {
+  /* in combined runs (for example from an external timer every 10 minutes) the figures are refreshed every 3 hours */
+  const every = Math.max(1, (CFG.channelStats && CFG.channelStats.refreshHours) || 3) * 3600000;
+  if (KEY && TASKS.size > 1 && !TASKS.has('channelsnow') && Date.now() - (state.lastChannels || 0) < every - 5 * 60000) return;
+  if (KEY) { state.lastChannels = Date.now(); stateDirty = true; }
   const data = {};
   let changed = 0;
   for (const ch of (site.site && site.site.channels) || []) {
