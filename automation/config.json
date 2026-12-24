@@ -47,20 +47,8 @@
         "url": "https://kyivindependent.com/news-archive/rss/"
       },
       {
-        "name": "The Guardian",
-        "url": "https://www.theguardian.com/world/europe-news/rss"
-      },
-      {
         "name": "Euronews",
         "url": "https://www.euronews.com/rss?level=theme&name=news"
-      },
-      {
-        "name": "Euractiv",
-        "url": "https://www.euractiv.com/feed/"
-      },
-      {
-        "name": "Politico Europe",
-        "url": "https://www.politico.eu/feed/"
       }
     ],
     "keywords": [
