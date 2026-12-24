@@ -91,7 +91,73 @@
       "to": 23,
       "tz": "Europe/Vienna"
     },
-    "minScore": 7
+    "minScore": 7,
+    "feedsTest": [
+      {
+        "name": "The Guardian",
+        "url": "https://www.theguardian.com/world/europe-news/rss"
+      },
+      {
+        "name": "Euractiv",
+        "url": "https://www.euractiv.com/feed/"
+      },
+      {
+        "name": "Brussels Signal",
+        "url": "https://brusselssignal.eu/feed/"
+      },
+      {
+        "name": "Remix News",
+        "url": "https://rmx.news/feed/"
+      },
+      {
+        "name": "The European Conservative",
+        "url": "https://europeanconservative.com/feed/"
+      },
+      {
+        "name": "Notes from Poland",
+        "url": "https://notesfrompoland.com/feed/"
+      },
+      {
+        "name": "Hungary Today",
+        "url": "https://hungarytoday.hu/feed/"
+      },
+      {
+        "name": "Der Spiegel",
+        "url": "https://www.spiegel.de/international/index.rss"
+      },
+      {
+        "name": "Le Monde",
+        "url": "https://www.lemonde.fr/en/rss/une.xml"
+      },
+      {
+        "name": "ANSA",
+        "url": "https://www.ansa.it/english/news/english_nr_rss.xml"
+      },
+      {
+        "name": "RFE/RL",
+        "url": "https://www.rferl.org/api/zrqiteuuir"
+      },
+      {
+        "name": "BBC Europe",
+        "url": "https://feeds.bbci.co.uk/news/world/europe/rss.xml"
+      },
+      {
+        "name": "DW Europe",
+        "url": "https://rss.dw.com/rdf/rss-en-eu"
+      },
+      {
+        "name": "Politico Europe",
+        "url": "https://www.politico.eu/feed/"
+      },
+      {
+        "name": "Eurasianet",
+        "url": "https://eurasianet.org/feed"
+      },
+      {
+        "name": "Balkan Insight",
+        "url": "https://balkaninsight.com/feed/"
+      }
+    ]
   },
   "images": {
     "enabled": true,
