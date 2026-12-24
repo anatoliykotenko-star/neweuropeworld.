@@ -41,3 +41,4 @@ jobs:
           git config user.name "site-automation"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           node automation/run.js
+# включено
