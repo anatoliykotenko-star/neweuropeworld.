@@ -566,6 +566,7 @@ async function taskNews() {
       const full = await articleText(it.link);
       log('article', it.feed, full ? full.length + ' chars' : 'feed text only');
       const f = await S.formatNews(it.title + '\n\n' + (it.text || '') + (full ? '\n\nТекст статьи:\n' + full : '') + '\n\nИздание: ' + it.feed);
+      log('drafted: ' + f.body.length + ' paragraphs, ' + f.body.join(' ').length + ' chars | ' + str(f.title, 90));
       const d = { id: 'n' + sha(it.link).slice(0, 10), title: f.title, mark: f.mark, body: f.body, tags: [], source: { name: f.source_name || it.feed, url: it.link }, createdAt: Date.now() };
       if (site.posts.some(p => p.id === d.id) || state.drafts.some(x => x.id === d.id)) continue;
       state.drafts.unshift(d);
