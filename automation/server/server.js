@@ -535,11 +535,15 @@ function trTodo(c) {
   }
   return out;
 }
+/* the first complete JSON array in the answer, even if Claude added a remark after it */
 function looseArray(t) {
   t = String(t).replace(/```json|```/g, '');
-  const a = t.indexOf('['), b = t.lastIndexOf(']');
-  if (a < 0 || b < a) throw fail('ai_format', 'Claude вернул не JSON', 502);
-  return JSON.parse(t.slice(a, b + 1));
+  const a = t.indexOf('[');
+  if (a < 0) throw fail('ai_format', 'Claude вернул не JSON', 502);
+  for (let b = t.indexOf(']', a); b >= 0; b = t.indexOf(']', b + 1)) {
+    try { const v = JSON.parse(t.slice(a, b + 1)); if (Array.isArray(v)) return v; } catch (e) {}
+  }
+  throw fail('ai_format', 'Claude вернул не JSON', 502);
 }
 async function trStrings(lang, strings) {
   const batches = []; let cur = [], size = 0;
