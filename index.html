@@ -1837,12 +1837,15 @@ function bookTable(x, notesAt) {
     '</tbody></table></div>';
 }
 /* footnotes open in a small panel instead of leaving the chapter */
+/* notes are numbered in order, so the k-th note block is note k even if a translation dropped the number */
+function noteSplit(x, ord) { var m = /^\s*(\d{1,3})\.\s*([\s\S]*)$/.exec(x); return m ? { n: m[1], text: m[2] } : { n: String(ord), text: x }; }
 function noteText(k) {
   var b = theBook(), at = b ? notesChapter(b) : 0;
   if (!at) return null;
-  var re = new RegExp('^' + k + '\\.\\s*');
-  var x = (b.chapters[at - 1].blocks || []).filter(function (x) { return x.t === 'note' && re.test(x.x); })[0];
-  return x ? { html: bookInline(x.x.replace(re, ''), at), at: at, ru: LANG !== 'ru' && !b.chapters[at - 1]._tr } : null;
+  var notes = (b.chapters[at - 1].blocks || []).filter(function (x) { return x.t === 'note'; }), hit = null;
+  notes.forEach(function (x, i) { var s = noteSplit(x.x, i + 1); if (!hit && s.n === String(k)) hit = s; });
+  if (!hit && notes[k - 1]) hit = noteSplit(notes[k - 1].x, k);
+  return hit ? { html: bookInline(hit.text, at), at: at, ru: LANG !== 'ru' && !b.chapters[at - 1]._tr } : null;
 }
 function closeNote() { var p = document.getElementById('b-pop'); if (p) p.remove(); }
 document.addEventListener('click', function (e) {
@@ -1909,7 +1912,7 @@ function pageBookChapter(n) {
   h += '<p class="series">' + esc(L('chapterOf', { n: n, t: b.chapters.length })) + '</p><h1 class="r-title">' + esc(c.title) + '</h1>' + (c.sub ? '<p class="b-sub">' + esc(c.sub) + '</p>' : '') +
     (n === 1 ? langNote(b) : '') + (LANG !== 'ru' && !b._missing && !c._tr ? '<p class="tr-note">' + esc(L('chapterRu')) + '</p>' : '') +
     '<div class="r-body b-body"' + (LANG !== 'ru' && !c._tr ? ' lang="ru"' : '') + '>';
-  var notesAt = notesChapter(b);
+  var notesAt = notesChapter(b), noteNo = 0;
   var firstP = true;
   (c.blocks || []).forEach(function (x) {
     if (x.t === 'h') { h += '<h2 class="b-h">' + esc(x.x) + '</h2>'; firstP = true; }
@@ -1917,7 +1920,7 @@ function pageBookChapter(n) {
     else if (x.t === 'end') h += '<p class="b-end">' + esc(x.x) + '</p>';
     else if (x.t === 'q') { h += '<blockquote class="b-q"><p>' + bookInline(x.x, notesAt) + '</p></blockquote>'; firstP = false; }
     else if (x.t === 'table') { h += bookTable(x.x, notesAt); firstP = false; }
-    else if (x.t === 'note') { var mn = /^(\d{1,3})\.\s*([\s\S]*)$/.exec(x.x); h += mn ? '<p class="b-note" id="bnote-' + mn[1] + '"><span class="b-note-n">' + mn[1] + '</span>' + bookInline(mn[2], notesAt) + '</p>' : '<p class="b-note">' + bookInline(x.x, notesAt) + '</p>'; firstP = false; }
+    else if (x.t === 'note') { noteNo++; var nt = noteSplit(x.x, noteNo); h += '<p class="b-note" id="bnote-' + nt.n + '"><span class="b-note-n">' + nt.n + '</span>' + bookInline(nt.text, notesAt) + '</p>'; firstP = false; }
     else { h += '<p' + (firstP ? ' class="b-first"' : '') + '>' + bookInline(x.x, notesAt) + '</p>'; firstP = false; }
   });
   h += '</div><nav class="r-nav" aria-label="' + esc(L('chaptersNav')) + '">' +

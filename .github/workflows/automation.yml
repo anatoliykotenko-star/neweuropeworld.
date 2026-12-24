@@ -1,0 +1,43 @@
+name: Автоматика сайта
+
+# Every 10 minutes: the bot (approvals, editors' news, owner commands, posts from the news channel),
+# the news search (once an hour) and translations. Every 3 hours: subscriber counts and last posts.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: 'Задачи через запятую: channels, bot, news, translate'
+        default: 'channels,bot,news,translate'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-automation
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run
+        env:
+          TASKS: ${{ github.event_name == 'workflow_dispatch' && inputs.tasks || (github.event.schedule == '17 */3 * * *' && 'channels' || 'bot,news,translate') }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OWNER_TELEGRAM_USERNAME: ${{ secrets.OWNER_TELEGRAM_USERNAME || vars.OWNER_TELEGRAM_USERNAME }}
+        run: |
+          git config user.name "site-automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node automation/run.js
