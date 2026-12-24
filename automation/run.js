@@ -348,6 +348,14 @@ async function taskBot() {
 }
 
 /* ---------------- news search ---------------- */
+/* some publishers refuse requests that do not look like a feed reader */
+const FEED_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0; +' + (SITE_URL || 'https://neweuropeworld.duckdns.org') + ')', 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' };
+async function taskFeeds() {
+  for (const feed of (CFG.news && CFG.news.feeds) || []) {
+    try { const r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) }); log('feed', feed.name, r.status, r.ok ? S.feedItems(await r.text()).length + ' items' : ''); }
+    catch (e) { log('feed', feed.name, e.message); }
+  }
+}
 async function taskNews() {
   const cfg = CFG.news || {};
   if (!TOKEN || !AI || cfg.enabled === false) return log('news: needs TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY, skipped');
@@ -362,7 +370,7 @@ async function taskNews() {
   const seen = new Set(state.seen), kw = (cfg.keywords || []).map(k => k.toLowerCase()), fresh = [];
   for (const feed of cfg.feeds || []) {
     try {
-      const r = await fetch(feed.url, { headers: { 'User-Agent': CFG.userAgent || 'EhreUndTreueSite/1.0' }, signal: AbortSignal.timeout(20000) });
+      const r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) });
       if (!r.ok) { log('feed', feed.name, r.status); continue; }
       for (const it of S.feedItems(await r.text())) {
         if (seen.has(it.link)) continue;
@@ -507,6 +515,7 @@ async function commit() {
 (async () => {
   log('tasks: ' + Array.from(TASKS).join(', ') + ' | bot ' + (TOKEN ? 'on' : 'off') + ', Claude ' + (AI ? 'on' : 'off'));
   const run = async (name, fn) => { if (!TASKS.has(name)) return; try { await fn(); } catch (e) { log(name + ' failed: ' + e.message); } };
+  await run('feeds', taskFeeds);
   await run('channels', taskChannels);
   await run('bot', taskBot);
   await run('news', taskNews);
