@@ -33,7 +33,7 @@ jobs:
           node-version: 22
       - name: Run
         env:
-          TASKS: ${{ github.event_name == 'workflow_dispatch' && inputs.tasks || (github.event.schedule == '17 */3 * * *' && 'channels' || 'bot,news,translate') }}
+          TASKS: ${{ github.event_name == 'workflow_dispatch' && inputs.tasks || (github.event.schedule == '17 */3 * * *' && 'channels' || 'bot,news,import,translate') }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OWNER_TELEGRAM_USERNAME: ${{ secrets.OWNER_TELEGRAM_USERNAME || vars.OWNER_TELEGRAM_USERNAME }}
