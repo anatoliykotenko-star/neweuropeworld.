@@ -389,11 +389,11 @@ async function taskBot() {
       } catch (e) { log('update', up.update_id, e.message); }
     }
   }
-  if ((state.cardsV || 0) < 2) {                                   /* cards already sent get the current look */
+  if ((state.cardsV || 0) < 3) {                                   /* cards already sent get the current look */
     for (const d of state.drafts) await refreshCards(d);
-    state.cardsV = 2; stateDirty = true;
+    state.cardsV = 3; stateDirty = true;
   }
-  if ((state.reformat || 0) < 2) {
+  if ((state.reformat || 0) < 3) {
     for (const [mid, pid] of Object.entries(state.posted || {})) {
       const post = site.posts.find(p => p.id === pid);
       if (!post) continue;
@@ -401,7 +401,7 @@ async function taskBot() {
       await tg('editMessageText', Object.assign({ chat_id: NEWS_CHANNEL, message_id: Number(mid), text: str(msg.text, 4096), disable_web_page_preview: true }, msg.entities.length ? { entities: msg.entities } : {}))
         .then(() => log('reformatted channel post', mid)).catch(e => log('reformat', mid, e.message));
     }
-    state.reformat = 2; stateDirty = true;
+    state.reformat = 3; stateDirty = true;
   }
   if (!state.unsentSeeded) {
     /* items the bot approved before it could post to the channel (published before this check existed) */
