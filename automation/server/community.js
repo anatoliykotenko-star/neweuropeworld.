@@ -200,7 +200,7 @@ function parseChannelPost(text) {
   const paras = []; let cur = [];
   for (const l of lines) {
     if (!l) { if (cur.length) { paras.push(cur.join(' ')); cur = []; } continue; }
-    if (sig.test(l)) continue;
+    if (sig.test(l) || /^https?:\/\/t\.me\/[\w/]+$/.test(l)) continue;      /* signature and the channel link under it */
     if (/^(#[\wА-Яа-яЁё]+\s*)+$/.test(l)) { tags.push(...l.split(/\s+/).map(t => t.replace(/^#/, '')).filter(Boolean)); continue; }
     cur.push(l);
   }
@@ -271,7 +271,7 @@ function parseLast(html, user) {
     if (!id) continue;
     let text = tx ? decode(tx[1]) : '';
     /* drop the signature and hashtag-only lines, keep the first lines as one short paragraph */
-    text = text.split('\n').map(l => l.trim()).filter(l => l && !/𝕹𝖊𝖜|𝕰𝖍𝖗𝖊|𝕸𝖊𝖒𝖊/.test(l) && !/^(#[\wА-Яа-яЁё]+\s*)+[^\wА-Яа-яЁё]*$/.test(l)).reduce((acc, l) => acc ? acc + (/[.!?…:;»"]$/.test(acc) ? ' ' : '. ') + l : l, '').replace(/\s+/g, ' ').trim();
+    text = text.split('\n').map(l => l.trim()).filter(l => l && !/𝕹𝖊𝖜|𝕰𝖍𝖗𝖊|𝕸𝖊𝖒𝖊/.test(l) && !/^https?:\/\/t\.me\/[\w/]+$/.test(l) && !/^(#[\wА-Яа-яЁё]+\s*)+[^\wА-Яа-яЁё]*$/.test(l)).reduce((acc, l) => acc ? acc + (/[.!?…:;»"]$/.test(acc) ? ' ' : '. ') + l : l, '').replace(/\s+/g, ' ').trim();
     return { url: 'https://t.me/' + id[1], date: dt ? dt[1].slice(0, 10) : '', text: text.length > 220 ? text.slice(0, 217).replace(/\s+\S*$/, '') + '…' : text };
   }
   return null;
