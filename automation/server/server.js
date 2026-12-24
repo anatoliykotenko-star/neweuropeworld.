@@ -419,7 +419,7 @@ function renderIndex() {
 }
 
 /* ---------------- telegram ---------------- */
-const SIG_ET = '🤎 𝕰𝖍𝖗𝖊 𝖚𝖓𝖉 𝕿𝖗𝖊𝖚𝖊', SIG_NE = '⚜️ 𝕹𝖊𝖜 𝕰𝖚𝖗𝖔𝖕𝖊 𝕹𝖊𝖜𝖘\n\nhttps://t.me/NewEuropeNews';
+const SIG_ET = '🤎 𝕰𝖍𝖗𝖊 𝖚𝖓𝖉 𝕿𝖗𝖊𝖚𝖊', SIG_NE = '⚜️ 𝕹𝖊𝖜 𝕰𝖚𝖗𝖔𝖕𝖊 𝕹𝖊𝖜𝖘';
 function tgText(p) {
   const s = content.site || {};
   const parts = [(p.mark ? p.mark + ' ' : '') + p.title];
@@ -438,6 +438,17 @@ function tgText(p) {
   parts.push(p.kind === 'news' ? (s.newsSignature || SIG_NE) : (s.articleSignature || SIG_ET));
   return parts.filter(Boolean).join('\n\n');
 }
+/* the signature at the end is a clickable link when telegram.signatureLinks names one for the kind (news / article);
+   Telegram counts entity offsets in UTF-16 units, which is what String.length gives */
+function tgMessage(p) {
+  const text = tgText(p), s = content.site || {};
+  const sig = p.kind === 'news' ? (s.newsSignature || SIG_NE) : (s.articleSignature || SIG_ET);
+  const links = (CFG.telegram && CFG.telegram.signatureLinks) || {};
+  const url = safeUrl(links[p.kind === 'news' ? 'news' : 'article'] || '');
+  const lead = (/^\P{L}*/u.exec(sig) || [''])[0].length;            /* the emoji before the name stays plain */
+  const entities = url && text.endsWith(sig) && sig.length > lead ? [{ type: 'text_link', offset: text.length - sig.length + lead, length: sig.length - lead, url }] : [];
+  return { text, entities };
+}
 const TG_API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$/, '');
 async function telegram(method, payload, ms) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -451,10 +462,12 @@ async function sendToTelegram(p) {
   const ch = (CFG.telegram && CFG.telegram.channels) || {};
   const chat = ch[p.kind] || ch.default;
   if (!chat) throw fail('telegram_channel', 'Для этого типа материала не задан канал в config.json');
-  const text = tgText(p);
+  const { text, entities } = tgMessage(p);
   C.rememberSent(text);
   for (let i = 0; i < text.length; i += 4000) {
-    await telegram('sendMessage', { chat_id: chat, text: text.slice(i, i + 4000), disable_web_page_preview: p.kind !== 'article' });
+    const part = text.slice(i, i + 4000);
+    const ents = entities.filter(e => e.offset >= i && e.offset + e.length <= i + part.length).map(e => Object.assign({}, e, { offset: e.offset - i }));
+    await telegram('sendMessage', Object.assign({ chat_id: chat, text: part, disable_web_page_preview: p.kind !== 'article' }, ents.length ? { entities: ents } : {}));
   }
 }
 
@@ -947,4 +960,4 @@ if (require.main === module) {
     for (const [k, v] of attempts) if (v.until < now && v.n === 0) attempts.delete(k);
   }, 600000).unref();
 }
-module.exports = { server, validateContent, tronOk, feedItems, tgText, totpAt, base32, trTodo, trHash, trSource, chapSource, trJob, trStrings, formatNews, claude, collectNews, C };
+module.exports = { server, validateContent, tronOk, feedItems, tgText, tgMessage, totpAt, base32, trTodo, trHash, trSource, chapSource, trJob, trStrings, formatNews, claude, collectNews, C };

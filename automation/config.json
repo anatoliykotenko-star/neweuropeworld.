@@ -15,7 +15,10 @@
       "quote": "@EhreUndTreueNewEurope",
       "book": "@EhreUndTreueNewEurope"
     },
-    "importNewsChannel": true
+    "importNewsChannel": true,
+    "signatureLinks": {
+      "news": "https://t.me/NewEuropeWorldbot"
+    }
   },
   "news": {
     "enabled": true,

@@ -175,7 +175,8 @@ async function refreshCards(d, mark) {
 
 /* sends a news item to the channel; for an item without its own source the channel post becomes its link */
 async function toChannel(post) {
-  const m = await tg('sendMessage', { chat_id: NEWS_CHANNEL, text: str(S.tgText(post), 4096), disable_web_page_preview: true });
+  const msg = S.tgMessage(post);
+  const m = await tg('sendMessage', Object.assign({ chat_id: NEWS_CHANNEL, text: str(msg.text, 4096), disable_web_page_preview: true }, msg.entities.length && msg.text.length <= 4096 ? { entities: msg.entities } : {}));
   state.sent.push(m.message_id);
   state.posted[m.message_id] = post.id;
   if (!post.source || !post.source.url) post.source = { name: newsName(), url: 'https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/' + m.message_id };
