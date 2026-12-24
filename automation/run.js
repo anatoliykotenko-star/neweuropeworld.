@@ -95,7 +95,7 @@ const newsName = () => ((site.site && site.site.channels) || []).map(c => c.name
 
 /* ---------------- encrypted bot state ---------------- */
 const KEY = TOKEN ? crypto.createHash('sha256').update('eut-automation-state:' + TOKEN).digest() : null;
-function freshState() { return { v: 1, offset: 0, users: {}, drafts: [], seen: [], sent: [], posted: {}, auto: { day: '', found: 0 }, lastNews: 0, forceNews: false, cmds: false }; }
+function freshState() { return { v: 1, offset: 0, users: {}, drafts: [], seen: [], sent: [], posted: {}, unsent: [], auto: { day: '', found: 0 }, lastNews: 0, forceNews: false, cmds: false }; }
 function loadState() {
   if (!KEY || !fs.existsSync(STATE_FILE)) return freshState();
   try {
@@ -173,18 +173,39 @@ async function refreshCards(d, mark) {
   }
 }
 
+/* sends a news item to the channel; for an item without its own source the channel post becomes its link */
+async function toChannel(post) {
+  const m = await tg('sendMessage', { chat_id: NEWS_CHANNEL, text: str(S.tgText(post), 4096), disable_web_page_preview: true });
+  state.sent.push(m.message_id);
+  state.posted[m.message_id] = post.id;
+  if (!post.source || !post.source.url) post.source = { name: newsName(), url: 'https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/' + m.message_id };
+  return m;
+}
+/* items approved while the bot could not post to the channel go out once it can (for a day) */
+async function retryUnsent() {
+  const keep = [];
+  for (const u of state.unsent || []) {
+    const post = site.posts.find(p => p.id === u.id);
+    if (!post || Date.now() - u.at > 86400000) { stateDirty = true; continue; }
+    try {
+      const copy = JSON.parse(JSON.stringify(post)), had = !!(copy.source && copy.source.url);
+      const m = await toChannel(copy);
+      if (!had) op({ op: 'add', post: copy });
+      for (const [chat, mid] of u.msgs || []) await say(chat, '📤 Отправлено в канал: ' + post.title + '\nhttps://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/' + m.message_id, { reply_to_message_id: mid }).catch(() => {});
+      stateDirty = true; log('sent to the channel after retry', post.id);
+    } catch (e) { keep.push(u); }
+  }
+  state.unsent = keep;
+}
 /* a news item on the site and in the channel */
 async function publish(d, byName) {
   const post = { id: d.id, kind: 'news', title: str(d.title, 400), mark: str(d.mark, 40), body: (d.body || []).slice(0, 12).map(x => str(x, 3000)), date: today(),
     source: d.source && safeUrl(d.source.url) ? { name: str(d.source.name, 200), url: safeUrl(d.source.url) } : { name: newsName(), url: '' }, tags: (d.tags || []).slice(0, 8).map(t => str(t, 60)) };
   let note = '';
-  try {
-    const m = await tg('sendMessage', { chat_id: NEWS_CHANNEL, text: str(S.tgText(post), 4096), disable_web_page_preview: true });
-    state.sent.push(m.message_id);
-    state.posted[m.message_id] = post.id;
-    if (!post.source.url) post.source = { name: newsName(), url: 'https://t.me/' + NEWS_CHANNEL.replace(/^@/, '') + '/' + m.message_id };
-  } catch (e) {
-    note = '\n⚠️ В канал не отправлено: ' + e.message.replace(/^sendMessage: /, '') + '. Проверьте, что бот - администратор ' + NEWS_CHANNEL + ' с правом публикации.';
+  try { await toChannel(post); }
+  catch (e) {
+    note = '\n⚠️ В канал пока не отправлено: бот не может публиковать в ' + NEWS_CHANNEL + '. Сделайте его администратором канала с правом публикации, и пост уйдёт сам в течение 10 минут.';
+    state.unsent.push({ id: post.id, at: Date.now(), msgs: d.msgs || [] });
     log('channel post failed', e.message);
   }
   op({ op: 'add', post });
@@ -340,6 +361,13 @@ async function taskBot() {
       } catch (e) { log('update', up.update_id, e.message); }
     }
   }
+  if (!state.unsentSeeded) {
+    /* items the bot approved before it could post to the channel (published before this check existed) */
+    const posted = new Set(Object.values(state.posted || {}));
+    for (const p of site.posts) if (/^[nu][0-9a-f]{10}$/.test(p.id) && !posted.has(p.id) && p.date === today()) state.unsent.push({ id: p.id, at: Date.now(), msgs: [] });
+    state.unsentSeeded = true; stateDirty = true;
+  }
+  if ((state.unsent || []).length) await retryUnsent();
   /* drafts nobody answered in three days are dropped */
   const old = state.drafts.filter(d => Date.now() - (d.createdAt || 0) > 3 * 86400000);
   for (const d of old) await refreshCards(d, '⌛ Не дождалась одобрения за три дня');
