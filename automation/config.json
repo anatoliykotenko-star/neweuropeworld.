@@ -100,6 +100,65 @@
       {
         "name": "Balkan Insight",
         "url": "https://balkaninsight.com/feed/"
+      },
+      {
+        "name": "Politico",
+        "url": "https://rss.politico.com/politics-news.xml",
+        "anyTopic": true
+      },
+      {
+        "name": "The Hill",
+        "url": "https://thehill.com/news/feed/",
+        "anyTopic": true
+      },
+      {
+        "name": "NPR Politics",
+        "url": "https://feeds.npr.org/1014/rss.xml",
+        "anyTopic": true
+      },
+      {
+        "name": "Fox News Politics",
+        "url": "https://moxie.foxnews.com/google-publisher/politics.xml",
+        "anyTopic": true
+      },
+      {
+        "name": "BBC US & Canada",
+        "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+        "anyTopic": true
+      },
+      {
+        "name": "CNBC Economy",
+        "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html"
+      },
+      {
+        "name": "CoinDesk",
+        "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+        "anyTopic": true
+      },
+      {
+        "name": "Cointelegraph",
+        "url": "https://cointelegraph.com/rss",
+        "anyTopic": true
+      },
+      {
+        "name": "Decrypt",
+        "url": "https://decrypt.co/feed",
+        "anyTopic": true
+      },
+      {
+        "name": "The Block",
+        "url": "https://www.theblock.co/rss.xml",
+        "anyTopic": true
+      },
+      {
+        "name": "Bitcoin Magazine",
+        "url": "https://bitcoinmagazine.com/.rss/full/",
+        "anyTopic": true
+      },
+      {
+        "name": "ForkLog",
+        "url": "https://forklog.com/feed",
+        "anyTopic": true
       }
     ],
     "keywords": [
@@ -204,7 +263,36 @@
       "vucic",
       "war",
       "wilders",
-      "zelensky"
+      "zelensky",
+      "white house",
+      "congress",
+      "senate",
+      "supreme court",
+      "federal reserve",
+      "the fed",
+      "powell",
+      "washington",
+      "pentagon",
+      "vance",
+      "rubio",
+      "republican",
+      "democrat",
+      "bitcoin",
+      "crypto",
+      "ethereum",
+      "stablecoin",
+      "blockchain",
+      "coinbase",
+      "binance",
+      "wall street",
+      "nasdaq",
+      "s&p 500",
+      "dow jones",
+      "treasury",
+      "interest rate",
+      "recession",
+      "united states",
+      "u.s."
     ],
     "activeHours": {
       "from": 8,
@@ -212,7 +300,7 @@
       "tz": "Europe/Vienna"
     },
     "minScore": 6,
-    "pickPool": 60
+    "pickPool": 80
   },
   "images": {
     "enabled": true,

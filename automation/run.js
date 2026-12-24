@@ -114,7 +114,7 @@ let stateDirty = false;
 function saveState() {
   if (!KEY) return;
   state.drafts = state.drafts.slice(0, 100);
-  state.seen = state.seen.slice(-3000);
+  state.seen = state.seen.slice(-8000);
   state.sent = state.sent.slice(-500);
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
   const body = Buffer.concat([c.update(JSON.stringify(state), 'utf8'), c.final()]);
@@ -162,6 +162,14 @@ function findUser(arg) {
 
 /* the card shows the post exactly as it will appear in the channel, with the same clickable signature */
 const CARD_HINT = 'Чтобы поправить текст, ответьте на это сообщение исправленным вариантом.';
+/* editors often paste the whole card back: drop the card's own lines before reading the text */
+function editorText(t) {
+  return String(t || '').split('\n').filter(l => {
+    const x = l.trim();
+    return !(/^🆕 Новость на одобрение/.test(x) || /^📝 Новость от редактора/.test(x) || /^━{3,}$/.test(x) || x === CARD_HINT || /^Чтобы поправить текст/.test(x) ||
+      /^Источник:/i.test(x) || /^⚜️\s*𝕹𝖊𝖜/.test(x) || /^https?:\/\/t\.me\/(NewEurope\w*|imperiumEurope|EhreUndTreue\w*)\/?$/i.test(x));
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function card(d, tail) {
   const msg = S.tgMessage({ kind: 'news', mark: d.mark, title: d.title, body: d.body || [], tags: d.tags || [] });
   const head = (d.by ? '📝 Новость от редактора ' + d.by : '🆕 Новость на одобрение') + '\n\n━━━━━━━━━━\n\n';
@@ -359,15 +367,16 @@ async function onPrivate(m) {
   if (m.reply_to_message) {
     const d = state.drafts.find(x => (x.msgs || []).some(([c, mid]) => String(c) === String(chat) && mid === m.reply_to_message.message_id));
     if (d) {
-      const p = C.parseChannelPost(text);
+      const p = C.parseChannelPost(editorText(text));
       if (!p || !p.title) return say(chat, 'Не понял текст. Первый абзац - заголовок, дальше текст новости.');
-      Object.assign(d, { title: p.title, mark: p.mark || d.mark, body: p.body, tags: p.tags.length ? p.tags : d.tags || [] });
+      const onlyTitle = !p.body.length && (d.body || []).length;
+      Object.assign(d, { title: p.title, mark: p.mark || d.mark, body: onlyTitle ? d.body : p.body, tags: p.tags.length ? p.tags : d.tags || [] });
       await refreshCards(d);
-      return say(chat, 'Текст обновлён во всех карточках. Теперь можно нажать «Опубликовать».');
+      return say(chat, (onlyTitle ? 'Заголовок обновлён, текст новости оставлен прежним.' : 'Текст обновлён во всех карточках.') + ' Теперь можно нажать «Опубликовать».');
     }
   }
   /* any other text from an editor becomes a draft for approval */
-  const p = C.parseChannelPost(text);
+  const p = C.parseChannelPost(editorText(text));
   if (!p || !p.title) return say(chat, 'Не понял текст. Первый абзац - заголовок, дальше текст новости.');
   const d = { id: 'u' + sha(text + chat).slice(0, 10), title: p.title, mark: p.mark, body: p.body, tags: p.tags, source: { name: newsName(), url: '' }, by: nameOf(u), createdAt: Date.now() };
   state.drafts = state.drafts.filter(x => x.id !== d.id);
@@ -378,6 +387,10 @@ async function onPrivate(m) {
 
 async function taskBot() {
   if (!TOKEN) return log('bot: no TELEGRAM_BOT_TOKEN, skipped');
+  if (!state.fixCardPaste) {
+    for (const p of site.posts.filter(x => x.kind === 'news' && /^🆕 Новость на одобрение|^📝 Новость от редактора/.test(x.title))) { op({ op: 'remove', id: p.id }); log('removed post made from a pasted card: ' + p.id); }
+    state.fixCardPaste = true; stateDirty = true;
+  }
   if (!state.cmds) {
     await tg('setMyCommands', { commands: [{ command: 'help', description: 'Что умеет бот' }, { command: 'status', description: 'Состояние: новости, подписчики' },
       { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
@@ -427,10 +440,14 @@ async function taskBot() {
 
 /* ---------------- news search ---------------- */
 /* Claude reads the candidates as an editor would and keeps only what matters for the channel */
-const NEWS_PICK = 'Ты выпускающий редактор русскоязычного Telegram-канала New Europe News о политике Европы и европейских наций. Из списка кандидатов отбери только значимые новости.\n' +
-  'Подходит: политика европейских стран и ЕС, выборы, партии, правительства и коалиции; миграция, границы и убежище; война России и Украины и безопасность Европы, НАТО и оборона; энергетика, экономика, налоги и цены, которые затрагивают европейцев; демография и семья; суверенитет и споры с Брюсселем; крупные мировые события с прямым влиянием на Европу (политика США, Китая, Турции, Ближний Восток).\n' +
-  'Не подходит (шум): спорт, шоу-бизнес и знаменитости, погода без катастрофы, бытовая и местная криминальная хроника без политического значения, мелкие корпоративные и технологические новости, «человеческие истории», мнения, колонки и разборы, анонсы, прямые трансляции и подборки, повторы одного и того же события (оставь одну, самую содержательную) и то, что уже опубликовано.\n' +
-  'score: 10 - главная новость дня для Европы, 8 - важное событие, 6-7 - заметное и интересное читателям канала, ниже 6 - не публиковать. Не будь слишком строгим: канал выходит часто, нужны и заметные новости среднего масштаба.';
+const NEWS_PICK = 'Ты выпускающий редактор русскоязычного Telegram-канала New Europe News: Европа, США и рынок криптовалют. Из списка кандидатов отбери самое важное из происходящего.\n' +
+  'Подходит.\nЕвропа: политика европейских стран и ЕС, выборы, партии, правительства и коалиции; миграция, границы и убежище; война России и Украины и безопасность Европы, НАТО и оборона; энергетика, экономика, налоги и цены, которые затрагивают европейцев; демография и семья; суверенитет и споры с Брюсселем.\n' +
+  'США: решения президента и Белого дома, Конгресс, Верховный суд, выборы и партии, внешняя политика и отношения с Европой, Россией, Украиной и Китаем, пошлины и торговля, ФРС и ставки, крупные сдвиги на рынках, миграция и граница.\n' +
+  'Криптовалюты: заметное движение курса биткоина и эфира (новые максимумы, рост или падение на несколько процентов за сутки), притоки и оттоки биржевых фондов (ETF), регулирование (SEC, MiCA, законы о стейблкоинах, запреты и налоги), решения государств, центробанков, крупных банков и фондов о покупке, хранении или запрете криптовалют, крупные взломы, банкротства бирж, суды и аресты.\n' +
+  'Мир: крупные события с прямым влиянием на Европу и США (Китай, Турция, Ближний Восток).\n' +
+  'Не подходит (шум): спорт, шоу-бизнес и знаменитости, погода без катастрофы, бытовая и местная криминальная хроника без политического значения, мелкие корпоративные и технологические новости, «человеческие истории», мнения, колонки и разборы, анонсы, прямые трансляции и подборки; ' +
+  'в криптовалютах - реклама и обзоры токенов и альткоинов, прогнозы вида «аналитик считает, что биткоин может достичь...», технический анализ графиков, мелкие листинги, партнёрства и пресс-релизы; повторы одного и того же события (оставь одну, самую содержательную) и то, что уже опубликовано.\n' +
+  'score: 10 - главная новость дня, 8-9 - важное событие, 6-7 - заметное и интересное читателям канала, ниже 6 - не публиковать. Ставь выше то, что важнее для читателя. Криптовалютных новостей за раз не больше двух, только самые значимые.';
 async function pickNews(items, want) {
   if (!items.length || !want) return [];
   const minScore = (CFG.news && CFG.news.minScore) || 7;
@@ -453,6 +470,38 @@ async function pickNews(items, want) {
     log('pick failed (' + e.message + '), nothing sent this time');
     return [];
   }
+}
+/* the feed gives one or two sentences; the article page gives the facts for a fuller write-up */
+function ldBody(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 5) return '';
+  if (Array.isArray(o)) { for (const x of o) { const b = ldBody(x, depth + 1); if (b) return b; } return ''; }
+  if (typeof o.articleBody === 'string' && o.articleBody.length > 300) return o.articleBody;
+  for (const k of ['@graph', 'mainEntity', 'mainEntityOfPage', 'hasPart']) if (o[k]) { const b = ldBody(o[k], depth + 1); if (b) return b; }
+  return '';
+}
+const unHtml = t => String(t).replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/&#39;|&apos;|&rsquo;|&lsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&mdash;|&ndash;/g, '-').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/\s+/g, ' ').trim();
+const BOILER = /cookie|subscribe|newsletter|sign up|log in|javascript|all rights reserved|©|advertis|read more|follow us|download the app|this article was|disclaimer|not investment advice/i;
+async function articleText(url) {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'], 'Accept': 'text/html,application/xhtml+xml' }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return '';
+    const html = (await r.text()).slice(0, 4e6);
+    for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try { const b = ldBody(JSON.parse(m[1])); if (b) return unHtml(b).slice(0, 12000); } catch (e) { /* not JSON */ }
+    }
+    let h = html.replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|figure|figcaption|button)\b[\s\S]*?<\/\1>/gi, ' ');
+    const art = /<article\b[\s\S]*?<\/article>/i.exec(h);
+    if (art && art[0].length > 3000) h = art[0];
+    const seen = new Set(), ps = [];
+    for (const m of h.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+      const t = unHtml(m[1]);
+      if (t.length < 60 || BOILER.test(t) || seen.has(t)) continue;
+      seen.add(t); ps.push(t);
+    }
+    return ps.join('\n\n').slice(0, 12000);
+  } catch (e) { return ''; }
 }
 /* some publishers refuse requests that do not look like a feed reader */
 const FEED_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0; +' + (SITE_URL || 'https://neweuropeworld.duckdns.org') + ')', 'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5' };
@@ -480,30 +529,43 @@ async function taskNews() {
   if (state.auto.day !== day) state.auto = { day, found: 0 };
   const left = Math.max(0, (cfg.dailyLimit || 10) - state.auto.found);
   if (!left) return log('news: daily limit reached');
-  const seen = new Set(state.seen), kw = (cfg.keywords || []).map(k => k.toLowerCase()), fresh = [];
+  const seen = new Set(state.seen), kw = (cfg.keywords || []).map(k => k.toLowerCase()), fresh = [], taken = new Set();
   for (const feed of cfg.feeds || []) {
     try {
       let r = await fetch(feed.url, { headers: FEED_HEADERS, signal: AbortSignal.timeout(20000) });
       if (r.status === 406) r = await fetch(feed.url, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'] }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) { log('feed', feed.name, r.status); continue; }
       for (const it of S.feedItems(await r.text())) {
-        if (seen.has(it.link)) continue;
-        seen.add(it.link);
+        if (seen.has(it.link) || taken.has(it.link)) continue;
         const age = Date.now() - (Date.parse(it.date) || Date.now());
         const hay = (it.title + ' ' + it.text).toLowerCase();
-        if (age > 36 * 3600000 || (kw.length && !kw.some(k => hay.includes(k)))) continue;
+        /* off-topic and old items are skipped for good; the rest stay candidates until Claude has looked at them */
+        if (age > 36 * 3600000 || (!feed.anyTopic && kw.length && !kw.some(k => hay.includes(k)))) { seen.add(it.link); continue; }
+        taken.add(it.link);
         fresh.push(Object.assign({ feed: feed.name }, it));
       }
     } catch (e) { log('feed', feed.name, e.message); }
   }
+  /* every source gets its turn in the pool, so busy crypto and US feeds do not crowd out the rest */
+  const byFeed = {};
+  for (const it of fresh) (byFeed[it.feed] = byFeed[it.feed] || []).push(it);
+  for (const k in byFeed) byFeed[k].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  const pool = [], cap = cfg.pickPool || 60;
+  for (let r = 0; pool.length < cap; r++) {
+    let any = false;
+    for (const k in byFeed) if (byFeed[k][r] && pool.length < cap) { pool.push(byFeed[k][r]); any = true; }
+    if (!any) break;
+  }
+  for (const it of pool) seen.add(it.link);
   state.seen = Array.from(seen);
-  fresh.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   const want = Math.min(TASKS.has('newsnow') ? 1 : cfg.maxPerRun || 3, left);
-  const picked = await pickNews(fresh.slice(0, cfg.pickPool || 40), want);
+  const picked = await pickNews(pool, want);
   let added = 0;
   for (const it of picked) {
     try {
-      const f = await S.formatNews(it.title + '\n\n' + it.text + '\n\nИздание: ' + it.feed);
+      const full = await articleText(it.link);
+      log('article', it.feed, full ? full.length + ' chars' : 'feed text only');
+      const f = await S.formatNews(it.title + '\n\n' + (it.text || '') + (full ? '\n\nТекст статьи:\n' + full : '') + '\n\nИздание: ' + it.feed);
       const d = { id: 'n' + sha(it.link).slice(0, 10), title: f.title, mark: f.mark, body: f.body, tags: [], source: { name: f.source_name || it.feed, url: it.link }, createdAt: Date.now() };
       if (site.posts.some(p => p.id === d.id) || state.drafts.some(x => x.id === d.id)) continue;
       state.drafts.unshift(d);
@@ -511,7 +573,7 @@ async function taskNews() {
       state.auto.found++; added++;
     } catch (e) { log('format', e.message); }
   }
-  log('news: ' + fresh.length + ' fresh, ' + picked.length + ' worth it, ' + added + ' sent for approval, ' + (left - added) + ' left today');
+  log('news: ' + fresh.length + ' fresh, ' + pool.length + ' looked at, ' + picked.length + ' worth it, ' + added + ' sent for approval, ' + (left - added) + ' left today');
 }
 
 /* a news item already on the site goes back to the editors as a card (task redraft=<id>), reformatted in the current style */
