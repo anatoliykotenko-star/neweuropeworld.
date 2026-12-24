@@ -485,14 +485,15 @@ async function commit() {
     if (stateDirty) saveState();
     if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
     try {
-      git('add', '--', 'index.html', path.relative(REPO, STATE_FILE));
-      if (!git('status', '--porcelain', '--', 'index.html', path.relative(REPO, STATE_FILE)).trim()) return log('no changes');
+      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : []);
+      git('add', '--', ...files);
+      if (!git('status', '--porcelain', '--', ...files).trim()) return log('no changes');
       git('commit', '-q', '-m', describe());
       git('push', '-q', 'origin', 'HEAD:main');
       if (ops.length) git('push', '-q', '-f', 'origin', 'HEAD:gh-pages');
       return log('pushed: ' + describe());
     } catch (e) {
-      log('push attempt ' + attempt + ' failed, replaying on the newest version');
+      log('push attempt ' + attempt + ' failed (' + String((e.stderr || e.message || '')).trim().split('\n').slice(-2).join(' ').slice(0, 300) + '), replaying on the newest version');
       await sleep(3000 * attempt);
       git('fetch', '-q', 'origin', 'main');
       git('reset', '-q', '--hard', 'origin/main');
