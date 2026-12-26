@@ -164,6 +164,7 @@ async function validateContent(c) {
       const checked = Number(ch.checked || prev.checked) || 0; if (checked) o.checked = checked;
       return o;
     }),
+    stats: { goatcounter: /^[a-z0-9-]{2,50}$/.test((s.stats && s.stats.goatcounter) || '') ? s.stats.goatcounter : '' },
     support: {
       text: str(s.support && s.support.text, 1000), cardUrl: /^https:\/\//.test((s.support && s.support.cardUrl) || '') ? safeUrl(s.support.cardUrl) : '',
       cardLabel: str(s.support && s.support.cardLabel, 120),
@@ -366,7 +367,7 @@ function rateLimit(req, kind) {
 
 /* ---------------- http helpers ---------------- */
 const SEC_HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; worker-src 'none'; manifest-src 'self'" + (process.env.HSTS === 'true' ? '; upgrade-insecure-requests' : ''),
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.goatcounter.com; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; worker-src 'none'; manifest-src 'self'" + (process.env.HSTS === 'true' ? '; upgrade-insecure-requests' : ''),
   'Cross-Origin-Resource-Policy': 'same-site',
   'Origin-Agent-Cluster': '?1',
   'X-Permitted-Cross-Domain-Policies': 'none',
