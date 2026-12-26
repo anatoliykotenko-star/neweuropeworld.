@@ -287,6 +287,26 @@ async function relayToOwner(m, u, isNew) {
   if (!u.thanked) { u.thanked = true; await say(m.chat.id, 'Спасибо! Сообщение передано редакции. Ответ придёт сюда же.'); }
 }
 
+/* site visits from GoatCounter's public counter (its figures lag by up to a few hours) */
+async function visitsText() {
+  const code = ((site.site || {}).stats || {}).goatcounter;
+  if (!code) return 'Посещения сайта: счётчик ещё не подключён.';
+  const base = (process.env.GOATCOUNTER_BASE || 'https://' + code + '.goatcounter.com') + '/counter/TOTAL.json';
+  const get = async q => {
+    try {
+      const r = await fetch(base + q, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'] }, signal: AbortSignal.timeout(15000) });
+      if (r.status === 404) return 0;
+      if (!r.ok) return null;
+      const j = await r.json();
+      const n = Number(String(j.count == null ? '' : j.count).replace(/\D/g, ''));
+      return Number.isFinite(n) ? n : null;
+    } catch (e) { return null; }
+  };
+  const [d, w, m, all] = await Promise.all([get('?start=' + today()), get('?start=week'), get('?start=month'), get('')]);
+  if ([d, w, m, all].every(x => x === null)) return 'Посещения сайта: GoatCounter не отвечает. Проверьте, что в его настройках включено «Allow adding visitor counts on your website».';
+  const f = x => x === null ? '?' : x.toLocaleString('ru-RU');
+  return ['Посетители сайта:', 'сегодня: ' + f(d), 'за 7 дней: ' + f(w), 'за 30 дней: ' + f(m), 'всего: ' + f(all), '', 'Цифры приходят с задержкой до нескольких часов. Подробная статистика: https://' + code + '.goatcounter.com'].join('\n');
+}
 function helpText(u) {
   const r = roleOf(u);
   const site = SITE_URL ? ' (' + SITE_URL + ')' : '';
@@ -298,7 +318,7 @@ function helpText(u) {
     '/status - что происходит, сколько новостей найдено сегодня',
     '/news - поискать новости прямо сейчас',
     '/delete ссылка - снять новость с сайта (ссылка на неё на сайте или в канале)'];
-  if (r === 'owner') lines.push('', 'Сообщения читателей бот пересылает сюда. Чтобы ответить читателю, ответьте на пересланное сообщение.', '', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
+  if (r === 'owner') lines.push('', 'Сообщения читателей бот пересылает сюда. Чтобы ответить читателю, ответьте на пересланное сообщение.', '', '/visits - посещения сайта', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
   lines.push('', 'Бот отвечает примерно в течение 10-15 минут: он просыпается по расписанию.');
   return lines.join('\n');
 }
@@ -325,8 +345,15 @@ async function onPrivate(m) {
     if (name === 'status') {
       const day = today(), found = state.auto.day === day ? state.auto.found : 0;
       const ch = ((site.site && site.site.channels) || []).map(c => c.name + ': ' + (c.subs || '?')).join('\n');
-      return say(chat, ['Новостей найдено сегодня: ' + found + ' из ' + ((CFG.news && CFG.news.dailyLimit) || 10), 'Ждут одобрения: ' + state.drafts.length,
-        'Поиск новостей: ' + (AI ? 'включён, раз в час' : 'выключен, не задан ключ Claude API'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch].join('\n'));
+      const every = (CFG.news && CFG.news.intervalMinutes) || 60;
+      const lines = ['Новостей найдено сегодня: ' + found + ' из ' + ((CFG.news && CFG.news.dailyLimit) || 10), 'Ждут одобрения: ' + state.drafts.length,
+        'Поиск новостей: ' + (AI ? 'включён, раз в ' + every + ' минут' : 'выключен, не задан ключ Claude API'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch];
+      if (u.role === 'owner') lines.push('', await visitsText());
+      return say(chat, lines.join('\n'));
+    }
+    if (name === 'visits') {
+      if (u.role !== 'owner') return say(chat, 'Эта команда доступна владельцу.');
+      return say(chat, await visitsText());
     }
     if (name === 'news') {
       if (!AI) return say(chat, 'Поиск новостей выключен: в настройках не задан ключ Claude API.');
@@ -391,10 +418,10 @@ async function taskBot() {
     for (const p of site.posts.filter(x => x.kind === 'news' && /^🆕 Новость на одобрение|^📝 Новость от редактора/.test(x.title))) { op({ op: 'remove', id: p.id }); log('removed post made from a pasted card: ' + p.id); }
     state.fixCardPaste = true; stateDirty = true;
   }
-  if (!state.cmds) {
-    await tg('setMyCommands', { commands: [{ command: 'help', description: 'Что умеет бот' }, { command: 'status', description: 'Состояние: новости, подписчики' },
-      { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
-    state.cmds = true; stateDirty = true;
+  if (state.cmds !== 2) {
+    await tg('setMyCommands', { commands: [{ command: 'help', description: 'Что умеет бот' }, { command: 'status', description: 'Состояние: новости, подписчики, посещения' },
+      { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'visits', description: 'Посещения сайта (для владельца)' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
+    state.cmds = 2; stateDirty = true;
   }
   let n = 0;
   for (let round = 0; round < 10; round++) {
