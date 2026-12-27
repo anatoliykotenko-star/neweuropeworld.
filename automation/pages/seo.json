@@ -238,5 +238,65 @@
    "t": "Danza delle fate: dipinto di Karl Wilhelm Diefenbach del 1895",
    "d": "Il dipinto di Karl Wilhelm Diefenbach del 1895 mostra le fate che danzano in una gola di montagna. Il testo parla anche del pittore e di Capri."
   }
+ },
+ "tg-ehreundtreuene-5460": {
+  "ru": {
+   "t": "Ладья Харона Хосе Бенльюре: картина около 1896 года",
+   "d": "Картина Хосе Бенльюре около 1896 года: Харон везёт души через Стикс. Рассказ о сюжете, образе у Вергилия и Данте и судьбе художника."
+  },
+  "uk": {
+   "t": "Човен Харона Хосе Бенльюре: картина близько 1896 року",
+   "d": "Картина Хосе Бенльюре близько 1896 року: Харон везе душі через Стікс. Розповідь про сюжет, образ у Вергілія і Данте та долю художника."
+  },
+  "isv": {
+   "t": "Ladja Harona: slika Josého Benlliury okolo 1896 goda",
+   "d": "Slika Josého Benlliury okolo 1896 goda: Haron vozi duše črěz Stiks. Rasskaz o sjužetu, obrazu u Vergilija i Danta i o žitju hudožnika."
+  },
+  "en": {
+   "t": "Charon's Boat by José Benlliure, painted around 1896",
+   "d": "Benlliure's painting of about 1896 shows Charon ferrying souls across the Styx. The article covers the myth in Virgil and Dante, and the artist's life."
+  },
+  "de": {
+   "t": "Charons Boot von José Benlliure: Gemälde von etwa 1896",
+   "d": "Das Gemälde von José Benlliure (um 1896) zeigt Charon mit Seelen auf dem Styx. Dazu: der Mythos bei Vergil und Dante und das Leben des Malers."
+  },
+  "fr": {
+   "t": "La Barque de Charon de José Benlliure, tableau vers 1896",
+   "d": "Tableau de José Benlliure vers 1896 : Charon fait traverser le Styx aux âmes. L'article évoque Virgile, Dante et la vie du peintre."
+  },
+  "it": {
+   "t": "La barca di Caronte di José Benlliure, dipinto del 1896 circa",
+   "d": "Dipinto di José Benlliure del 1896 circa: Caronte traghetta le anime sullo Stige. Il testo parla del mito in Virgilio e Dante e del pittore."
+  }
+ },
+ "tg-ehreundtreuene-5447": {
+  "ru": {
+   "t": "Смерть Цезаря Камуччини: картина 1806 года и убийство в сенате",
+   "d": "Картина Винченцо Камуччини 1806 года изображает убийство Цезаря в курии Помпея 15 марта 44 года до н. э. и рассказывает историю её создания."
+  },
+  "uk": {
+   "t": "Смерть Цезаря Камуччіні: картина 1806 року та вбивство в сенаті",
+   "d": "Картина Вінченцо Камуччіні 1806 року зображає вбивство Цезаря в курії Помпея 15 березня 44 року до н. е. і розповідає про її створення."
+  },
+  "isv": {
+   "t": "Smrt Cezara Kamuččini: slika 1806 roku i ubijstvo v senatu",
+   "d": "Slika Vinčenca Kamuččinija iz 1806 roku pokazuje ubijstvo Cezara v kurii Pompeja 15. marta 44 g. pr. n. e. i istoriju jeje sozdanje."
+  },
+  "en": {
+   "t": "The Death of Caesar by Camuccini: 1806 painting of the murder",
+   "d": "Vincenzo Camuccini's 1806 painting shows Caesar's murder in Pompey's Curia on 15 March 44 BC and tells the story of how the work was made."
+  },
+  "de": {
+   "t": "Caesars Tod von Camuccini: Gemälde von 1806 zum Mord im Senat",
+   "d": "Vincenzo Camuccinis Gemälde von 1806 zeigt Caesars Ermordung in der Curia des Pompeius am 15. März 44 v. Chr. und erzählt seine Entstehung."
+  },
+  "fr": {
+   "t": "La Mort de César de Camuccini : tableau de 1806 sur le meurtre",
+   "d": "Le tableau de Vincenzo Camuccini, achevé en 1806, montre le meurtre de César dans la curie de Pompée le 15 mars 44 av. J.-C. et son histoire."
+  },
+  "it": {
+   "t": "La morte di Cesare di Camuccini: dipinto del 1806 sull'omicidio",
+   "d": "Il dipinto di Vincenzo Camuccini del 1806 mostra l'uccisione di Cesare nella Curia di Pompeo il 15 marzo 44 a.C. e la storia della sua creazione."
+  }
  }
 }
