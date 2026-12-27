@@ -598,5 +598,65 @@
    "t": "Coscienza come malattia: Zapffe e l'ansia. Parte 3",
    "d": "Da Dostoevskij e Zapffe ai bombi e a un paziente cieco: come la coscienza si è evoluta a strati e perché fa soffrire l'essere umano."
   }
+ },
+ "tg-ehreundtreuene-5313": {
+  "ru": {
+   "t": "Развод и дети: алименты, изъятие, интернаты. Часть 3",
+   "d": "Кому достаются дети при разводе и как работают алименты. Изъятие детей в России, Беларуси, Германии, Норвегии и судьба сирот в интернатах."
+  },
+  "uk": {
+   "t": "Розлучення та діти: аліменти, вилучення, інтернати. Частина 3",
+   "d": "Кому дістаються діти при розлученні та як працюють аліменти. Вилучення дітей у Росії, Білорусі, Німеччині, Норвегії і доля сиріт в інтернатах."
+  },
+  "isv": {
+   "t": "Razvod i děti: alimenty, izjetje, internaty. Čast 3",
+   "d": "Komu dostajut děti pri razvodě i kako rabotajut alimenty. Izjetje dětij v Rusiji, Bělorusi, Germaniji, Norvegiji i sud sirot v internatah."
+  },
+  "en": {
+   "t": "Divorce and children: alimony, removals, orphanages. Part 3",
+   "d": "Who gets the children in a divorce and how alimony works. Child removals in Russia, Belarus, Germany and Norway and the fate of orphans."
+  },
+  "de": {
+   "t": "Scheidung und Kinder: Unterhalt, Inobhutnahme, Heime. Teil 3",
+   "d": "Wer nach der Scheidung die Kinder bekommt und wie Unterhalt funktioniert. Kindesentzug in Russland, Belarus, Norwegen und das Schicksal der Waisen."
+  },
+  "fr": {
+   "t": "Divorce et enfants : pension alimentaire, placements. Partie 3",
+   "d": "À qui reviennent les enfants après un divorce et comment fonctionne la pension alimentaire. Retraits d’enfants en Russie, Allemagne et Norvège."
+  },
+  "it": {
+   "t": "Divorzio e figli: alimenti, allontanamenti, istituti. Parte 3",
+   "d": "A chi vanno i figli dopo il divorzio e come funzionano gli alimenti. Allontanamenti in Russia, Bielorussia, Germania, Norvegia e destino degli orfani."
+  }
+ },
+ "tg-ehreundtreuene-5289": {
+  "ru": {
+   "t": "Развод как индустрия: цифры распада. Часть 1",
+   "d": "В России в 2024 году на 880 тысяч браков пришлось 644 тысячи разводов. Статистика по Украине и Европе, опросы о мотивах брака и взглядах молодёжи."
+  },
+  "uk": {
+   "t": "Розлучення як індустрія: цифри розпаду. Частина 1",
+   "d": "В Росії у 2024 році на 880 тисяч шлюбів припало 644 тисячі розлучень. Статистика щодо України та Європи, опитування про мотиви шлюбу й погляди молоді."
+  },
+  "isv": {
+   "t": "Razvod kako industrija: cifry rozpada. Čast 1",
+   "d": "V Rusiji v 2024 godu na 880 tysęč brakov prišlo 644 tysęči razvodov. Statistika o Ukrajině i Evrope, ankety o motivah braka i pogledah mladeži."
+  },
+  "en": {
+   "t": "Divorce as an industry: the numbers of collapse. Part 1",
+   "d": "In 2024 Russia recorded 880,000 marriages and 644,000 divorces. Figures for Ukraine and Europe, plus surveys on marriage motives and young people."
+  },
+  "de": {
+   "t": "Scheidung als Industrie: Zahlen des Zerfalls. Teil 1",
+   "d": "In Russland standen 2024 880.000 Eheschließungen 644.000 Scheidungen gegenüber. Dazu Zahlen zur Ukraine und Europa sowie Umfragen zu Ehemotiven."
+  },
+  "fr": {
+   "t": "Le divorce comme industrie : chiffres de la rupture. Partie 1",
+   "d": "En 2024, la Russie a enregistré 880 000 mariages et 644 000 divorces. Chiffres sur l'Ukraine et l'Europe, sondages sur les motivations du mariage."
+  },
+  "it": {
+   "t": "Il divorzio come industria: i numeri del crollo. Parte 1",
+   "d": "Nel 2024 la Russia ha registrato 880mila matrimoni e 644mila divorzi. Dati su Ucraina ed Europa, sondaggi sui motivi del matrimonio e sui giovani."
+  }
  }
 }
