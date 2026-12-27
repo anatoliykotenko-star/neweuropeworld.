@@ -786,6 +786,20 @@ async function taskAudit(pages) {
     }
   }
 }
+/* What never becomes an article by itself. Claude translates every article into six languages and the site is open to everyone;
+   Claude's usage policy, GitHub's rules and Austrian law all forbid hatred of peoples and praise of Nazism. */
+const SCREEN = 'Проверь пост из Telegram-канала перед автоматическим переносом на открытый сайт. Есть ли в нём хотя бы одно из этого:\n' +
+  '1) вражда, презрение или обвинения в адрес людей из-за народности, расы, веры, происхождения, пола или ориентации, в том числе когда вина отдельных людей приписывается их народу;\n' +
+  '2) теории заговора о евреях или другом народе, отрицание или преуменьшение Холокоста и других преступлений;\n' +
+  '3) похвала, оправдание или романтизация национал-социализма, Гитлера, вермахта, СС и их деятелей, расовые программы и призывы к такой политике;\n' +
+  '4) призывы к насилию.\n' +
+  'Нейтральный рассказ об истории, искусстве, войне или идеологиях, критика политики и вероучений, спор о демографии и миграции без вражды к людям нарушением не считаются.\n' +
+  'Верни только JSON: {"ok":true,"why":""}. Если нарушение есть: ok=false, а в why одна короткая фраза по-русски, что именно.';
+async function screen(a) {
+  const v = jsonOf(await S.claude(SCREEN + '\n\nПост:\n' + str([a.title, a.series].concat(a.body).filter(Boolean).join('\n\n'), 12000), 2000, 'screen'));
+  if (typeof v.ok !== 'boolean') throw new Error('no verdict in the answer');
+  return v.ok ? '' : str(v.why || 'не прошёл проверку', 200);
+}
 async function taskImport() {
   const ci = CFG.channelImport || {};
   if (!KEY || ci.enabled === false) return log('import: needs the bot token (for the saved position), skipped');
@@ -806,6 +820,13 @@ async function taskImport() {
     const chName = (((site.site && site.site.channels) || []).find(c => (c.link || '').toLowerCase().endsWith('/' + user.toLowerCase())) || {}).name || user;
     const a0 = articleOf(m, chName), a = a0 && cleanArticle(a0);
     if (!a || site.posts.some(p => p.id === a.id) || known.has(artKey(a))) return null;
+    const why = await screen(a);
+    if (why) {
+      log('import: ' + user + ' #' + m.id + ' stays in Telegram, it did not pass the check');
+      for (const o of owners()) await say(o.id, 'Пост «' + str(a.title, 120) + '» (' + a.link + ') не перенесён на сайт.\nПричина: ' + why).catch(() => {});
+      known.add(artKey(a));
+      return null;
+    }
     if (m.photo) { const c = await saveCover(m.photo, user.toLowerCase() + '-' + m.id); if (c) { a.cover = c; a.alt = ''; } }
     op({ op: 'add', post: a });
     known.add(artKey(a)); added++;
@@ -834,8 +855,8 @@ async function taskImport() {
     if (!w) continue;
     const m = (await page(w[1], Number(w[2]) + 1).catch(e => { log('import', w[1], e.message); return []; })).find(x => x.id === Number(w[2]));
     if (!m) { log('import: post ' + w[1] + '/' + w[2] + ' not found'); continue; }
-    const a = await take(m, w[1]);
-    if (a) await complete(a, m, w[1]); else log('import: ' + w[1] + '/' + w[2] + ' is already on the site or is not an article');
+    const a = await take(m, w[1]).catch(e => { log('import: ' + w[1] + '/' + w[2] + ': ' + e.message); return null; });
+    if (a) await complete(a, m, w[1]).catch(e => log('import: ' + e.message)); else log('import: ' + w[1] + '/' + w[2] + ' was not added: it is on the site already, is not an article or did not pass the check');
   }
   for (const user of ci.articles || []) {
     let posts = [];
@@ -846,10 +867,13 @@ async function taskImport() {
     const top = Math.max(...posts.map(m => m.id));
     if (last == null) { state.chImport[user] = top; log('import: ' + user + ' starts after post ' + top); continue; }   /* history stays as it is on the site */
     for (const m of posts.filter(m => m.id > last).sort((a, b) => a.id - b.id)) {
+      const k = 'import|' + user + '|' + m.id, f = (state.fails || {})[k];
+      if (!m.fwd && plainOf(m.text).length >= (ci.minChars || 1200) && !(f && f.n > RETRY_HOURS.length)) {
+        if (resting(k)) break;                                                   /* the check could not be made: this post waits, and the later ones after it */
+        try { const a = await take(m, user); if (a) await complete(a, m, user); noteDone(k); }
+        catch (e) { noteFail(k, e); log('import: ' + user + ' #' + m.id + ' waits: ' + e.message); await aiTrouble(e); break; }
+      }
       state.chImport[user] = Math.max(state.chImport[user], m.id);
-      if (m.fwd || plainOf(m.text).length < (ci.minChars || 1200)) continue;
-      const a = await take(m, user);
-      if (a) await complete(a, m, user);
     }
   }
   log('import: ' + added + ' new articles');
@@ -877,7 +901,16 @@ const QUOTE_RULES = 'Ты редактор сайта Ehre und Treue (филос
   '- quote_ru: устоявшийся русский перевод именно этой цитаты, если он есть, иначе точный перевод; целиком, без сокращений и добавлений; в «ёлочках».\n' +
   '- source_ru, source_en: произведение и место в нём по данным ниже, например «Наедине с собой», книга IV, запись 17. Ничего не придумывай: если место не указано, назови только произведение.\n' +
   '- title_ru, title_en: 2-3 слова заглавными буквами в форме «О ВРЕМЕНИ», «ON TIME». mark: одно эмодзи по теме. tag: одно слово по-английски (philosophy, history, war, art, poetry).\n' +
-  'Верни только JSON: {"n":1,"quote_ru":"","source_ru":"","title_ru":"","source_en":"","title_en":"","mark":"","tag":""}.';
+  '- tr: та же цитата на uk (украинский), isv (межславянский, латиница с č, š, ž, ě), de, fr, it. Если автор писал на этом языке, дай его подлинный текст; если есть известный перевод, возьми его; иначе переведи точно и грамотно. q: цитата без кавычек, s: источник, t: заголовок, a: имя автора, всё на этом языке.\n' +
+  '- Тире везде короткое: « - ».\n' +
+  'Верни только JSON: {"n":1,"quote_ru":"","source_ru":"","title_ru":"","source_en":"","title_en":"","mark":"","tag":"","tr":{"uk":{"q":"","s":"","t":"","a":""},"isv":{"q":"","s":"","t":"","a":""},"de":{"q":"","s":"","t":"","a":""},"fr":{"q":"","s":"","t":"","a":""},"it":{"q":"","s":"","t":"","a":""}}}.';
+/* house style: a short dash, and the full stop after the closing quotation mark */
+const QUOTE_MARKS = { ru: ['«', '»', 1], uk: ['«', '»', 1], it: ['«', '»', 1], fr: ['« ', ' »', 1], de: ['„', '“', 0], isv: ['„', '“', 0], en: ['“', '”', 0] };
+const shortDash = s => String(s || '').replace(/\s+[—–]\s+/g, ' - ').replace(/\s+/g, ' ').trim();
+function quoted(text, l) {
+  const [a, b, outside] = QUOTE_MARKS[l], t = shortDash(text).replace(/^[«"“„‚\s]+|[»"”“‘\s]+$/g, '').trim();
+  return outside ? (/[^.]\.$/.test(t) ? a + t.slice(0, -1) + b + '.' : a + t + b + (/[!?…]$|\.\.\.$/.test(t) ? '' : '.')) : a + t + (/[.!?…]$/.test(t) ? '' : '.') + b;
+}
 async function taskQuotes() {
   const qc = CFG.quotes || {};
   if (!AI || qc.enabled === false) return;
@@ -903,14 +936,19 @@ async function taskQuotes() {
         list.map((q, i) => (i + 1) + '. [' + str(q.where.join(' / '), 160) + '] ' + q.text + (q.notes.length ? '\n   (' + str(q.notes.join('; '), 260) + ')' : '')).join('\n'), 6000, 'quote'));
       const q = list[Number(v.n) - 1];
       if (!q) { log('quotes: nothing suitable from ' + page); if (++asked >= 3) break; continue; }
-      let ru = String(v.quote_ru || '').trim().replace(/^[«"“„]+|[»"”“]+$/g, '').trim();
-      if (!/[а-яё]/i.test(ru) || ru.length < q.text.length * 0.45 || ru.length > q.text.length * 2.2) throw new Error('the Russian text does not match the original');
+      const ru = quoted(v.quote_ru, 'ru'), fits = t => t.length > q.text.length * 0.45 && t.length < q.text.length * 2.2;
+      if (!/[а-яё]/i.test(ru) || !fits(ru)) throw new Error('the Russian text does not match the original');
       if (bodies.has(keyOf(ru))) { log('quotes: already on the site: ' + page); if (++asked >= 3) break; continue; }
-      ru = '«' + ru + '»' + (/[.!?…]$/.test(ru) ? '' : '.');
-      const post = { id: quoteId(page, q.text), kind: 'quote', date: today(), mark: str(v.mark, 8), title: str(String(v.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: AUTHORS[page], source: str(v.source_ru, 200),
+      const post = { id: quoteId(page, q.text), kind: 'quote', date: today(), mark: str(v.mark, 8), title: str(String(v.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: AUTHORS[page], source: str(shortDash(v.source_ru), 200),
         tags: ['quotes', str(String(v.tag || 'philosophy').toLowerCase().replace(/[^a-z]/g, ''), 30) || 'philosophy'] };
       /* the English version is the text of the source itself, not a translation of the translation */
-      if (v.title_en && v.source_en) post.i18n = { en: { _h: S.trHash(S.trSource(post)), title: str(String(v.title_en).toUpperCase(), 80), body: ['“' + q.text + '”'], author: page.replace(/ of France$/, ''), source: str(v.source_en, 200) } };
+      const h = S.trHash(S.trSource(post)), tr = v.tr || {};
+      post.i18n = {};
+      if (v.title_en && v.source_en) post.i18n.en = { _h: h, title: str(String(v.title_en).toUpperCase(), 80), body: ['“' + q.text + '”'], author: page.replace(/ of France$/, ''), source: str(shortDash(v.source_en), 200) };
+      for (const l of ['uk', 'isv', 'de', 'fr', 'it']) {
+        const t = tr[l] || {}, body = t.q ? quoted(t.q, l) : '';
+        if (fits(body) && t.t && t.a && (t.s || !post.source)) post.i18n[l] = { _h: h, title: str(String(t.t).toUpperCase(), 80), body: [str(body, 3000)], author: str(t.a, 120), source: str(shortDash(t.s), 200) };
+      }
       op({ op: 'add', post });
       state.quoteAuthors = used.slice(-200); slot.s.done++; stateDirty = true; noteDone(slot.key);
       log('quotes: published ' + page + ' / ' + str(q.text, 70));
@@ -951,9 +989,9 @@ async function taskImages() {
   const finish = () => { state.imgSeen = Array.from(seen).slice(-1500); stateDirty = true; };
   for (const q of shuffle(ic.queries || []).slice(0, 4)) {
     let found = [];
-    try { found = (await CULT.searchPictures(q)).filter(p => !seen.has(mark(p)) && !known.has(p.page)); }
+    try { const all = await CULT.searchPictures(q); found = all.filter(p => !seen.has(mark(p)) && !known.has(p.page)); found.why = all.why; }
     catch (e) { log('images: ' + q + ': ' + e.message); continue; }
-    log('images: ' + q + ': ' + found.length + ' candidates');
+    log('images: ' + q + ': ' + found.length + ' fit' + (found.why ? ' of ' + found.why : ''));
     for (const p of shuffle(found.slice(0, 15)).slice(0, 4)) {
       if (looked >= (ic.maxChecks || 10)) break;
       looked++; seen.add(mark(p));
@@ -1179,6 +1217,10 @@ async function commit() {
   await run('quotes', taskQuotes);
   await run('images', taskImages);
   for (const t of TASKS) if (/^audit=\d+$/.test(t)) await run(t, () => taskAudit(Number(t.slice(6))));
+  for (const t of TASKS) if (/^show=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the text of one public post, for reading before importpost */
+    const [user, id] = t.slice(5).split('/'), m = (await tmePage(user, Number(id) + 1)).find(x => x.id === Number(id));
+    for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
+  });
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
   if (TASKS.has('translate')) await taskSeo().catch(e => log('seo: ' + e.message));

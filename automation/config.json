@@ -20,6 +20,10 @@
       "look": {
         "model": "claude-haiku-5-5",
         "effort": "medium"
+      },
+      "screen": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium"
       }
     }
   },

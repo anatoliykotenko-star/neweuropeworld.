@@ -7,11 +7,15 @@ const WIKIQUOTE = process.env.WIKIQUOTE_API || 'https://en.wikiquote.org/w/api.p
 const COMMONS = process.env.COMMONS_API || 'https://commons.wikimedia.org/w/api.php';
 const UA = 'EhreUndTreueSite/1.0 (https://neweuropeworld.duckdns.org; site automation)';
 
-async function api(base, params) {
-  const r = await fetch(base + '?' + new URLSearchParams(Object.assign({ format: 'json', maxlag: '10' }, params)), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(25000) });
-  if (!r.ok) throw new Error(new URL(base).hostname + ' HTTP ' + r.status);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* the runners of GitHub share their addresses, so Wikimedia sometimes says "too busy": try again a little later */
+async function api(base, params, attempt) {
+  const host = new URL(base).hostname, again = async why => { if ((attempt || 0) >= 3) throw new Error(host + ': ' + why); await wait(process.env.COMMONS_API ? 5 : 6000 * ((attempt || 0) + 1)); return api(base, params, (attempt || 0) + 1); };
+  const r = await fetch(base + '?' + new URLSearchParams(Object.assign({ format: 'json' }, params)), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(25000) });
+  if (r.status === 429 || r.status >= 500) return again('HTTP ' + r.status);
+  if (!r.ok) throw new Error(host + ': HTTP ' + r.status);
   const j = await r.json();
-  if (j.error) throw new Error(new URL(base).hostname + ': ' + (j.error.info || j.error.code));
+  if (j.error) { const e = String(j.error.info || j.error.code); if (/busy|lag|ratelimit|too many|try again/i.test(e)) return again(e); throw new Error(host + ': ' + e); }
   return j;
 }
 const entities = s => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&hellip;/g, '…').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -54,16 +58,29 @@ function quoteCandidates(wikitext) {
 const FREE = /^(public domain|pd\b|cc0)/i;
 const NOT_A_PICTURE = /\b(map|coat of arms|diagram|logo|stamp|coin|banknote|plan of|floor ?plan|poster|book cover|title page|sheet music|signature|flag|chart|screenshot|x-?ray|infrared|frame only|verso|reverse|back side)\b/i;
 async function searchPictures(query) {
-  const j = await api(COMMONS, { action: 'query', generator: 'search', gsrsearch: query + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '40', prop: 'imageinfo', iiprop: 'url|extmetadata|mime|size', iiurlwidth: '900', iiurlheight: '1000',
-    iiextmetadatafilter: 'LicenseShortName|Artist|ImageDescription|ObjectName|DateTimeOriginal' });
-  const out = [];
-  for (const p of Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0))) {
+  const params = { action: 'query', generator: 'search', gsrsearch: query + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '40', prop: 'imageinfo', iiprop: 'url|extmetadata|mime|size', iiurlwidth: '900', iiurlheight: '1000',
+    iiextmetadatafilter: 'LicenseShortName|Artist|ImageDescription|ObjectName|DateTimeOriginal' };
+  const pages = {};
+  let more = {};
+  for (let i = 0; i < 6 && more; i++) {                  /* the answer may come in portions */
+    const j = await api(COMMONS, Object.assign({}, params, more));
+    for (const [id, p] of Object.entries((j.query && j.query.pages) || {})) pages[id] = Object.assign(pages[id] || {}, p);
+    more = j.continue && !j.continue.gsroffset ? j.continue : null;
+  }
+  const out = [], no = {}, skip = k => { no[k] = (no[k] || 0) + 1; }, list = Object.values(pages).sort((a, b) => (a.index || 0) - (b.index || 0));
+  for (const p of list) {
     const ii = p.imageinfo && p.imageinfo[0], meta = (ii && ii.extmetadata) || {}, of = k => unwiki(String((meta[k] && meta[k].value) || ''));
-    if (!ii || ii.mime !== 'image/jpeg' || ii.width < 900 || ii.height < 700 || ii.width / ii.height > 2.2 || ii.height / ii.width > 2.2) continue;
-    if (!FREE.test(of('LicenseShortName')) || NOT_A_PICTURE.test(p.title) || !/^https:\/\/upload\.wikimedia\.org\//.test(process.env.COMMONS_API ? 'https://upload.wikimedia.org/' : ii.thumburl || '')) continue;
+    if (!ii) { skip('no data'); continue; }
+    if (ii.mime !== 'image/jpeg') { skip('type'); continue; }
+    if (ii.width < 800 || ii.height < 600) { skip('small'); continue; }
+    if (ii.width / ii.height > 2.2 || ii.height / ii.width > 2.2) { skip('shape'); continue; }
+    if (!FREE.test(of('LicenseShortName'))) { skip('licence'); continue; }
+    if (NOT_A_PICTURE.test(p.title)) { skip('subject'); continue; }
+    if (!process.env.COMMONS_API && !/^https:\/\/upload\.wikimedia\.org\//.test(ii.thumburl || '')) { skip('address'); continue; }
     out.push({ title: String(p.title).replace(/^File:/, '').replace(/\.\w+$/, ''), url: ii.thumburl, w: ii.thumbwidth, h: ii.thumbheight, page: ii.descriptionurl, license: of('LicenseShortName'),
       artist: of('Artist').slice(0, 160), name: of('ObjectName').slice(0, 200), date: of('DateTimeOriginal').slice(0, 80), about: of('ImageDescription').slice(0, 500) });
   }
+  out.why = list.length + (Object.keys(no).length ? ' (passed over: ' + Object.entries(no).map(([k, n]) => k + ' ' + n).join(', ') + ')' : '');
   return out;
 }
 async function download(url) {
