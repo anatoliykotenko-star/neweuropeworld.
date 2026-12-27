@@ -31,7 +31,7 @@
     }
   },
   "news": {
-    "enabled": true,
+    "enabled": false,
     "intervalMinutes": 30,
     "maxPerRun": 5,
     "dailyLimit": 30,
