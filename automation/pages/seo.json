@@ -298,5 +298,65 @@
    "t": "La morte di Cesare di Camuccini: dipinto del 1806 sull'omicidio",
    "d": "Il dipinto di Vincenzo Camuccini del 1806 mostra l'uccisione di Cesare nella Curia di Pompeo il 15 marzo 44 a.C. e la storia della sua creazione."
   }
+ },
+ "tg-ehreundtreuene-5436": {
+  "ru": {
+   "t": "Пирамида Цестия в Риме: гробница претора у ворот Сан-Паоло",
+   "d": "Единственная уцелевшая античная пирамида Рима построена для Гая Цестия Эпулона между 18 и 12 годами до н. э., вероятно по образцу нубийских гробниц."
+  },
+  "uk": {
+   "t": "Піраміда Цестія в Римі: гробниця претора біля воріт Сан-Паоло",
+   "d": "Єдина збережена антична піраміда Риму споруджена для Гая Цестія Епулона між 18 і 12 роками до н. е., ймовірно, за зразком нубійських гробниць."
+  },
+  "isv": {
+   "t": "Piramida Cestija v Rimě: grobnica pretora u vrat San-Paolo",
+   "d": "Jedina sohranjena antična piramida Rima byla postavljena za Gaja Cestija Epulona v letah 18–12 do n. e., verojatno po obrazcu nubijskyh grobnic."
+  },
+  "en": {
+   "t": "Pyramid of Cestius in Rome: the tomb of a Roman praetor",
+   "d": "Rome's only surviving ancient pyramid was built for Gaius Cestius Epulo between 18 and 12 BC, probably modeled on the tombs of Nubian Meroë."
+  },
+  "de": {
+   "t": "Cestius-Pyramide in Rom: Grabmal eines römischen Praetors",
+   "d": "Die einzige erhaltene antike Pyramide Roms entstand zwischen 18 und 12 v. Chr. für Gaius Cestius Epulo, wohl nach Vorbild nubischer Gräber."
+  },
+  "fr": {
+   "t": "Pyramide de Cestius à Rome : tombeau d'un préteur romain",
+   "d": "Seule pyramide antique conservée à Rome, elle fut bâtie entre 18 et 12 av. J.-C. pour Gaius Cestius Epulo, sans doute sur le modèle de tombes nubiennes."
+  },
+  "it": {
+   "t": "Piramide di Cestio a Roma: la tomba di un pretore romano",
+   "d": "L'unica piramide antica rimasta a Roma fu costruita tra il 18 e il 12 a.C. per Gaio Cestio Epulone, probabilmente sul modello delle tombe nubiane."
+  }
+ },
+ "tg-ehreundtreuene-5429": {
+  "ru": {
+   "t": "«Снятие шестой печати» Фрэнсиса Дэнби: картина 1828 года",
+   "d": "Картина Фрэнсиса Дэнби 1828 года по Откровению Иоанна Богослова: землетрясение, лава, повержённый король, судьба полотна и самого художника."
+  },
+  "uk": {
+   "t": "«Зняття шостої печатки» Френсіса Денбі: картина 1828 року",
+   "d": "Картина Френсіса Денбі 1828 року за Одкровенням Івана Богослова: землетрус, лава, повалений король, доля полотна і самого художника."
+  },
+  "isv": {
+   "t": "«Sněmanje šestoj pečati» Francisa Danbyja: slika iz 1828 goda",
+   "d": "Slika Francisa Danbyja iz 1828 goda po Otkrovenju Ivana Bogoslova: potres, lava, poražděny kralj, sudba platna i hudožnika."
+  },
+  "en": {
+   "t": "“The Opening of the Sixth Seal”: Francis Danby’s 1828 painting",
+   "d": "Francis Danby’s 1828 painting of the Apocalypse earthquake: cracked earth, lava, a fallen king, and the later fates of the canvas and its painter."
+  },
+  "de": {
+   "t": "„Öffnung des sechsten Siegels“: Francis Danbys Gemälde 1828",
+   "d": "Francis Danbys Gemälde von 1828 zeigt das Erdbeben der Offenbarung: Lava, einen gestürzten König und das weitere Schicksal von Bild und Maler."
+  },
+  "fr": {
+   "t": "« L’Ouverture du sixième sceau » : Francis Danby, 1828",
+   "d": "Tableau de Francis Danby de 1828 inspiré de l’Apocalypse : séisme, lave, roi renversé, puis le destin de la toile et celui du peintre."
+  },
+  "it": {
+   "t": "«L’apertura del sesto sigillo»: dipinto di Francis Danby, 1828",
+   "d": "Dipinto di Francis Danby del 1828 ispirato all’Apocalisse: terremoto, lava, un re abbattuto e il destino della tela e del pittore."
+  }
  }
 }
