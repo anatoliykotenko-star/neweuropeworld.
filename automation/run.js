@@ -743,6 +743,14 @@ function cleanArticle(a) {
   const o = JSON.parse(JSON.stringify(a));
   o.body = (o.body || []).map(x => plainOf(x).replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!o.series && o.body.length > 1 && PART_LINE.test(o.body[0]) && o.body[0].length < 200) o.series = o.body.shift().replace(/\.$/, '');
+  /* other ways the channels write it: "HEADLINE:" with "Subtitle? Часть 1: ..." under it, or "Headline, часть 1" in one line */
+  const caps = o.title === o.title.toUpperCase();
+  if (!o.series && /:$/.test(o.title) && o.body.length > 2 && o.body[0].length < 220) o.title += ' ' + o.body.shift();
+  const pt = !o.series && /^(.{8,}?)[\s,.:-]*\s\(?(часть\s+\d+)\)?\s*(?:[:.]\s*(.*))?$/i.exec(o.title);
+  if (pt) { o.title = pt[1].trim(); o.series = pt[2] + (pt[3] ? '. ' + pt[3] : ''); }
+  if (caps) o.title = o.title.toUpperCase();
+  const sm = /^(часть\s+\d+)\s*[:.]?\s*(.*)$/i.exec(o.series || '');
+  if (sm) { const rest = sm[2] === sm[2].toUpperCase() ? sm[2].toLowerCase() : sm[2]; o.series = 'Часть ' + sm[1].replace(/\D+/g, '') + (rest ? '. ' + rest[0].toUpperCase() + rest.slice(1) : ''); }
   return o;
 }
 const newFiles = new Map();
@@ -975,6 +983,17 @@ async function lookAt(p, buf, style) {
       'Верни только JSON: {"score":0,"alt":"","tags":[]}.' },
   ], 3000, 'look'));
 }
+/* engravings weigh a lot: the runner has ImageMagick, without it the file stays as it is */
+function lighter(buf) {
+  if (buf.length < 300 * 1024) return buf;
+  const a = path.join(require('os').tmpdir(), 'pic-' + process.pid + '.jpg'), b = a.replace('.jpg', '-s.jpg');
+  try {
+    fs.writeFileSync(a, buf);
+    execFileSync('convert', [a, '-resize', '900x1000>', '-strip', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', '76', b], { stdio: 'ignore', timeout: 30000 });
+    const small = fs.readFileSync(b);
+    return small.length > 10000 && small.length < buf.length ? small : buf;
+  } catch (e) { return buf; } finally { fs.rmSync(a, { force: true }); fs.rmSync(b, { force: true }); }
+}
 async function taskImages() {
   const ic = CFG.images || {};
   if (!AI || ic.enabled === false) return;
@@ -996,7 +1015,7 @@ async function taskImages() {
       if (looked >= (ic.maxChecks || 10)) break;
       looked++; seen.add(mark(p));
       try {
-        const buf = await CULT.download(p.url), v = await lookAt(p, buf, ic.style || ''), score = Number(v.score) || 0, alt = str(plainOf(v.alt || '').replace(/\.$/, ''), 160);
+        const buf = lighter(await CULT.download(p.url)), v = await lookAt(p, buf, ic.style || ''), score = Number(v.score) || 0, alt = str(plainOf(v.alt || '').replace(/\.$/, ''), 160);
         log('images: ' + score + ' ' + str(p.title, 80));
         if (score < (ic.minScore || 8) || alt.length < 8 || names.has(keyOf(alt))) continue;
         const key = sha(buf).slice(0, 16), src = '/media/commons/' + key + '.jpg';
