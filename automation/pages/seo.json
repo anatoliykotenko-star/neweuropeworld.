@@ -478,5 +478,65 @@
    "t": "Golfo di Napoli: dipinto di Sebastian Pether, 1823",
    "d": "Eruzione notturna del Vesuvio nel dipinto di Sebastian Pether del 1823. Il testo parla del pittore, della sua famiglia e dell'eruzione del 1822."
   }
+ },
+ "tg-ehreundtreuene-5462": {
+  "ru": {
+   "t": "Трудная проблема сознания: подходы и выводы. Часть 4",
+   "d": "Физикализм, панпсихизм, иллюзионизм и «Китайская комната»: как объясняют сознание и почему автор считает его не болезнью, а бременем."
+  },
+  "uk": {
+   "t": "Складна проблема свідомості: підходи й висновки. Частина 4",
+   "d": "Фізикалізм, панпсихізм, ілюзіонізм і «китайська кімната» Сьорла: як пояснюють свідомість і чому автор вважає її не хворобою, а тягарем."
+  },
+  "isv": {
+   "t": "Trudny problem svědomosti: pristupy i vyvody. Čast 4",
+   "d": "Fizikalizm, panpsihizm, iluzionizm i «Kitajska komnata» Searla: kako pristupy objasnjajut svědomost i počemu avtor ne vidi v njej bolěsti."
+  },
+  "en": {
+   "t": "Hard problem of consciousness: approaches and findings. Part 4",
+   "d": "Physicalism, panpsychism, illusionism and the Chinese Room: how each explains consciousness, and why the author sees it as a burden, not a disease."
+  },
+  "de": {
+   "t": "Hartes Problem des Bewusstseins: Ansätze und Fazit. Teil 4",
+   "d": "Physikalismus, Panpsychismus, Illusionismus und das Chinesische Zimmer: wie sie Bewusstsein erklären und warum es für den Autor eine Last ist."
+  },
+  "fr": {
+   "t": "Conscience, problème difficile : approches et bilan. Partie 4",
+   "d": "Physicalisme, panpsychisme, illusionnisme et Chambre chinoise : comment on explique la conscience, et pourquoi l'auteur y voit un fardeau."
+  },
+  "it": {
+   "t": "Problema difficile della coscienza: approcci e bilancio. Parte 4",
+   "d": "Fisicalismo, panpsichismo, illusionismo e Stanza cinese: come spiegano la coscienza e perché l'autore la vede come un peso, non come una malattia."
+  }
+ },
+ "tg-ehreundtreuene-5443": {
+  "ru": {
+   "t": "Трудная проблема сознания: Платон, Декарт, Чалмерс. Часть 1",
+   "d": "Как из вещества возникает переживание: от хоры Платона и разделения Декарта до трудной проблемы Чалмерса и модели «Я» Метцингера."
+  },
+  "uk": {
+   "t": "Складна проблема свідомості: Платон, Декарт, Чалмерс. Частина 1",
+   "d": "Як з речовини виникає переживання: від хори Платона і поділу Декарта до складної проблеми Чалмерса та моделі «Я» Метцингера."
+  },
+  "isv": {
+   "t": "Trudna problema svědomosti: Platon, Dekart, Chalmers. Čęst 1",
+   "d": "Kako iz materije vznikaje pereživanje: od hory Platona i razděljenja Dekarta do trudnoj problemy Chalmersa i modela «Ja» Metzingera."
+  },
+  "en": {
+   "t": "Hard problem of consciousness: from Plato to Chalmers. Part 1",
+   "d": "How experience arises from matter: from Plato's chora and Descartes' dualism to Chalmers's hard problem and Metzinger's self-model."
+  },
+  "de": {
+   "t": "Hartes Problem des Bewusstseins: Platon bis Chalmers. Teil 1",
+   "d": "Wie aus Materie Erleben entsteht: von Platons Chora und Descartes' Dualismus zu Chalmers' hartem Problem und Metzingers Selbstmodell."
+  },
+  "fr": {
+   "t": "Problème difficile de la conscience : Platon, Chalmers. Partie 1",
+   "d": "Comment l'expérience naît de la matière : de la chôra de Platon et du dualisme cartésien au problème difficile de Chalmers."
+  },
+  "it": {
+   "t": "Problema difficile della coscienza: Platone, Chalmers. Parte 1",
+   "d": "Come l'esperienza nasce dalla materia: dalla chora platonica al problema difficile di Chalmers e al modello dell'io di Metzinger."
+  }
  }
 }
