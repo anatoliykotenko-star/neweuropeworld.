@@ -894,11 +894,14 @@ async function translatePost(p, l) {
   if (p.kind === 'quote') keys.push('source');
   if (p.cover) keys.push('alt');
   const segs = [];
-  for (const k of keys) if (typeof p[k] === 'string' && p[k].trim()) segs.push([k, p[k]]);
+  /* the parts of a series share one headline: take it from a part that is already translated, so it reads the same everywhere */
+  const twin = p.kind === 'article' && site.posts.find(x => x !== p && x.title === p.title && x.i18n && x.i18n[l] && x.i18n[l].title && x.i18n[l]._h === S.trHash(S.trSource(x)));
+  for (const k of keys) if (typeof p[k] === 'string' && p[k].trim() && !(twin && k === 'title')) segs.push([k, p[k]]);
   if (p.kind === 'news' && p.source && /[А-Яа-яЁё]/.test(p.source.name || '')) segs.push(['srcName', p.source.name]);
   (p.body || []).forEach((x, i) => { if (String(x).trim()) segs.push(['body.' + i, x]); });
   const r = await S.trStrings(l, segs.map(s => s[1]));
   const t = { _h: S.trHash(S.trSource(p)) };
+  if (twin) t.title = twin.i18n[l].title;
   if (p.body && p.body.length) t.body = p.body.slice();
   segs.forEach((s, i) => { if (s[0].startsWith('body.')) t.body[Number(s[0].slice(5))] = r[i]; else t[s[0]] = r[i]; });
   return t;
