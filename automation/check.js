@@ -28,7 +28,8 @@ for (const m of fs.readFileSync(path.join(REPO, 'sitemap.xml'), 'utf8').matchAll
 }
 const titles = {};
 for (const [u, p] of pages) {
-  if (!p.title) note('no title', u); else (titles[p.title] = titles[p.title] || []).push(u);
+  const lang = (/<html[^>]* lang="([\w-]+)"/.exec(p.s) || [])[1] || '?';          /* the same word may be right in two languages */
+  if (!p.title) note('no title', u); else (titles[lang + ': ' + p.title] = titles[lang + ': ' + p.title] || []).push(u);
   if (p.desc.length < 40) note('short description', u);
   if (p.canon !== u) note('another canonical address', u + ' -> ' + p.canon);
   if (/noindex/.test(p.robots)) note('noindex page in the sitemap', u);
