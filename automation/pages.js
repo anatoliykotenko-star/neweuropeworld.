@@ -190,6 +190,11 @@ function build(opts) {
     const s = sentenceCase(p.title, [p.lede].concat(p.body || []).join('\n')), part = p.series || '';
     return part && !s.toLowerCase().includes(plain(part).toLowerCase()) ? s + (/[.!?…]$/.test(s) ? ' ' : '. ') + plain(part) : s;
   };
+  /* the address of an article: its search title or, until there is one, the headline with the number of the part ("...-chast-4") */
+  const slugText = (p0, p, l) => {
+    const own = SEO[p0.id] && SEO[p0.id][l], part = /^([^.:]{3,40})/.exec(plain(p.series || ''));
+    return own ? seoTitle(p0, p, l) : plain(p.title).replace(/[.:\s]+$/, '') + (part ? '. ' + part[1].trim() : '');
+  };
   const U = {};                       /* U[lang][key] = path */
   const chapterKeys = {};
   const newsPage = {};                /* id -> true when the item has its own page */
@@ -197,7 +202,7 @@ function build(opts) {
     setLang(l);
     const m = U[l] = {};
     for (const s of [''].concat(SECTIONS)) m['s:' + s] = sec(l, s);
-    for (const p of app.ofKind('article')) m['a:' + p.id] = sec(l, 'stati') + slug(l, 'a:' + p.id, seoTitle(p._src || p, p, l)) + '/';
+    for (const p of app.ofKind('article')) m['a:' + p.id] = sec(l, 'stati') + slug(l, 'a:' + p.id, slugText(p._src || p, p, l)) + '/';
     const b = app.theBook();
     if (b) b.chapters.forEach((c, i) => { if (l === 'ru' || c._tr) m['k:' + (i + 1)] = sec(l, 'kniga') + slug(l, 'k:' + (i + 1), c.title) + '/'; });
     for (const n of app.ofKind('news')) {
