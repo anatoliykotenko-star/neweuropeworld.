@@ -178,5 +178,65 @@
   "de": "Die Reconquista: die Wende und der Fall Granadas. Letzter Teil",
   "fr": "La Reconquista : le tournant et la chute de Grenade. Dernière partie",
   "it": "La Reconquista: la svolta e la caduta di Granada. Parte finale"
+ },
+ "tg-ehreundtreuene-5493": {
+  "ru": {
+   "t": "Requiescat: картина Бритона Ривьера, 1888",
+   "d": "Картина Бритона Ривьера 1888 года: рыцарь на погребальном ложе и верный бладхаунд. Рассказ о прототипе доспехов, выставках и аукционе 2003 года."
+  },
+  "uk": {
+   "t": "Requiescat: картина Бритона Рів'єра, 1888",
+   "d": "Картина Бритона Рів'єра 1888 року: лицар на похоронному ложі та вірний бладгаунд. Про прототип обладунків, виставки й аукціон 2003 року."
+  },
+  "isv": {
+   "t": "Requiescat: kartina Britona Rivièra, 1888",
+   "d": "Kartina Britona Rivièra iz 1888 roku: vitez na pogrebnom lěži i věrny bladhaund. O prototipu dospěhov, vystavkah i aukcioně 2003 roku."
+  },
+  "en": {
+   "t": "Requiescat: Briton Rivière's 1888 painting",
+   "d": "Briton Rivière's 1888 painting of a dead knight and his bloodhound. The article covers the armour's model, exhibitions and the 2003 auction."
+  },
+  "de": {
+   "t": "Requiescat: Gemälde von Briton Rivière, 1888",
+   "d": "Briton Rivières Gemälde von 1888: ein toter Ritter und sein Bluthund. Es geht um das Vorbild der Rüstung, Ausstellungen und die Auktion 2003."
+  },
+  "fr": {
+   "t": "Requiescat : tableau de Briton Rivière, 1888",
+   "d": "Tableau de Briton Rivière de 1888 : un chevalier mort et son limier. L'article évoque le modèle de l'armure, les expositions et la vente de 2003."
+  },
+  "it": {
+   "t": "Requiescat: dipinto di Briton Rivière, 1888",
+   "d": "Dipinto di Briton Rivière del 1888: un cavaliere morto e il suo bloodhound. Si parla del modello dell'armatura, delle mostre e dell'asta del 2003."
+  }
+ },
+ "tg-ehreundtreuene-5474": {
+  "ru": {
+   "t": "Танец фей: картина Карла Вильгельма Дифенбаха 1895 года",
+   "d": "Картина Карла Вильгельма Дифенбаха 1895 года изображает хоровод фей в горном ущелье. Рассказ о художнике-вегетарианце, коммуне и жизни на Капри."
+  },
+  "uk": {
+   "t": "Танець фей: картина Карла Вільгельма Дифенбаха 1895 року",
+   "d": "Картина Карла Вільгельма Дифенбаха 1895 року зображує хоровод фей у гірській ущелині. Розповідь про художника-вегетаріанця, його комуну та Капрі."
+  },
+  "isv": {
+   "t": "Tanec fej: kartina Karla Vilhelma Diefenbacha iz 1895 roku",
+   "d": "Kartina Karla Vilhelma Diefenbacha iz 1895 roku pokazuje kolo fej v gorskoj dolině. Tekst govori i o hudožniku, jegovoj komuně i žitju na Capri."
+  },
+  "en": {
+   "t": "Dance of the Fairies: a Painting by Karl Wilhelm Diefenbach",
+   "d": "Karl Wilhelm Diefenbach's 1895 painting shows fairies dancing in a mountain gorge. It also tells of the artist, his commune and Capri."
+  },
+  "de": {
+   "t": "Tanz der Feen: Gemälde von Karl Wilhelm Diefenbach, 1895",
+   "d": "Karl Wilhelm Diefenbachs Gemälde von 1895 zeigt tanzende Feen in einer Bergschlucht. Der Text erzählt auch vom Maler, seiner Kommune und von Capri."
+  },
+  "fr": {
+   "t": "La Danse des fées : tableau de Karl Wilhelm Diefenbach (1895)",
+   "d": "Le tableau de Karl Wilhelm Diefenbach (1895) montre des fées dansant dans un ravin de montagne. Le texte évoque aussi le peintre et sa commune."
+  },
+  "it": {
+   "t": "Danza delle fate: dipinto di Karl Wilhelm Diefenbach del 1895",
+   "d": "Il dipinto di Karl Wilhelm Diefenbach del 1895 mostra le fate che danzano in una gola di montagna. Il testo parla anche del pittore e di Capri."
+  }
  }
 }
