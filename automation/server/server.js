@@ -176,7 +176,7 @@ async function validateContent(c) {
     const src = await cleanImageRef(e.src);
     if (!src) continue;
     library.push({ src, alt: str(e.alt, 300), tags: (Array.isArray(e.tags) ? e.tags : []).slice(0, 20).map(x => str(x, 40).toLowerCase()),
-      pos: /^[\d.]+% [\d.]+%$/.test(e.pos || '') ? e.pos : undefined, credit: str(e.credit, 300) || undefined, source: safeUrl(e.source) || undefined,
+      pos: /^[\d.]+% [\d.]+%$/.test(e.pos || '') ? e.pos : undefined, credit: str(e.credit, 300) || undefined, source: safeUrl(e.source) || undefined, added: /^\d{4}-[\dT:.Z-]{5,25}$/.test(e.added || '') ? e.added : undefined,
       w: Number.isInteger(e.w) && e.w > 0 && e.w < 20000 ? e.w : undefined, h: Number.isInteger(e.h) && e.h > 0 && e.h < 20000 ? e.h : undefined,
       i18n: cleanLibI18n(e.i18n) });
   }
@@ -494,7 +494,9 @@ async function claude(content_, maxTokens, task) {
   }, 90000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw fail('ai_error', (j.error && j.error.message) || 'Ошибка Claude API', 502);
-  return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  if (!text.trim()) throw fail('ai_format', 'Claude вернул пустой ответ' + (j.stop_reason === 'max_tokens' ? ': не хватило лимита' : ''), 502);
+  return text;
 }
 function looseJSON(t) {
   t = String(t).replace(/```json|```/g, '');

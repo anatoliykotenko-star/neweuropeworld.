@@ -7,7 +7,10 @@
  *   bot        reads what was sent to the site bot since the last run: approvals, editors' news,
  *              owner commands, posts written by hand in the news channel
  *   news       finds fresh news in RSS feeds, formats it with Claude, sends it to editors for approval
- *   translate  translates new news items and the chapters of the book into the six site languages
+ *   quotes     twice a day: a quotation from Wikiquote for the site (rides along with news, also while news is paused)
+ *   images     twice a day: a public-domain picture from Wikimedia Commons for the gallery (the same)
+ *   translate  translates everything new into the six site languages
+ *   audit=N    lists the long posts of the article channels that are not on the site, N pages back
  *
  * The site data lives in the <script id="data"> block of index.html; changes are recorded as
  * operations, so they can be replayed on a newer index.html if someone pushed meanwhile.
@@ -29,6 +32,7 @@ const REPO = path.resolve(HERE, '..');
 const INDEX = path.join(REPO, 'index.html');
 const STATE_FILE = path.join(HERE, 'state.enc');
 const S = require('./server/server.js');
+const CULT = require('./culture.js'), AUTHORS = require('./authors.json');
 const C = S.C;
 const CFG = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8'));
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
@@ -38,7 +42,7 @@ const TG = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/$
 const TME = (process.env.TME_BASE || 'https://t.me').replace(/\/$/, '');
 const NO_GIT = process.env.NO_GIT === '1';
 const TASKS = new Set((process.env.TASKS || 'bot,news,translate').split(',').map(s => s.trim()).filter(Boolean));
-if (TASKS.has('news')) TASKS.add('quotes');          /* quotes ride along with the news search (the external timer passes a fixed list) */
+if (TASKS.has('news')) TASKS.add('quotes').add('images');          /* they ride along with the news search (the external timer passes a fixed list) */
 const T0 = Date.now();
 const TR_BUDGET_MS = Number(process.env.TR_BUDGET_MS || 7 * 60000);
 const TR_ORDER = ['en', 'de', 'uk', 'fr', 'it', 'isv'];
@@ -77,6 +81,15 @@ function applyOp(c, o) {
   } else if (o.op === 'seo') {
     const f = path.join(HERE, 'pages', 'seo.json'), j = JSON.parse(fs.readFileSync(f, 'utf8'));
     j[o.id] = o.t; fs.writeFileSync(f, JSON.stringify(j, null, 1));
+  } else if (o.op === 'image') {
+    c.library = c.library || [];
+    if (!c.library.some(e => e.src === o.item.src || e.source === o.item.source)) c.library.push(JSON.parse(JSON.stringify(o.item)));
+  } else if (o.op === 'imageremove') {
+    c.library = (c.library || []).filter(e => e.src !== o.src);
+    if (/^\/media\/commons\/\w+\.jpg$/.test(o.src)) fs.rmSync(path.join(REPO, o.src), { force: true });
+  } else if (o.op === 'captions') {
+    const m = new Map(o.items);
+    for (const e of c.library || []) if (m.has(e.alt)) { e.i18n = e.i18n || {}; e.i18n[o.lang] = m.get(e.alt); e.i18n['_h_' + o.lang] = S.trHash(e.alt); }
   } else if (o.op === 'i18n') {
     const p = c.posts.find(x => x.id === o.id);
     if (!p) return;
@@ -138,11 +151,13 @@ function noteFail(k, e) {
 }
 function noteDone(k) { if ((state.fails || {})[k]) { delete state.fails[k]; stateDirty = true; } }
 /* the hash of the text is part of the name, so an edited text starts afresh */
+const captionsLeft = l => (site.library || []).filter(e => e.alt && !(e.i18n && e.i18n[l] && e.i18n['_h_' + l] === S.trHash(e.alt))).map(e => e.alt);
 function trKey(j) {
+  if (j.type === 'img') return ['tr', 'img', j.lang, '', S.trHash(captionsLeft(j.lang))].join('|');
   const p = site.posts.find(x => x.id === j.id) || {}, c = j.type === 'chapter' && (p.chapters || [])[j.n];
   return ['tr', j.id, j.lang, j.n == null ? '' : j.n, S.trHash(c ? S.chapSource(c) : S.trSource(p))].join('|');
 }
-const trWaiting = () => S.trTodo(site).filter(j => j.type === 'post' || j.type === 'chapter');
+const trWaiting = () => S.trTodo(site).filter(j => j.type === 'post' || j.type === 'chapter' || j.type === 'img');
 
 /* ---------------- Telegram ---------------- */
 async function tg(method, payload, attempt) {
@@ -262,10 +277,17 @@ async function publish(d, byName) {
 /* ---------------- incoming updates ---------------- */
 async function onCallback(q) {
   const answer = text => tg('answerCallbackQuery', { callback_query_id: q.id, text: text || '' }).catch(() => {});
-  const m = /^D:(ok|no):([\w-]{1,40})$/.exec(q.data || '');
-  if (!m) return answer();
+  const m = /^D:(ok|no):([\w-]{1,40})$/.exec(q.data || ''), rm = /^R:(q|i):([\w-]{1,40})$/.exec(q.data || '');
+  if (!m && !rm) return answer();
   const u = state.users[String(q.from.id)] || touchUser(q.from).u;
   if (!isEditor(u)) return answer('Нет прав редактора');
+  if (rm) {                                              /* "take it off the site" under a new quote or picture */
+    const src = '/media/commons/' + rm[2] + '.jpg', there = rm[1] === 'q' ? site.posts.some(p => p.id === rm[2] && p.kind === 'quote') : (site.library || []).some(e => e.src === src);
+    if (there) op(rm[1] === 'q' ? { op: 'remove', id: rm[2] } : { op: 'imageremove', src });
+    await answer(there ? 'Убрано с сайта' : 'Уже убрано');
+    if (q.message) await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '✔️ Убрано с сайта', callback_data: 'R:done' }]] } }).catch(() => {});
+    return;
+  }
   const d = state.drafts.find(x => x.id === m[2]);
   if (!d) return answer('Уже обработано');
   let mark;
@@ -341,7 +363,7 @@ function helpText(u) {
     '/status - что происходит, сколько новостей найдено сегодня',
     '/news - поискать новости прямо сейчас',
     '/delete ссылка - снять новость с сайта (ссылка на неё на сайте или в канале)'];
-  if (r === 'owner') lines.push('', 'Сообщения читателей бот пересылает сюда. Чтобы ответить читателю, ответьте на пересланное сообщение.', '', '/visits - посещения сайта', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
+  if (r === 'owner') lines.push('', 'Сообщения читателей бот пересылает сюда. Чтобы ответить читателю, ответьте на пересланное сообщение.', '', '/pause - поставить автопостинг новостей на паузу', '/resume - включить его снова', '/visits - посещения сайта', '/editors - список редакторов и участников', '/add @имя - сделать редактором (человек должен сначала написать боту /start)', '/remove @имя - снять права редактора');
   lines.push('', 'Бот отвечает примерно в течение 10-15 минут: он просыпается по расписанию.');
   return lines.join('\n');
 }
@@ -370,7 +392,7 @@ async function onPrivate(m) {
       const ch = ((site.site && site.site.channels) || []).map(c => c.name + ': ' + (c.subs || '?')).join('\n');
       const every = (CFG.news && CFG.news.intervalMinutes) || 60;
       const lines = ['Новостей найдено сегодня: ' + found + ' из ' + ((CFG.news && CFG.news.dailyLimit) || 10), 'Ждут одобрения: ' + state.drafts.length,
-        'Поиск новостей: ' + (AI ? 'включён, раз в ' + every + ' минут' : 'выключен, не задан ключ Claude API'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch];
+        'Автопостинг новостей: ' + (!AI ? 'выключен, не задан ключ Claude API' : newsOn() ? 'включён, поиск раз в ' + every + ' минут' : 'на паузе, включить: /resume'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch];
       const wait = trWaiting(), stuck = wait.filter(j => resting(trKey(j))).length;
       if (wait.length) lines.splice(3, 0, 'Переводы в очереди: ' + wait.length + (stuck ? ', из них не удались и ждут повтора: ' + stuck : ''));
       if (u.role === 'owner') lines.push('', await visitsText());
@@ -399,6 +421,11 @@ async function onPrivate(m) {
       return say(chat, 'Снято с сайта: ' + post.title + '\nПост в канале, если он есть, удалите в Telegram вручную.');
     }
     if (u.role !== 'owner') return say(chat, 'Эта команда доступна владельцу.');
+    if (name === 'pause' || name === 'resume') {
+      state.newsOn = name === 'resume';
+      return say(chat, state.newsOn ? 'Автопостинг новостей снова включён. Первые карточки придут в течение получаса, если есть что предложить.'
+        : 'Автопостинг новостей на паузе: бот не ищет новости и не присылает карточки. Статьи, цитаты, картинки, переводы и ваши посты из каналов попадают на сайт как раньше.\n\nВключить снова: /resume');
+    }
     if (name === 'editors') {
       const list = Object.values(state.users);
       const fmt = x => nameOf(x) + (x.username ? ' @' + x.username : '') + ' - ' + (x.role === 'owner' ? 'владелец' : x.role === 'editor' ? 'редактор' : 'участник') + (x.blocked ? ', заблокирован' : '');
@@ -443,10 +470,10 @@ async function taskBot() {
     for (const p of site.posts.filter(x => x.kind === 'news' && /^🆕 Новость на одобрение|^📝 Новость от редактора/.test(x.title))) { op({ op: 'remove', id: p.id }); log('removed post made from a pasted card: ' + p.id); }
     state.fixCardPaste = true; stateDirty = true;
   }
-  if (state.cmds !== 2) {
+  if (state.cmds !== 3) {
     await tg('setMyCommands', { commands: [{ command: 'help', description: 'Что умеет бот' }, { command: 'status', description: 'Состояние: новости, подписчики, посещения' },
-      { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'visits', description: 'Посещения сайта (для владельца)' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
-    state.cmds = 2; stateDirty = true;
+      { command: 'news', description: 'Поискать новости сейчас' }, { command: 'delete', description: 'Снять новость с сайта' }, { command: 'pause', description: 'Автопостинг новостей на паузу (для владельца)' }, { command: 'resume', description: 'Включить автопостинг снова (для владельца)' }, { command: 'visits', description: 'Посещения сайта (для владельца)' }, { command: 'editors', description: 'Редакторы (для владельца)' }] }).catch(e => log('commands', e.message));
+    state.cmds = 3; stateDirty = true;
   }
   let n = 0;
   for (let round = 0; round < 10; round++) {
@@ -572,9 +599,12 @@ async function taskFeeds() {
     catch (e) { log('feed', feed.name, e.message); }
   }
 }
+/* the search can be paused: "enabled" in config.json, or /pause and /resume in the bot, which has the last word */
+const newsOn = () => typeof state.newsOn === 'boolean' ? state.newsOn : !(CFG.news && CFG.news.enabled === false);
 async function taskNews() {
   const cfg = CFG.news || {};
-  if (!TOKEN || !AI || cfg.enabled === false) return log('news: needs TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY, skipped');
+  if (!TOKEN || !AI) return log('news: needs TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY, skipped');
+  if (!newsOn() && !state.forceNews && !TASKS.has('newsnow')) return log('news: paused');
   if (!approvers().length) return log('news: nobody to approve yet (the owner has to write /start to the bot)');
   const every = Math.max(10, cfg.intervalMinutes || 60) * 60000;
   if (TASKS.has('newsnow')) state.forceNews = true;
@@ -715,6 +745,8 @@ function cleanArticle(a) {
   if (!o.series && o.body.length > 1 && PART_LINE.test(o.body[0]) && o.body[0].length < 200) o.series = o.body.shift().replace(/\.$/, '');
   return o;
 }
+const newFiles = new Map();
+function keepFile(rel, buf) { newFiles.set(rel, buf); const f = path.join(REPO, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); }
 async function saveCover(url, name) {
   if (!/^https:\/\/[\w.-]*(telesco\.pe|cdn-telegram\.org)\//.test(url)) return '';
   try {
@@ -722,10 +754,37 @@ async function saveCover(url, name) {
     if (!r.ok) return '';
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.length > 4 * 1024 * 1024 || !(buf[0] === 0xff && buf[1] === 0xd8)) return '';
-    fs.mkdirSync(path.join(REPO, 'media', 'tg'), { recursive: true });
-    fs.writeFileSync(path.join(REPO, 'media', 'tg', name + '.jpg'), buf);
+    keepFile('media/tg/' + name + '.jpg', buf);
     return '/media/tg/' + name + '.jpg';
   } catch (e) { return ''; }
+}
+async function tmePage(user, before) {
+  const r = await fetch(TME + '/s/' + user + (before ? '?before=' + before : ''), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) });
+  return r.ok ? tmePosts(await r.text()).filter(m => m.user.toLowerCase() === user.toLowerCase()) : [];
+}
+/* audit=<pages>: which long posts of the article channels are not on the site yet; changes nothing */
+async function taskAudit(pages) {
+  const ci = CFG.channelImport || {}, letters = s => plainOf(s).toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, '');
+  const arts = site.posts.filter(p => p.kind === 'article').map(p => ({ id: p.id, k: artKey(p), t: letters((p.body || []).join(' ')) }));
+  for (const user of ci.articles || []) {
+    let before = 0, n = 0, oldest = '-';
+    const long = [];
+    for (let i = 0; i < pages; i++) {
+      const posts = await tmePage(user, before).catch(e => { log('audit', user, e.message); return []; });
+      if (!posts.length) break;
+      const low = Math.min(...posts.map(x => x.id));
+      if (before && low >= before) break;
+      before = low; n += posts.length; oldest = posts[0].date;
+      long.push(...posts.filter(m => plainOf(m.text).length >= (ci.minChars || 1200)));
+      await sleep(400);
+    }
+    log('audit: ' + user + ': ' + n + ' posts back to ' + oldest + ' (#' + before + '), long ones: ' + long.length);
+    for (const m of long.sort((a, b) => b.id - a.id)) {
+      const a0 = articleOf(m, user), a = a0 && cleanArticle(a0), t = letters(m.text), at = f => t.slice(Math.floor(t.length * f), Math.floor(t.length * f) + 50);
+      const on = arts.find(x => (a && x.k === artKey(a)) || [0.35, 0.55, 0.75].some(f => x.t.includes(at(f))));
+      log('audit: #' + m.id + ' ' + m.date + (m.fwd ? ' forwarded' : '') + ' ' + plainOf(m.text).length + ' ' + (on ? '= ' + on.id : 'NOT ON THE SITE') + ' | ' + str(a ? a.title + (a.series ? ' / ' + a.series : '') : plainOf(m.text).replace(/\s+/g, ' '), 130));
+    }
+  }
 }
 async function taskImport() {
   const ci = CFG.channelImport || {};
@@ -742,10 +801,7 @@ async function taskImport() {
   }
   const known = new Set(site.posts.map(artKey));
   let added = 0;
-  const page = async (user, before) => {
-    const r = await fetch(TME + '/s/' + user + (before ? '?before=' + before : ''), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) });
-    return r.ok ? tmePosts(await r.text()).filter(m => m.user.toLowerCase() === user.toLowerCase()) : [];
-  };
+  const page = tmePage;
   const take = async (m, user) => {
     const chName = (((site.site && site.site.channels) || []).find(c => (c.link || '').toLowerCase().endsWith('/' + user.toLowerCase())) || {}).name || user;
     const a0 = articleOf(m, chName), a = a0 && cleanArticle(a0);
@@ -799,66 +855,125 @@ async function taskImport() {
   log('import: ' + added + ' new articles');
 }
 
-/* ---------------- quotes: picked by Claude, published only if Wikiquote confirms them ---------------- */
-const QUOTE_RULES = 'Ты редактор сайта Ehre und Treue (философия, античность, история Европы, искусство). Предложи одну подлинную цитату для раздела «Цитаты».\n' +
-  'Правила:\n- Автор: европейский философ, писатель, поэт, историк, полководец или государственный деятель от античности до первой половины XX века, умерший до 1950 года. Не политические деятели XX века.\n' +
-  '- Цитата должна быть подлинной и широко известной, с точным источником (произведение, книга, глава, письмо). Если не уверен в подлинности, выбери другую.\n' +
-  '- Темы: честь, долг, воля, мужество, время, смерть, свобода, судьба, красота, искусство, история, Европа, война и мир, дух и вера, познание.\n' +
-  '- quote_en: текст цитаты по-английски точно так, как он приводится в английской Wikiquote на странице автора (обычно в устоявшемся переводе). wikiquote_page: точное название этой страницы.\n' +
-  '- quote_ru: устоявшийся русский перевод, если он есть, иначе точный перевод; в «ёлочках». author_ru: имя по-русски. source_ru: источник по-русски, например «Наедине с собой», книга IV, запись 17.\n' +
-  '- title_ru: 2-3 слова заглавными буквами в форме «О ВРЕМЕНИ», «О ДОЛГЕ». mark: одно эмодзи по теме. tag: одно слово по-английски (philosophy, history, war, art, poetry).\n' +
-  'Верни только JSON: {"author_ru":"","author_en":"","wikiquote_page":"","quote_en":"","quote_ru":"","source_ru":"","title_ru":"","mark":"","tag":""}.';
-const normQ = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-async function wikiquoteHas(page, quote) {
-  const u = 'https://en.wikiquote.org/w/api.php?action=parse&format=json&redirects=1&prop=wikitext&page=' + encodeURIComponent(page);
-  const r = await fetch(u, { headers: { 'User-Agent': FEED_HEADERS['User-Agent'] }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) return false;
-  const j = await r.json().catch(() => ({}));
-  const text = normQ(((j.parse || {}).wikitext || {})['*'] || '').replace(/\s+/g, ' ');
-  const words = normQ(quote).split(' ').filter(w => w.length > 2);
-  if (!text || words.length < 4) return false;
-  /* the quote counts as confirmed when a run of 8 consecutive words (or the whole of a short quote) appears on the page */
-  const n = Math.min(8, words.length);
-  for (let i = 0; i + n <= words.length; i++) if (text.includes(words.slice(i, i + n).join(' '))) return true;
-  return false;
+/* ---------------- quotes and pictures: a little of each every day ---------------- */
+/* jobs that run at fixed hours, Vienna time; state[name] remembers how many were done today */
+function daySlot(name, hours) {
+  const tz = (CFG.news && CFG.news.activeHours && CFG.news.activeHours.tz) || 'Europe/Vienna';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const day = p.year + '-' + p.month + '-' + p.day;
+  if (!state[name] || state[name].day !== day) state[name] = { day, done: 0 };
+  return { s: state[name], key: name + '|' + day + '|' + state[name].done, due: hours.filter(h => Number(p.hour) >= h).length > state[name].done };
 }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const jsonOf = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('no JSON in the answer'); return JSON.parse(t.slice(a, b + 1)); };
+const undo = (kind, id) => ({ reply_markup: { inline_keyboard: [[{ text: '🗑 Убрать с сайта', callback_data: 'R:' + kind + ':' + id }]] } });
+const owners = () => Object.values(state.users).filter(x => x.role === 'owner' && !x.blocked);
+
+/* The quotation is chosen from the author's page in Wikiquote, so its text and source are real;
+   Claude only picks one, gives the Russian wording and names the source. */
+const QUOTE_RULES = 'Ты редактор сайта Ehre und Treue (философия, античность, история Европы, искусство). Ниже подлинные цитаты одного автора из Wikiquote с указанием источника. Выбери одну для раздела «Цитаты» и подготовь к публикации.\n' +
+  'Как выбирать: ёмкая, понятная без контекста, о чести, долге, воле, мужестве, времени, смерти, свободе, судьбе, красоте, искусстве, истории, Европе, вере или познании. Не бери обрывки, реплики из диалога, злободневное и то, что унижает народ, расу, веру или женщин.\n' +
+  '- n: номер выбранной цитаты. Если ни одна не подходит, верни {"n":0}.\n' +
+  '- quote_ru: устоявшийся русский перевод именно этой цитаты, если он есть, иначе точный перевод; целиком, без сокращений и добавлений; в «ёлочках».\n' +
+  '- source_ru, source_en: произведение и место в нём по данным ниже, например «Наедине с собой», книга IV, запись 17. Ничего не придумывай: если место не указано, назови только произведение.\n' +
+  '- title_ru, title_en: 2-3 слова заглавными буквами в форме «О ВРЕМЕНИ», «ON TIME». mark: одно эмодзи по теме. tag: одно слово по-английски (philosophy, history, war, art, poetry).\n' +
+  'Верни только JSON: {"n":1,"quote_ru":"","source_ru":"","title_ru":"","source_en":"","title_en":"","mark":"","tag":""}.';
 async function taskQuotes() {
   const qc = CFG.quotes || {};
   if (!AI || qc.enabled === false) return;
-  const tz = (CFG.news && CFG.news.activeHours && CFG.news.activeHours.tz) || 'Europe/Vienna';
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  const day = parts.year + '-' + parts.month + '-' + parts.day, hour = Number(parts.hour);
-  state.quotes = state.quotes && state.quotes.day === day ? state.quotes : { day, done: 0 };
-  const slots = qc.hours || [11, 19];
-  const due = slots.filter(h => hour >= h).length, slot = 'quote|' + day + '|' + state.quotes.done;
-  if (!TASKS.has('quotenow') && (state.quotes.done >= due || resting(slot))) return;
+  const slot = daySlot('quotes', qc.hours || [11, 19]);
+  if (!TASKS.has('quotenow') && (!slot.due || resting(slot.key))) return;
   if (!KEY) return log('quotes: needs the bot token for the schedule, skipped');
-  const have = site.posts.filter(p => p.kind === 'quote');
-  const avoid = have.map(p => '- ' + p.author + ': ' + str(plainOf((p.body || [])[0] || ''), 60)).join('\n');
-  const rejected = [];
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    let q;
+  const have = site.posts.filter(p => p.kind === 'quote'), bodies = new Set(have.map(p => keyOf((p.body || [])[0] || '')));
+  /* every author gets a turn before anyone comes back */
+  let used = state.quoteAuthors || [];
+  const latest = new Set(have.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 7).map(p => p.author));
+  const free = () => Object.keys(AUTHORS).filter(a => !used.includes(a) && !latest.has(AUTHORS[a]));
+  if (free().length < 5) used = used.slice(-10);
+  let asked = 0;
+  for (const page of shuffle(free()).slice(0, 8)) {
+    let list = [];
+    try { list = CULT.quoteCandidates(await CULT.wikiquotePage(page)).filter(q => !have.some(p => p.id === quoteId(page, q.text))); }
+    catch (e) { log('quotes: ' + page + ': ' + e.message); continue; }
+    used.push(page);
+    if (list.length < 3) { log('quotes: too few on the page of ' + page + ' (' + list.length + ')'); continue; }
+    list = shuffle(list).slice(0, 30);
     try {
-      const t = await S.claude(QUOTE_RULES + '\n\nУже есть на сайте (не повторяй, выбери другого автора, если можно):\n' + (avoid || '-') + (rejected.length ? '\n\nНе подтвердились, не предлагай снова:\n' + rejected.join('\n') : ''), 1200);
-      q = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-    } catch (e) { log('quotes: ' + e.message); await aiTrouble(e); if (/credit balance|billing/i.test(e.message)) return; continue; }
-    if (!q || !q.quote_ru || !q.author_ru || !q.wikiquote_page || !q.quote_en) continue;
-    const ok = await wikiquoteHas(q.wikiquote_page, q.quote_en).catch(() => false);
-    if (!ok) { rejected.push('- ' + q.author_en + ': ' + str(q.quote_en, 80)); log('quotes: not confirmed on Wikiquote: ' + q.author_en + ' / ' + str(q.quote_en, 60)); continue; }
-    const id = 'q-' + sha(q.author_en + q.quote_en).slice(0, 10);
-    if (have.some(p => p.id === id)) { rejected.push('- ' + q.author_en + ': ' + str(q.quote_en, 80)); continue; }
-    let ru = String(q.quote_ru).trim();
-    if (!/^«/.test(ru)) ru = '«' + ru.replace(/^["“„]|["”“]$/g, '') + '»';
-    const post = { id, kind: 'quote', date: today(), mark: str(q.mark, 8), title: str(String(q.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: str(q.author_ru, 120), source: str(q.source_ru, 200),
-      tags: ['quotes', str(String(q.tag || 'philosophy').toLowerCase().replace(/[^a-z]/g, ''), 30) || 'philosophy'] };
-    op({ op: 'add', post });
-    state.quotes.done++; stateDirty = true;
-    log('quotes: published ' + q.author_en + ' (' + q.wikiquote_page + ')');
-    for (const o of Object.values(state.users).filter(x => x.role === 'owner')) await say(o.id, '📜 На сайте новая цитата:\n\n' + post.mark + ' ' + post.title + '\n' + ru + '\n- ' + post.author + ', ' + post.source + '\n\nСнять: /delete ' + post.title).catch(() => {});
-    return;
+      const v = jsonOf(await S.claude(QUOTE_RULES + '\n\nАвтор: ' + AUTHORS[page] + ' (' + page + ')\n\n' +
+        list.map((q, i) => (i + 1) + '. [' + str(q.where.join(' / '), 160) + '] ' + q.text + (q.notes.length ? '\n   (' + str(q.notes.join('; '), 260) + ')' : '')).join('\n'), 6000, 'quote'));
+      const q = list[Number(v.n) - 1];
+      if (!q) { log('quotes: nothing suitable from ' + page); if (++asked >= 3) break; continue; }
+      let ru = String(v.quote_ru || '').trim().replace(/^[«"“„]+|[»"”“]+$/g, '').trim();
+      if (!/[а-яё]/i.test(ru) || ru.length < q.text.length * 0.45 || ru.length > q.text.length * 2.2) throw new Error('the Russian text does not match the original');
+      if (bodies.has(keyOf(ru))) { log('quotes: already on the site: ' + page); if (++asked >= 3) break; continue; }
+      ru = '«' + ru + '»' + (/[.!?…]$/.test(ru) ? '' : '.');
+      const post = { id: quoteId(page, q.text), kind: 'quote', date: today(), mark: str(v.mark, 8), title: str(String(v.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: AUTHORS[page], source: str(v.source_ru, 200),
+        tags: ['quotes', str(String(v.tag || 'philosophy').toLowerCase().replace(/[^a-z]/g, ''), 30) || 'philosophy'] };
+      /* the English version is the text of the source itself, not a translation of the translation */
+      if (v.title_en && v.source_en) post.i18n = { en: { _h: S.trHash(S.trSource(post)), title: str(String(v.title_en).toUpperCase(), 80), body: ['“' + q.text + '”'], author: page.replace(/ of France$/, ''), source: str(v.source_en, 200) } };
+      op({ op: 'add', post });
+      state.quoteAuthors = used.slice(-200); slot.s.done++; stateDirty = true; noteDone(slot.key);
+      log('quotes: published ' + page + ' / ' + str(q.text, 70));
+      for (const o of owners()) await say(o.id, '📜 На сайте новая цитата:\n\n' + post.mark + ' ' + post.title + '\n' + ru + '\n- ' + post.author + ', ' + post.source, undo('q', post.id)).catch(() => {});
+      return;
+    } catch (e) { log('quotes: ' + page + ': ' + e.message); await aiTrouble(e); if (NO_CREDIT.test(e.message)) return; if (++asked >= 3) break; }
   }
-  noteFail(slot);
-  log('quotes: nothing confirmed this time');
+  state.quoteAuthors = used.slice(-200); stateDirty = true;
+  noteFail(slot.key);
+  log('quotes: nothing published this time');
+}
+const quoteId = (page, text) => 'q-' + sha(page + text).slice(0, 10);
+
+/* Pictures for the gallery: public-domain works from Wikimedia Commons that fit the look of the channels. Claude sees each one. */
+const PICTURE_TAGS = ['art', 'history', 'war', 'science', 'economics', 'philosophy', 'death', 'family', 'crisis', 'law', 'empire', 'myth', 'architecture', 'faith', 'beauty', 'politics', 'thoughts'];
+async function lookAt(p, buf, style) {
+  return jsonOf(await S.claude([
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: buf.toString('base64') } },
+    { type: 'text', text: 'Ты отбираешь картины, скульптуру и гравюры для галереи сайта Ehre und Treue. Стиль сайта: ' + style + '\n' +
+      'Сведения о файле из Wikimedia Commons:\nФайл: ' + p.title + '\nНазвание: ' + (p.name || '-') + '\nАвтор: ' + (p.artist || '-') + '\nДата: ' + (p.date || '-') + '\nОписание: ' + (p.about || '-') + '\n\n' +
+      '- score: от 0 до 10, насколько изображение красиво само по себе и подходит стилю. Ставь 0-3, если это любительский снимок, музейный зал, рама, карта, герб, текст, монета, марка, чертёж, плохая репродукция, откровенная эротика, кровавая сцена, символика и деятели XX века.\n' +
+      '- alt: подпись по-русски до 120 знаков. Для известного произведения: автор, «название», год, например: Каспар Давид Фридрих, «Странник над морем тумана», около 1818. Бери автора, название и год только из сведений выше. Если их нет, просто опиши, что изображено.\n' +
+      '- tags: от одного до четырёх из списка: ' + PICTURE_TAGS.join(', ') + '.\n' +
+      'Верни только JSON: {"score":0,"alt":"","tags":[]}.' },
+  ], 3000, 'look'));
+}
+async function taskImages() {
+  const ic = CFG.images || {};
+  if (!AI || ic.enabled === false) return;
+  const slot = daySlot('images', ic.hours || [10, 17]);
+  if (!TASKS.has('imagenow') && (!slot.due || resting(slot.key))) return;
+  if (!KEY) return log('images: needs the bot token for the schedule, skipped');
+  const lib = site.library || [];
+  if (lib.length >= (ic.maxInGallery || 500)) return log('images: the gallery is full');
+  const seen = new Set(state.imgSeen || []), known = new Set(lib.map(e => e.source).filter(Boolean)), names = new Set(lib.map(e => keyOf(e.alt)));
+  const mark = p => sha(p.page).slice(0, 12);
+  let looked = 0;
+  const finish = () => { state.imgSeen = Array.from(seen).slice(-1500); stateDirty = true; };
+  for (const q of shuffle(ic.queries || []).slice(0, 4)) {
+    let found = [];
+    try { found = (await CULT.searchPictures(q)).filter(p => !seen.has(mark(p)) && !known.has(p.page)); }
+    catch (e) { log('images: ' + q + ': ' + e.message); continue; }
+    log('images: ' + q + ': ' + found.length + ' candidates');
+    for (const p of shuffle(found.slice(0, 15)).slice(0, 4)) {
+      if (looked >= (ic.maxChecks || 10)) break;
+      looked++; seen.add(mark(p));
+      try {
+        const buf = await CULT.download(p.url), v = await lookAt(p, buf, ic.style || ''), score = Number(v.score) || 0, alt = str(plainOf(v.alt || '').replace(/\.$/, ''), 160);
+        log('images: ' + score + ' ' + str(p.title, 80));
+        if (score < (ic.minScore || 8) || alt.length < 8 || names.has(keyOf(alt))) continue;
+        const key = sha(buf).slice(0, 16), src = '/media/commons/' + key + '.jpg';
+        keepFile('media/commons/' + key + '.jpg', buf);
+        op({ op: 'image', item: { src, alt, tags: (Array.isArray(v.tags) ? v.tags : []).map(x => String(x).toLowerCase()).filter(x => PICTURE_TAGS.includes(x)).slice(0, 4), w: p.w, h: p.h, credit: 'Wikimedia Commons, Public domain', source: p.page, added: new Date().toISOString() } });
+        slot.s.done++; noteDone(slot.key); finish();
+        log('images: added ' + alt);
+        for (const o of owners()) await tg('sendPhoto', Object.assign({ chat_id: o.id, photo: p.url, caption: '🖼 В галерее новое изображение:\n\n' + alt + '\n\nWikimedia Commons, общественное достояние' }, undo('i', key)))
+          .catch(() => say(o.id, '🖼 В галерее новое изображение:\n\n' + alt + '\n' + p.page, undo('i', key)).catch(() => {}));
+        return;
+      } catch (e) { log('images: ' + str(p.title, 60) + ': ' + e.message); await aiTrouble(e); if (NO_CREDIT.test(e.message)) return finish(); }
+    }
+  }
+  finish(); noteFail(slot.key);
+  log('images: nothing good enough this time, looked at ' + looked);
 }
 
 /* ---------------- channel statistics ---------------- */
@@ -925,15 +1040,17 @@ async function translateChapter(c, l) {
 async function taskTranslate() {
   if (!AI) return log('translate: no ANTHROPIC_API_KEY, skipped');
   const all = trWaiting(), todo = all.filter(j => !resting(trKey(j)));
-  /* new posts first, then the book one language at a time */
-  todo.sort((a, b) => (a.type === 'post' ? 0 : 1) - (b.type === 'post' ? 0 : 1) || TR_ORDER.indexOf(a.lang) - TR_ORDER.indexOf(b.lang) || (a.n || 0) - (b.n || 0));
+  /* new posts first, then the captions of pictures, then the book one language at a time */
+  const turn = j => ['post', 'img', 'chapter'].indexOf(j.type);
+  todo.sort((a, b) => turn(a) - turn(b) || TR_ORDER.indexOf(a.lang) - TR_ORDER.indexOf(b.lang) || (a.n || 0) - (b.n || 0));
   let done = 0, down = 0;
   for (const j of todo) {
     if (Date.now() - T0 > TR_BUDGET_MS) break;
     const p = site.posts.find(x => x.id === j.id), k = trKey(j);
-    if (!p) continue;
+    if (!p && j.type !== 'img') continue;
     try {
-      if (j.type === 'post') op({ op: 'i18n', id: p.id, lang: j.lang, t: await translatePost(p, j.lang) });
+      if (j.type === 'img') { const left = captionsLeft(j.lang).slice(0, 40), r = await S.trStrings(j.lang, left); op({ op: 'captions', lang: j.lang, items: left.map((x, i) => [x, r[i]]) }); }
+      else if (j.type === 'post') op({ op: 'i18n', id: p.id, lang: j.lang, t: await translatePost(p, j.lang) });
       else op({ op: 'i18n', id: p.id, lang: j.lang, n: j.n, t: await translateChapter(p.chapters[j.n], j.lang) });
       done++; noteDone(k);
     } catch (e) {
@@ -959,7 +1076,9 @@ function describe() {
   if (kinds.quote) parts.push('цитаты: ' + kinds.quote);
   if (k.remove) parts.push('снято: ' + k.remove);
   if (k.channels) parts.push('данные каналов');
-  if (k.i18n) parts.push('переводы: ' + k.i18n);
+  if (k.image) parts.push('картинки: ' + k.image);
+  if (k.imageremove) parts.push('картинки убраны: ' + k.imageremove);
+  if (k.i18n || k.captions) parts.push('переводы: ' + ((k.i18n || 0) + (k.captions || 0)));
   if (k.seo) parts.push('заголовки для поиска: ' + k.seo);
   return 'Автоматика: ' + (parts.join(', ') || 'состояние бота');
 }
@@ -1007,7 +1126,7 @@ async function taskSeo() {
         '- d: описание, 110-155 знаков, одно-два законченных предложения о содержании статьи. Только то, что есть в тексте, без рекламных слов и призывов.\n' +
         '- Языки: ru, uk, isv (межславянский, латиница: č, š, ž, ě), en, de, fr, it. В каждом языке свои кавычки и грамматика.\n' +
         'Верни только JSON: {"ru":{"t":"","d":""},"uk":{"t":"","d":""},"isv":{"t":"","d":""},"en":{"t":"","d":""},"de":{"t":"","d":""},"fr":{"t":"","d":""},"it":{"t":"","d":""}}.\n\n' +
-        'Заголовок: ' + p.title + (p.series ? '\nСерия: ' + p.series : '') + '\n\n' + str((p.body || []).join('\n\n'), 5000), 2500);
+        'Заголовок: ' + p.title + (p.series ? '\nСерия: ' + p.series : '') + '\n\n' + str((p.body || []).join('\n\n'), 5000), 8000);
       const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), r = {};
       for (const l of ['ru', 'uk', 'isv', 'en', 'de', 'fr', 'it']) {
         const x = j[l] || {}, tt = plainOf(x.t || '').replace(/\s+/g, ' ').trim(), d = plainOf(x.d || '').replace(/\s+/g, ' ').trim();
@@ -1026,7 +1145,7 @@ async function commit() {
     if (stateDirty) saveState();
     if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
     try {
-      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], fs.existsSync(path.join(REPO, 'media', 'tg')) ? ['media/tg'] : []);
+      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], ['media/tg', 'media/commons'].filter(d => fs.existsSync(path.join(REPO, d))));
       for (const f of extra) if (!files.includes(f) && (fs.existsSync(path.join(REPO, f)) || git('ls-files', '--', f).trim())) files.push(f);
       git('add', '-A', '--', ...files);
       if (!git('status', '--porcelain', '--', ...files).trim()) return log('no changes');
@@ -1040,6 +1159,7 @@ async function commit() {
       git('fetch', '-q', 'origin', 'main');
       git('reset', '-q', '--hard', 'origin/main');
       site = readSite();
+      for (const [f, buf] of newFiles) { fs.mkdirSync(path.dirname(path.join(REPO, f)), { recursive: true }); fs.writeFileSync(path.join(REPO, f), buf); }          /* the reset has dropped the new pictures */
       for (const o of ops) applyOp(site, o);
     }
   }
@@ -1057,6 +1177,8 @@ async function commit() {
   await run('news', taskNews);
   await run('import', taskImport);
   await run('quotes', taskQuotes);
+  await run('images', taskImages);
+  for (const t of TASKS) if (/^audit=\d+$/.test(t)) await run(t, () => taskAudit(Number(t.slice(6))));
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
   if (TASKS.has('translate')) await taskSeo().catch(e => log('seo: ' + e.message));

@@ -1736,7 +1736,11 @@ function renderQRs() {
     });
   });
 }
-function library() { return STATE.library || []; }
+/* pictures added by the automation come first, the newest at the top; the rest keep their order */
+function library() {
+  var l = STATE.library || [], fresh = l.filter(function (e) { return e.added; });
+  return fresh.length ? fresh.sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; }).concat(l.filter(function (e) { return !e.added; })) : l;
+}
 
 /* ---------- pages ---------- */
 function pageHome() {
