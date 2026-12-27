@@ -418,5 +418,65 @@
    "t": "Tomba di Alessandro Magno: la ricerca di un sepolcro perduto",
    "d": "Il sarcofago di Istanbul non conteneva Alessandro. Il suo corpo fu portato in Egitto, la tomba è perduta da oltre 1600 anni."
   }
+ },
+ "tg-ehreundtreuene-5378": {
+  "ru": {
+   "t": "«XX век» Фрица Гарайса, 1916: механический великан войны",
+   "d": "Картина Фрица Гарайса 1916 года из журнала «Мускете»: серый великан с орудийными стволами вместо глаз, облепленный крошечными человеческими телами."
+  },
+  "uk": {
+   "t": "«XX століття» Фріца Гарайса, 1916: механічний велетень війни",
+   "d": "Картина Фріца Гарайса 1916 року з журналу «Мускете»: сірий велетень із гарматними стволами замість очей, обліплений крихітними людськими тілами."
+  },
+  "isv": {
+   "t": "«XX věk» Fritza Gareisa, 1916: mehanični velikan vojny",
+   "d": "Slika Fritza Gareisa iz 1916 roku v žurnalu «Muskete»: sivy velikan s orudijnymi stvolami namesto očes, pokryty malymi ljudskymi tělami."
+  },
+  "en": {
+   "t": "“The 20th Century” by Fritz Gareis, 1916: a mechanical giant",
+   "d": "Fritz Gareis's 1916 work in the satirical magazine Muskete shows the century as a grey giant with gun barrels for eyes, covered in tiny human bodies."
+  },
+  "de": {
+   "t": "„Das 20. Jahrhundert“ von Fritz Gareis, 1916: mechanischer Riese",
+   "d": "Fritz Gareis zeigte 1916 in der Satirezeitschrift Muskete das Jahrhundert als grauen Riesen mit Geschützrohren statt Augen, bedeckt von Menschenkörpern."
+  },
+  "fr": {
+   "t": "« Le XXe siècle » de Fritz Gareis, 1916 : un géant mécanique",
+   "d": "Dans le magazine satirique Muskete, Fritz Gareis représente en 1916 le siècle en géant gris aux canons à la place des yeux, couvert de corps humains."
+  },
+  "it": {
+   "t": "«Il XX secolo» di Fritz Gareis, 1916: un gigante meccanico",
+   "d": "Nel 1916 Fritz Gareis mostrò sulla rivista satirica Muskete il secolo come un gigante grigio con canne di cannone al posto degli occhi, coperto di corpi."
+  }
+ },
+ "tg-ehreundtreuene-5364": {
+  "ru": {
+   "t": "Неаполитанский залив: картина Себастьяна Петера, 1823",
+   "d": "Ночное извержение Везувия на картине Себастьяна Петера 1823 года. Рассказ о художнике из семьи Лунных Петеров и об извержении 1822 года."
+  },
+  "uk": {
+   "t": "Неаполітанська затока: картина Себастьяна Петера, 1823",
+   "d": "Нічне виверження Везувію на картині Себастьяна Петера 1823 року. Розповідь про художника з родини Місячних Петерів і виверження 1822 року."
+  },
+  "isv": {
+   "t": "Neapolitanski zaliv: kartina Sebastiana Petera, 1823",
+   "d": "Nočno izverženje Vezuvija na kartině Sebastiana Petera 1823 goda. Rasskaz o hudožniku iz rodiny Lunnyh Peterov i izverženju 1822 goda."
+  },
+  "en": {
+   "t": "Bay of Naples: Sebastian Pether's Painting of 1823",
+   "d": "Vesuvius erupts at night in Sebastian Pether's 1823 painting. The text covers the artist, his family of Moonlight Pethers and the 1822 eruption."
+  },
+  "de": {
+   "t": "Golf von Neapel: Gemälde von Sebastian Pether, 1823",
+   "d": "Der Vesuv bricht nachts aus: Sebastian Pethers Gemälde von 1823. Der Text erzählt vom Maler, seiner Familie und dem Ausbruch von 1822."
+  },
+  "fr": {
+   "t": "Baie de Naples : tableau de Sebastian Pether, 1823",
+   "d": "Le Vésuve en éruption la nuit, sur un tableau de Sebastian Pether de 1823. L'article évoque le peintre, sa famille et l'éruption de 1822."
+  },
+  "it": {
+   "t": "Golfo di Napoli: dipinto di Sebastian Pether, 1823",
+   "d": "Eruzione notturna del Vesuvio nel dipinto di Sebastian Pether del 1823. Il testo parla del pittore, della sua famiglia e dell'eruzione del 1822."
+  }
  }
 }
