@@ -119,10 +119,30 @@ function saveState() {
   state.drafts = state.drafts.slice(0, 100);
   state.seen = state.seen.slice(-8000);
   state.sent = state.sent.slice(-500);
+  for (const k of Object.keys(state.fails || {})) if (Date.now() - state.fails[k].at > 45 * 86400000) delete state.fails[k];
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
   const body = Buffer.concat([c.update(JSON.stringify(state), 'utf8'), c.final()]);
   fs.writeFileSync(STATE_FILE, Buffer.concat([iv, c.getAuthTag(), body]).toString('base64') + '\n');
 }
+
+/* ---------------- jobs that keep failing ----------------
+   The timer wakes this script every 10 minutes, and every request to Claude costs money. A job whose answer cannot be used
+   waits 1, 6, 24 and 72 hours after its failures; after the fifth it rests until its text changes. */
+const RETRY_HOURS = [1, 6, 24, 72];
+const NO_CREDIT = /credit balance|billing|insufficient/i, BUSY = /overloaded|rate.?limit|too many requests/i;
+function resting(k) { const f = (state.fails || {})[k]; return !!f && (f.n > RETRY_HOURS.length || Date.now() - f.at < RETRY_HOURS[f.n - 1] * 3600000); }
+function noteFail(k, e) {
+  if (!KEY || (e && (NO_CREDIT.test(e.message) || BUSY.test(e.message)))) return;          /* not the job's fault */
+  state.fails = state.fails || {};
+  state.fails[k] = { n: ((state.fails[k] || {}).n || 0) + 1, at: Date.now() }; stateDirty = true;
+}
+function noteDone(k) { if ((state.fails || {})[k]) { delete state.fails[k]; stateDirty = true; } }
+/* the hash of the text is part of the name, so an edited text starts afresh */
+function trKey(j) {
+  const p = site.posts.find(x => x.id === j.id) || {}, c = j.type === 'chapter' && (p.chapters || [])[j.n];
+  return ['tr', j.id, j.lang, j.n == null ? '' : j.n, S.trHash(c ? S.chapSource(c) : S.trSource(p))].join('|');
+}
+const trWaiting = () => S.trTodo(site).filter(j => j.type === 'post' || j.type === 'chapter');
 
 /* ---------------- Telegram ---------------- */
 async function tg(method, payload, attempt) {
@@ -351,6 +371,8 @@ async function onPrivate(m) {
       const every = (CFG.news && CFG.news.intervalMinutes) || 60;
       const lines = ['Новостей найдено сегодня: ' + found + ' из ' + ((CFG.news && CFG.news.dailyLimit) || 10), 'Ждут одобрения: ' + state.drafts.length,
         'Поиск новостей: ' + (AI ? 'включён, раз в ' + every + ' минут' : 'выключен, не задан ключ Claude API'), 'Редакторов: ' + approvers().length, '', 'Подписчики:', ch];
+      const wait = trWaiting(), stuck = wait.filter(j => resting(trKey(j))).length;
+      if (wait.length) lines.splice(3, 0, 'Переводы в очереди: ' + wait.length + (stuck ? ', из них не удались и ждут повтора: ' + stuck : ''));
       if (u.role === 'owner') lines.push('', await visitsText());
       return say(chat, lines.join('\n'));
     }
@@ -808,8 +830,8 @@ async function taskQuotes() {
   const day = parts.year + '-' + parts.month + '-' + parts.day, hour = Number(parts.hour);
   state.quotes = state.quotes && state.quotes.day === day ? state.quotes : { day, done: 0 };
   const slots = qc.hours || [11, 19];
-  const due = slots.filter(h => hour >= h).length;
-  if (!TASKS.has('quotenow') && state.quotes.done >= due) return;
+  const due = slots.filter(h => hour >= h).length, slot = 'quote|' + day + '|' + state.quotes.done;
+  if (!TASKS.has('quotenow') && (state.quotes.done >= due || resting(slot))) return;
   if (!KEY) return log('quotes: needs the bot token for the schedule, skipped');
   const have = site.posts.filter(p => p.kind === 'quote');
   const avoid = have.map(p => '- ' + p.author + ': ' + str(plainOf((p.body || [])[0] || ''), 60)).join('\n');
@@ -835,6 +857,7 @@ async function taskQuotes() {
     for (const o of Object.values(state.users).filter(x => x.role === 'owner')) await say(o.id, '📜 На сайте новая цитата:\n\n' + post.mark + ' ' + post.title + '\n' + ru + '\n- ' + post.author + ', ' + post.source + '\n\nСнять: /delete ' + post.title).catch(() => {});
     return;
   }
+  noteFail(slot);
   log('quotes: nothing confirmed this time');
 }
 
@@ -898,25 +921,26 @@ async function translateChapter(c, l) {
 }
 async function taskTranslate() {
   if (!AI) return log('translate: no ANTHROPIC_API_KEY, skipped');
-  const todo = S.trTodo(site).filter(j => j.type === 'post' || j.type === 'chapter');
+  const all = trWaiting(), todo = all.filter(j => !resting(trKey(j)));
   /* new posts first, then the book one language at a time */
   todo.sort((a, b) => (a.type === 'post' ? 0 : 1) - (b.type === 'post' ? 0 : 1) || TR_ORDER.indexOf(a.lang) - TR_ORDER.indexOf(b.lang) || (a.n || 0) - (b.n || 0));
-  let done = 0, failed = 0;
+  let done = 0, down = 0;
   for (const j of todo) {
     if (Date.now() - T0 > TR_BUDGET_MS) break;
-    const p = site.posts.find(x => x.id === j.id);
+    const p = site.posts.find(x => x.id === j.id), k = trKey(j);
     if (!p) continue;
     try {
       if (j.type === 'post') op({ op: 'i18n', id: p.id, lang: j.lang, t: await translatePost(p, j.lang) });
       else op({ op: 'i18n', id: p.id, lang: j.lang, n: j.n, t: await translateChapter(p.chapters[j.n], j.lang) });
-      done++;
+      done++; noteDone(k);
     } catch (e) {
-      failed++; log('translate', j.type, j.id, j.lang, j.n == null ? '' : j.n, e.message);
+      noteFail(k, e); log('translate', j.type, j.id, j.lang, j.n == null ? '' : j.n, e.message);
       await aiTrouble(e);
-      if (failed >= 3) break;
+      if (NO_CREDIT.test(e.message) || (e.code !== 'ai_format' && ++down >= 3)) break;          /* the service itself is down: no point in going on */
     }
   }
-  log('translate: ' + done + ' done, ' + (todo.length - done) + ' left');
+  const wait = all.filter(j => resting(trKey(j))).length;
+  log('translate: ' + done + ' done, ' + (all.length - done) + ' left' + (wait ? ' (' + wait + ' wait after a failure)' : ''));
 }
 
 /* ---------------- commit and push ---------------- */
@@ -972,7 +996,7 @@ async function taskPing() {
 async function taskSeo() {
   if (!AI) return;
   const seo = JSON.parse(fs.readFileSync(SEO_FILE, 'utf8'));
-  const todo = site.posts.filter(p => p.kind === 'article' && (p.body || []).length && !seo[p.id]).slice(0, 2);
+  const todo = site.posts.filter(p => p.kind === 'article' && (p.body || []).length && !seo[p.id] && !resting('seo|' + p.id)).slice(0, 2);
   for (const p of todo) {
     try {
       const t = await S.claude('Ты редактор сайта Ehre und Treue. Напиши заголовок и описание этой статьи для результатов поиска на семи языках.\n' +
@@ -986,8 +1010,9 @@ async function taskSeo() {
         const x = j[l] || {}, tt = plainOf(x.t || '').replace(/\s+/g, ' ').trim(), d = plainOf(x.d || '').replace(/\s+/g, ' ').trim();
         if (tt.length >= 10 && tt.length <= 110) r[l] = d.length >= 60 && d.length <= 220 ? { t: tt, d } : { t: tt };
       }
-      if (r.ru) { op({ op: 'seo', id: p.id, t: r }); log('seo: titles for ' + p.id); }
-    } catch (e) { log('seo ' + p.id + ': ' + e.message); await aiTrouble(e); if (/credit balance|billing/i.test(e.message)) return; }
+      if (!r.ru) throw new Error('no usable title in the answer');
+      op({ op: 'seo', id: p.id, t: r }); noteDone('seo|' + p.id); log('seo: titles for ' + p.id);
+    } catch (e) { noteFail('seo|' + p.id, e); log('seo ' + p.id + ': ' + e.message); await aiTrouble(e); if (NO_CREDIT.test(e.message)) return; }
   }
 }
 async function commit() {

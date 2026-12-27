@@ -553,14 +553,29 @@ async function trStrings(lang, strings) {
   for (const x of strings) { if (cur.length && size + x.length > 6000) { batches.push(cur); cur = []; size = 0; } cur.push(x); size += x.length; }
   if (cur.length) batches.push(cur);
   const out = [];
-  for (const b of batches) {
-    const prompt = 'Translate each string of the JSON array below from Russian into ' + TR_NAME[lang] + '.\n' + TR_RULES.replace('{PART}', TR_PART[lang]) +
-      'Return only a JSON array of exactly ' + b.length + ' strings, translation i for source string i, in the same order.\n\n' + JSON.stringify(b);
-    const r = looseArray(await claude(prompt, 16000, 'translate'));
-    if (!Array.isArray(r) || r.length !== b.length || r.some(x => typeof x !== 'string')) throw fail('ai_format', 'Claude вернул перевод не той длины', 502);
-    out.push(...r.map(x => x.trim()));
-  }
+  const calls = { left: batches.length + 24 };          /* a hopeless text must not eat the credits */
+  for (const b of batches) out.push(...await trBatch(lang, b, calls));
   return out;
+}
+/* A broken answer (an unescaped quotation mark, a merged or a lost string) is asked for again on halves of the batch,
+   so one awkward paragraph does not sink a whole article. A single string that still fails is asked for without JSON. */
+async function trBatch(lang, b, calls) {
+  if (calls.left-- <= 0) throw fail('ai_format', 'Claude слишком часто возвращал неполный перевод', 502);
+  const head = TR_NAME[lang] + '.\n' + TR_RULES.replace('{PART}', TR_PART[lang]);
+  try {
+    const r = looseArray(await claude('Translate each string of the JSON array below from Russian into ' + head +
+      'Return only a JSON array of exactly ' + b.length + ' strings, translation i for source string i, in the same order.\n\n' + JSON.stringify(b), 16000, 'translate'));
+    if (r.length !== b.length || r.some(x => typeof x !== 'string')) throw fail('ai_format', 'Claude вернул перевод не той длины', 502);
+    return r.map(x => x.trim());
+  } catch (e) {
+    if (e.code !== 'ai_format') throw e;
+    if (b.length > 1) { const h = Math.ceil(b.length / 2); return (await trBatch(lang, b.slice(0, h), calls)).concat(await trBatch(lang, b.slice(h), calls)); }
+    if (calls.left-- <= 0) throw e;
+    const m = /<translation>([\s\S]*)<\/translation>/.exec(await claude('Translate the text below from Russian into ' + head +
+      'Return only the translation, between <translation> and </translation>.\n\n' + b[0], 16000, 'translate'));
+    if (!m || !m[1].trim()) throw e;
+    return [m[1].trim()];
+  }
 }
 function segsOf(obj, keys) {
   const segs = [];

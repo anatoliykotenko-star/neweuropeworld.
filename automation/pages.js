@@ -272,7 +272,7 @@ function build(opts) {
     return '<title>' + esc(full) + '</title>\n<meta name="description" content="' + esc(pg.desc) + '">\n' +
       (pg.noindex ? '<meta name="robots" content="noindex, follow">\n' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">\n') +
       (pg.is404 ? '' : '<link rel="canonical" href="' + url + '">\n') +
-      (alt.length > 1 ? alt.map(x => '<link rel="alternate" hreflang="' + HREFLANG[x] + '" href="' + abs(pg.alts[x]) + '">\n').join('') + '<link rel="alternate" hreflang="x-default" href="' + abs(pg.key === 's:' ? '/' : pg.alts.en || pg.alts.ru) + '">\n' : '') +
+      (alt.length > 1 && HREFLANG[l] ? alt.map(x => '<link rel="alternate" hreflang="' + HREFLANG[x] + '" href="' + abs(pg.alts[x]) + '">\n').join('') + '<link rel="alternate" hreflang="x-default" href="' + abs(pg.key === 's:' ? '/' : pg.alts.en || pg.alts.ru) + '">\n' : '') +
       '<link rel="alternate" type="application/rss+xml" title="' + BRAND + '" href="' + abs(pre(l) + 'rss.xml') + '">\n' +
       '<meta property="og:site_name" content="' + BRAND + '">\n<meta property="og:type" content="' + (pg.article ? 'article' : 'website') + '">\n<meta property="og:title" content="' + esc(pg.title) + '">\n<meta property="og:description" content="' + esc(pg.desc) + '">\n' +
       (pg.is404 ? '' : '<meta property="og:url" content="' + url + '">\n') + '<meta property="og:image" content="' + img + '">\n' + (/^\/media\/og\//.test(pg.og || '/media/og/hero.jpg') ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '') +
