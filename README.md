@@ -48,6 +48,6 @@ Settings → Secrets and variables → Actions → New repository secret:
 - новость получает свою страницу, если в ней от 500 знаков; короткие видны на странице месяца;
 - статьи, у которых на сайте только анонс без текста, закрыты от поиска (`noindex`), пока не появится полный текст.
 
-О новых и изменённых страницах бот сообщает Bing, Yandex, Seznam и Naver по протоколу IndexNow (ключ `seo.indexNowKey` в `automation/config.json`, файл с ключом лежит в корне сайта). Google находит страницы по `sitemap.xml`.
+О новых и изменённых страницах бот сообщает Bing, Yandex, Seznam и Naver по протоколу IndexNow (ключ `seo.indexNowKey` в `automation/config.json`, файл с ключом лежит в корне сайта). Google находит страницы по `sitemap.xml`; права на сайт в Search Console подтверждает файл `googleab34fa398f9ce42f.html` в корне, его нельзя удалять.
 
 Пересобрать страницы вручную: `node automation/pages.js`. Если сменится домен: поправить `siteUrl` в `automation/config.json` и `CNAME`, затем пересобрать.
