@@ -358,5 +358,65 @@
    "t": "«L’apertura del sesto sigillo»: dipinto di Francis Danby, 1828",
    "d": "Dipinto di Francis Danby del 1828 ispirato all’Apocalisse: terremoto, lava, un re abbattuto e il destino della tela e del pittore."
   }
+ },
+ "tg-ehreundtreuene-5397": {
+  "ru": {
+   "t": "Люцифер Франца фон Штука: картина 1890 года о падшем ангеле",
+   "d": "Картина Франца фон Штука 1890 года: падший ангел похож на человека, а не на рогатого дьявола. Рассказ о паре «Страж рая» и пути в Софию."
+  },
+  "uk": {
+   "t": "Люцифер Франца фон Штука (1890): занепалий ангел як людина",
+   "d": "Картина Франца фон Штука 1890 року: занепалий ангел схожий на людину, а не на рогатого диявола. Також про пару «Страж раю» і шлях до Софії."
+  },
+  "isv": {
+   "t": "Lucifer Franca fon Štuka: slika 1890 goda o padlom anděle",
+   "d": "Slika Franca fon Štuka z 1890 goda: padly anděl podobny na čověka, a ne na rogatogo djavola. Tež o paŕě «Straž raja» i o puti do Sofije."
+  },
+  "en": {
+   "t": "Lucifer by Franz von Stuck: the 1890 painting of a fallen angel",
+   "d": "Franz von Stuck's 1890 Lucifer shows a fallen angel as a lonely man, not a horned devil. It also covers the pendant Guardian of Paradise."
+  },
+  "de": {
+   "t": "Lucifer von Franz von Stuck: der gefallene Engel (1890)",
+   "d": "Stucks Lucifer von 1890 zeigt den gefallenen Engel als einsamen Menschen statt als gehörnten Teufel. Der Text erzählt auch vom Pendant und von Sofia."
+  },
+  "fr": {
+   "t": "Lucifer de Franz von Stuck : tableau de 1890 sur l'ange déchu",
+   "d": "Le tableau de Franz von Stuck (1890) montre l'ange déchu en homme seul, non en diable cornu. Il évoque aussi son pendant et son parcours jusqu'à Sofia."
+  },
+  "it": {
+   "t": "Lucifero di Franz von Stuck: l'angelo caduto del 1890",
+   "d": "Il dipinto di Franz von Stuck del 1890 mostra l'angelo caduto come un uomo solo, non come un diavolo cornuto. Si parla anche del pendant e di Sofia."
+  }
+ },
+ "tg-ehreundtreuene-5391": {
+  "ru": {
+   "t": "Гробница Александра Македонского: куда она пропала",
+   "d": "Саркофаг Александра из Стамбула ему не принадлежал. История похорон царя в Египте и поисков гробницы, потерянной более 1600 лет."
+  },
+  "uk": {
+   "t": "Гробниця Александра Македонського: куди вона зникла",
+   "d": "Саркофаг Александра зі Стамбула йому не належав. Історія поховання царя в Єгипті та пошуків гробниці, втраченої понад 1600 років."
+  },
+  "isv": {
+   "t": "Grobnica Aleksandra Makedonskogo: kamo ona izčezla",
+   "d": "Sarkofag Aleksandra iz Stambula jemu ne pripadal. Istorija pogrebenja cara v Egipti i iskanij grobnice, izgubljenoj už više 1600 let."
+  },
+  "en": {
+   "t": "Tomb of Alexander the Great: the search for a lost grave",
+   "d": "The Istanbul sarcophagus never held Alexander. His body was taken to Egypt, and his tomb has been lost for over 1,600 years."
+  },
+  "de": {
+   "t": "Grab Alexanders des Großen: die Suche nach der Gruft",
+   "d": "Der Sarkophag in Istanbul enthielt Alexander nie. Sein Leichnam kam nach Ägypten, sein Grab ist seit über 1600 Jahren verschollen."
+  },
+  "fr": {
+   "t": "Tombeau d'Alexandre le Grand : une sépulture introuvable",
+   "d": "Le sarcophage d'Istanbul n'a jamais contenu Alexandre. Son corps fut emmené en Égypte, et sa tombe est perdue depuis plus de 1600 ans."
+  },
+  "it": {
+   "t": "Tomba di Alessandro Magno: la ricerca di un sepolcro perduto",
+   "d": "Il sarcofago di Istanbul non conteneva Alessandro. Il suo corpo fu portato in Egitto, la tomba è perduta da oltre 1600 anni."
+  }
  }
 }
