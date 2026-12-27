@@ -1,0 +1,32 @@
+/* static pages: the same look as the application, with links in place of its buttons */
+.lang-list a{display:flex;align-items:baseline;gap:.7rem;padding:.5rem .7rem;border-radius:2px;color:var(--ink);font-size:1.08rem;text-decoration:none}
+.lang-list a b{font-family:var(--display);font-size:.92rem;letter-spacing:.08em;color:var(--gold-lo);min-width:1.8rem}
+.lang-list a:hover,.lang-list a:focus-visible,.lang-list a[aria-current]{background:var(--bg-2)}
+.lang-list a[aria-current]::after{content:"✓";margin-left:auto;color:var(--gold-lo)}
+.nav a[aria-current="page"]::after{transform:scaleX(1);height:2px;background:var(--sheen)}
+.m-langs a.chip{text-decoration:none}
+.m-langs a.chip[aria-current]{background:var(--gold-hi);border-color:var(--gold-hi);color:#1f170a}
+.foot-langs a{padding:.15rem 0;color:var(--night-muted);font-size:1.02rem;text-decoration:none;border-bottom:1px solid transparent}
+.foot-langs a:hover{color:var(--night-ink)}
+.foot-langs a[aria-current]{color:var(--gold-hi);border-bottom-color:var(--gold)}
+a.strip-i,a.m-btn{text-decoration:none;color:inherit;cursor:pointer}
+.item h3 a{text-decoration:none}
+.item h3 a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.18em}
+.item,.ch-notes li{scroll-margin-top:calc(var(--head-h) + 1.5rem)}
+.item:target h3{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.2em}
+.months{margin-top:3.4rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.months p{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;font-family:var(--display);font-size:1.25rem;font-weight:600}
+.months a{text-decoration-color:var(--gold);text-underline-offset:.22em}
+.months span[aria-current]{color:var(--gold-lo)}
+.r-title.r-news{font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.18}
+.rel{border-top:1px solid var(--line)}
+.rel .grid,.rel .feed{margin-top:1.8rem}
+.chan-cta{max-width:44rem;margin:0 auto 3.4rem}
+.rel .wrap>.chan-cta:last-child{margin-bottom:0}
+.ch-notes{margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+.ch-notes h2{font-family:var(--display);font-weight:700;font-size:1.4rem;margin:0 0 1rem}
+.ch-notes ol{list-style:none;margin:0;padding:0}
+.ch-notes li{position:relative;padding-left:2.2rem;margin:0 0 .8rem;font-size:.96rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.ch-notes .b-note-n{text-decoration:none}
+.ch-notes li:target{color:var(--ink)}
+.menu{display:none}.menu[open]{display:block}

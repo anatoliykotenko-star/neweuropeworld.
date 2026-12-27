@@ -5,8 +5,14 @@
   "ai": {
     "model": "claude-sonnet-5-5",
     "tasks": {
-      "pick": { "model": "claude-haiku-5-5", "effort": "medium" },
-      "translate": { "model": "claude-haiku-5-5", "effort": "medium" }
+      "pick": {
+        "model": "claude-haiku-5-5",
+        "effort": "medium"
+      },
+      "translate": {
+        "model": "claude-haiku-5-5",
+        "effort": "medium"
+      }
     }
   },
   "translate": {
@@ -340,7 +346,8 @@
       "imperiumEurope"
     ],
     "minChars": 1200,
-    "everyMinutes": 30
+    "everyMinutes": 30,
+    "lookBackPages": 6
   },
   "quotes": {
     "enabled": true,
@@ -348,5 +355,9 @@
       11,
       19
     ]
+  },
+  "seo": {
+    "indexNow": true,
+    "indexNowKey": "17461ff6f8db2d75c1d7c1df637c96d7"
   }
 }

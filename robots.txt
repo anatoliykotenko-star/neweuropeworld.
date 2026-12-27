@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /automation/
+
+Sitemap: https://neweuropeworld.duckdns.org/sitemap.xml

@@ -74,6 +74,9 @@ function applyOp(c, o) {
     c.posts.push(JSON.parse(JSON.stringify(o.post)));
   } else if (o.op === 'remove') {
     c.posts = c.posts.filter(p => p.id !== o.id);
+  } else if (o.op === 'seo') {
+    const f = path.join(HERE, 'pages', 'seo.json'), j = JSON.parse(fs.readFileSync(f, 'utf8'));
+    j[o.id] = o.t; fs.writeFileSync(f, JSON.stringify(j, null, 1));
   } else if (o.op === 'i18n') {
     const p = c.posts.find(x => x.id === o.id);
     if (!p) return;
@@ -654,6 +657,10 @@ function tmePosts(html) {
 }
 const plainOf = s => String(s).replace(/\*+/g, '').trim();
 const keyOf = s => plainOf(s).toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '').slice(0, 60);
+/* all parts of a series carry the same headline, so an article is known by its headline and part line together */
+const artKey = p => keyOf(p.title) + '|' + keyOf(p.series || '');
+const PART_LINE = /^(?:Часть\s+\d+|(?:Перв|Втор|Треть|Четв[её]рт|Пят|Финальн|Заключительн|Последн)\S*\s+часть|Эпилог|Пролог)(?![а-яё])/i;
+const partNumber = t => { const m = /часть\s+(\d+)/i.exec(t || ''); if (m) return Number(m[1]); const w = [/^перв/i, /^втор/i, /^треть/i, /^четв/i, /^пят/i].findIndex(r => r.test(t || '')); return w >= 0 ? w + 1 : /^(финальн|заключительн|последн|эпилог)/i.test(t || '') ? 999 : 0; };
 function articleOf(m, chName) {
   const sig = /𝕹𝖊𝖜|𝕰𝖍𝖗𝖊|𝕸𝖊𝖒𝖊|𝕰𝖝𝖙𝖗𝖊𝖒𝖆|^⚜️\s*$|^🤎\s*$/;
   const tags = [], paras = [];
@@ -683,7 +690,7 @@ function articleOf(m, chName) {
 function cleanArticle(a) {
   const o = JSON.parse(JSON.stringify(a));
   o.body = (o.body || []).map(x => plainOf(x).replace(/\s+/g, ' ').trim()).filter(Boolean);
-  if (!o.series && o.body.length > 1 && /^Часть\s+\d+/i.test(o.body[0]) && o.body[0].length < 200) o.series = o.body.shift().replace(/\.$/, '');
+  if (!o.series && o.body.length > 1 && PART_LINE.test(o.body[0]) && o.body[0].length < 200) o.series = o.body.shift().replace(/\.$/, '');
   return o;
 }
 async function saveCover(url, name) {
@@ -701,7 +708,7 @@ async function saveCover(url, name) {
 async function taskImport() {
   const ci = CFG.channelImport || {};
   if (!KEY || ci.enabled === false) return log('import: needs the bot token (for the saved position), skipped');
-  if (Date.now() - (state.lastImport || 0) < (ci.everyMinutes || 30) * 60000 - 120000 && !TASKS.has('importnow')) return;
+  if (Date.now() - (state.lastImport || 0) < (ci.everyMinutes || 30) * 60000 - 120000 && !TASKS.has('importnow') && !Array.from(TASKS).some(t => t.startsWith('importpost='))) return;
   state.lastImport = Date.now(); stateDirty = true;
   state.chImport = state.chImport || {};
   if ((state.articlesClean || 0) < 1) {                      /* articles imported before the clean-up existed */
@@ -711,27 +718,60 @@ async function taskImport() {
     }
     state.articlesClean = 1; stateDirty = true;
   }
-  const known = new Set(site.posts.map(p => keyOf(p.title)));
+  const known = new Set(site.posts.map(artKey));
   let added = 0;
+  const page = async (user, before) => {
+    const r = await fetch(TME + '/s/' + user + (before ? '?before=' + before : ''), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) });
+    return r.ok ? tmePosts(await r.text()).filter(m => m.user.toLowerCase() === user.toLowerCase()) : [];
+  };
+  const take = async (m, user) => {
+    const chName = (((site.site && site.site.channels) || []).find(c => (c.link || '').toLowerCase().endsWith('/' + user.toLowerCase())) || {}).name || user;
+    const a0 = articleOf(m, chName), a = a0 && cleanArticle(a0);
+    if (!a || site.posts.some(p => p.id === a.id) || known.has(artKey(a))) return null;
+    if (m.photo) { const c = await saveCover(m.photo, user.toLowerCase() + '-' + m.id); if (c) { a.cover = c; a.alt = ''; } }
+    op({ op: 'add', post: a });
+    known.add(artKey(a)); added++;
+    log('import: article from ' + user + ' #' + m.id + ': ' + str(a.title, 70) + (a.series ? ' / ' + str(a.series, 60) : ''));
+    return a;
+  };
+  /* a series must not start from the middle: when part 2 or the last part arrives, the earlier ones are looked up in the channel */
+  const complete = async (a, m, user) => {
+    const n = partNumber(a.series);
+    if (n < 2) return;
+    const have = () => new Set(site.posts.filter(p => p.kind === 'article' && keyOf(p.title) === keyOf(a.title)).map(p => partNumber(p.series)));
+    const need = () => { const h = have(); for (let i = 1; i < (n === 999 ? 2 : n); i++) if (!h.has(i)) return true; return false; };
+    let before = m.id;
+    for (let i = 0; i < (ci.lookBackPages || 6) && need(); i++) {
+      const posts = await page(user, before).catch(() => []);
+      if (!posts.length) break;
+      for (const x of posts) if (!x.fwd && keyOf(String(x.text).split('\n')[0]).includes(keyOf(a.title).slice(0, 40))) await take(x, user);
+      const low = Math.min(...posts.map(x => x.id));
+      if (low >= before) break;
+      before = low;
+    }
+  };
+  /* one named post: importpost=<channel>/<number> */
+  for (const t of TASKS) {
+    const w = /^importpost=(\w+)\/(\d+)$/.exec(t);
+    if (!w) continue;
+    const m = (await page(w[1], Number(w[2]) + 1).catch(e => { log('import', w[1], e.message); return []; })).find(x => x.id === Number(w[2]));
+    if (!m) { log('import: post ' + w[1] + '/' + w[2] + ' not found'); continue; }
+    const a = await take(m, w[1]);
+    if (a) await complete(a, m, w[1]); else log('import: ' + w[1] + '/' + w[2] + ' is already on the site or is not an article');
+  }
   for (const user of ci.articles || []) {
-    let html = '';
-    try { const r = await fetch(TME + '/s/' + user, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) }); if (r.ok) html = await r.text(); }
+    let posts = [];
+    try { posts = await page(user); }
     catch (e) { log('import', user, e.message); continue; }
-    const posts = tmePosts(html).filter(m => m.user.toLowerCase() === user.toLowerCase());
     if (!posts.length) continue;
     const last = state.chImport[user];
     const top = Math.max(...posts.map(m => m.id));
     if (last == null) { state.chImport[user] = top; log('import: ' + user + ' starts after post ' + top); continue; }   /* history stays as it is on the site */
-    const chName = (((site.site && site.site.channels) || []).find(c => (c.link || '').toLowerCase().endsWith('/' + user.toLowerCase())) || {}).name || user;
     for (const m of posts.filter(m => m.id > last).sort((a, b) => a.id - b.id)) {
       state.chImport[user] = Math.max(state.chImport[user], m.id);
       if (m.fwd || plainOf(m.text).length < (ci.minChars || 1200)) continue;
-      const a0 = articleOf(m, chName), a = a0 && cleanArticle(a0);
-      if (!a || site.posts.some(p => p.id === a.id) || known.has(keyOf(a.title))) continue;
-      if (m.photo) { const c = await saveCover(m.photo, user.toLowerCase() + '-' + m.id); if (c) { a.cover = c; a.alt = ''; } }
-      op({ op: 'add', post: a });
-      known.add(keyOf(a.title)); added++;
-      log('import: article from ' + user + ' #' + m.id + ': ' + str(a.title, 80));
+      const a = await take(m, user);
+      if (a) await complete(a, m, user);
     }
   }
   log('import: ' + added + ' new articles');
@@ -893,17 +933,71 @@ function describe() {
   if (k.remove) parts.push('снято: ' + k.remove);
   if (k.channels) parts.push('данные каналов');
   if (k.i18n) parts.push('переводы: ' + k.i18n);
+  if (k.seo) parts.push('заголовки для поиска: ' + k.seo);
   return 'Автоматика: ' + (parts.join(', ') || 'состояние бота');
+}
+const SEO_FILE = path.join(HERE, 'pages', 'seo.json');
+/* pages for search engines (see pages.js); a failure there must never hold back the news */
+function buildPages() {
+  try {
+    const r = require('./pages.js').build({ repo: REPO, base: SITE_URL, indexNowKey: (CFG.seo || {}).indexNowKey, log });
+    if (KEY && (CFG.seo || {}).indexNow) {
+      state.ping = Array.from(new Set((state.ping || []).concat(r.changed, r.removed))).slice(-5000);
+      state.pingAt = Date.now(); stateDirty = true;
+    }
+    return r.add.concat(fs.existsSync(SEO_FILE) ? ['automation/pages/seo.json'] : []);
+  } catch (e) { log('pages failed: ' + (e.stack || e.message).split('\n').slice(0, 2).join(' ')); return []; }
+}
+/* IndexNow tells Bing, Yandex, Seznam and Naver about new and changed pages; Google reads sitemap.xml by itself */
+async function taskPing() {
+  const sc = CFG.seo || {};
+  if (!sc.indexNow || !sc.indexNowKey || !SITE_URL) return;
+  let list = state.ping || [];
+  if (TASKS.has('pingall')) list = Array.from(fs.readFileSync(path.join(REPO, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+  else if (!KEY || !list.length || Date.now() - (state.pingAt || 0) < Number(process.env.PING_DELAY_MS || 4 * 60000)) return;        /* GitHub Pages needs a couple of minutes to publish */
+  const host = new URL(SITE_URL).host;
+  try {
+    const r = await fetch(process.env.INDEXNOW_URL || 'https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ host, key: sc.indexNowKey, keyLocation: SITE_URL + '/' + sc.indexNowKey + '.txt', urlList: list.slice(0, 5000) }) });
+    log('indexnow: ' + list.length + ' addresses, answer ' + r.status);
+    if (r.ok || r.status === 422) { state.ping = []; state.pingFails = 0; }
+    else if ((state.pingFails = (state.pingFails || 0) + 1) > 20) { state.ping = []; state.pingFails = 0; }
+  } catch (e) { log('indexnow: ' + e.message); }
+  stateDirty = true;
+}
+/* headlines in the channel are written in capitals; search results need short ordinary titles */
+async function taskSeo() {
+  if (!AI) return;
+  const seo = JSON.parse(fs.readFileSync(SEO_FILE, 'utf8'));
+  const todo = site.posts.filter(p => p.kind === 'article' && (p.body || []).length && !seo[p.id]).slice(0, 2);
+  for (const p of todo) {
+    try {
+      const t = await S.claude('Ты редактор сайта Ehre und Treue. Напиши заголовок и описание этой статьи для результатов поиска на семи языках.\n' +
+        'Правила:\n- t: заголовок до 65 знаков, обычными буквами (не капсом), с именами собственными с большой буквы и ключевыми словами темы в начале. Если статья - часть серии, закончи его точкой и номером части («Часть 2», «Финальная часть»). Без названия сайта и без эмодзи.\n' +
+        '- d: описание, 110-155 знаков, одно-два законченных предложения о содержании статьи. Только то, что есть в тексте, без рекламных слов и призывов.\n' +
+        '- Языки: ru, uk, isv (межславянский, латиница: č, š, ž, ě), en, de, fr, it. В каждом языке свои кавычки и грамматика.\n' +
+        'Верни только JSON: {"ru":{"t":"","d":""},"uk":{"t":"","d":""},"isv":{"t":"","d":""},"en":{"t":"","d":""},"de":{"t":"","d":""},"fr":{"t":"","d":""},"it":{"t":"","d":""}}.\n\n' +
+        'Заголовок: ' + p.title + (p.series ? '\nСерия: ' + p.series : '') + '\n\n' + str((p.body || []).join('\n\n'), 5000), 2500);
+      const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), r = {};
+      for (const l of ['ru', 'uk', 'isv', 'en', 'de', 'fr', 'it']) {
+        const x = j[l] || {}, tt = plainOf(x.t || '').replace(/\s+/g, ' ').trim(), d = plainOf(x.d || '').replace(/\s+/g, ' ').trim();
+        if (tt.length >= 10 && tt.length <= 110) r[l] = d.length >= 60 && d.length <= 220 ? { t: tt, d } : { t: tt };
+      }
+      if (r.ru) { op({ op: 'seo', id: p.id, t: r }); log('seo: titles for ' + p.id); }
+    } catch (e) { log('seo ' + p.id + ': ' + e.message); await aiTrouble(e); if (/credit balance|billing/i.test(e.message)) return; }
+  }
 }
 async function commit() {
   if (!ops.length && !stateDirty) return log('nothing to save');
   for (let attempt = 1; attempt <= 4; attempt++) {
-    if (ops.length) writeSite(site);
+    let extra = [];
+    if (ops.length) { writeSite(site); extra = buildPages(); }
     if (stateDirty) saveState();
     if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
     try {
       const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], fs.existsSync(path.join(REPO, 'media', 'tg')) ? ['media/tg'] : []);
-      git('add', '--', ...files);
+      for (const f of extra) if (!files.includes(f) && (fs.existsSync(path.join(REPO, f)) || git('ls-files', '--', f).trim())) files.push(f);
+      git('add', '-A', '--', ...files);
       if (!git('status', '--porcelain', '--', ...files).trim()) return log('no changes');
       git('commit', '-q', '-m', describe());
       git('push', '-q', 'origin', 'HEAD:main');
@@ -924,7 +1018,9 @@ async function commit() {
 (async () => {
   log('tasks: ' + Array.from(TASKS).join(', ') + ' | bot ' + (TOKEN ? 'on' : 'off') + ', Claude ' + (AI ? 'on' : 'off'));
   const run = async (name, fn) => { if (!TASKS.has(name)) return; try { await fn(); } catch (e) { log(name + ' failed: ' + e.message); } };
+  await taskPing().catch(e => log('indexnow: ' + e.message));
   await run('feeds', taskFeeds);
+  await run('visitscheck', async () => { const t = await visitsText(); log('visits: ' + (/Посетители сайта/.test(t) && !/\?/.test(t) ? 'GoatCounter answers, the bot can show the figures' : 'no figures: ' + t.split('\n')[0])); });          /* the log is public: no numbers here */
   await run('channels', taskChannels);
   await run('bot', taskBot);
   await run('news', taskNews);
@@ -932,5 +1028,6 @@ async function commit() {
   await run('quotes', taskQuotes);
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   await run('translate', taskTranslate);
+  if (TASKS.has('translate')) await taskSeo().catch(e => log('seo: ' + e.message));
   await commit();
 })().catch(e => { console.error(e.message); process.exit(1); });
