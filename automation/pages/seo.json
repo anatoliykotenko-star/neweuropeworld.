@@ -538,5 +538,65 @@
    "t": "Problema difficile della coscienza: Platone, Chalmers. Parte 1",
    "d": "Come l'esperienza nasce dalla materia: dalla chora platonica al problema difficile di Chalmers e al modello dell'io di Metzinger."
   }
+ },
+ "tg-ehreundtreuene-5450": {
+  "ru": {
+   "t": "Трудная проблема сознания: воля, дух и эксперименты. Часть 2",
+   "d": "Физикализм и панпсихизм у Гегеля, Шопенгауэра и Сартра, а также пари Коха и Чалмерса, в котором IIT и GNWT не получили подтверждения."
+  },
+  "uk": {
+   "t": "Складна проблема свідомості: воля, дух і експерименти. Частина 2",
+   "d": "Фізикалізм і панпсихізм, погляди Гегеля, Шопенгауера й Сартра та парі Коха з Чалмерсом, у якому ні IIT, ні GNWT не отримали підтвердження."
+  },
+  "isv": {
+   "t": "Težka problema svědomosti: volja, duh i eksperimenty. Čęst 2",
+   "d": "Fizikalizm i panpsihizm, myslji Hegela, Šopenhauera i Sartra, a tože zaklad Koha i Čalmersa, v kotorom IIT i GNWT ne dobyli potvrdženja."
+  },
+  "en": {
+   "t": "Hard problem of consciousness: will, spirit, experiments. Part 2",
+   "d": "Physicalism versus panpsychism in Hegel, Schopenhauer and Sartre, plus the Koch-Chalmers bet, in which neither IIT nor GNWT was confirmed."
+  },
+  "de": {
+   "t": "Hartes Problem des Bewusstseins: Wille, Geist, Experiment. Teil 2",
+   "d": "Physikalismus und Panpsychismus bei Hegel, Schopenhauer und Sartre sowie die Wette von Koch und Chalmers, die weder IIT noch GNWT bestätigte."
+  },
+  "fr": {
+   "t": "Problème difficile de la conscience : volonté et esprit. Partie 2",
+   "d": "Physicalisme et panpsychisme chez Hegel, Schopenhauer et Sartre, puis le pari de Koch et Chalmers, où ni l'IIT ni la GNWT n'ont été confirmées."
+  },
+  "it": {
+   "t": "Problema difficile della coscienza: volontà e spirito. Parte 2",
+   "d": "Fisicalismo e panpsichismo in Hegel, Schopenhauer e Sartre, poi la scommessa tra Koch e Chalmers, che non ha confermato né IIT né GNWT."
+  }
+ },
+ "tg-ehreundtreuene-5455": {
+  "ru": {
+   "t": "Сознание как болезнь: Цапффе и эволюция тревоги. Часть 3",
+   "d": "От Достоевского и Цапффе до шмелей и слепого пациента: почему сознание возникло в эволюции и почему оно приносит человеку страдание."
+  },
+  "uk": {
+   "t": "Свідомість як хвороба: Цапфе й еволюція тривоги. Частина 3",
+   "d": "Від Достоєвського й Цапфе до джмелів і сліпого пацієнта: як в еволюції виникла свідомість і чому вона приносить людині страждання."
+  },
+  "isv": {
+   "t": "Svědomje kako bolěst: Zapffe i evolucija trěvogy. Čęst 3",
+   "d": "Od Dostojevskogo i Zapffe do šmelov i slěpogo pacijenta: kako v evoluciji nastalo svědomje i počemu ono prinosi čověku stradanje."
+  },
+  "en": {
+   "t": "Consciousness as a disease: Zapffe and anxiety. Part 3",
+   "d": "From Dostoevsky and Zapffe to bumblebees and a blind patient: how consciousness evolved in layers and why it brings suffering to humans."
+  },
+  "de": {
+   "t": "Bewusstsein als Krankheit: Zapffe und die Angst. Teil 3",
+   "d": "Von Dostojewski und Zapffe bis zu Hummeln und einem blinden Patienten: wie das Bewusstsein in Schichten entstand und warum es Leid verursacht."
+  },
+  "fr": {
+   "t": "Conscience comme maladie : Zapffe et l'anxiété. Partie 3",
+   "d": "De Dostoïevski et Zapffe aux bourdons et à un patient aveugle : comment la conscience a évolué par couches et pourquoi elle fait souffrir."
+  },
+  "it": {
+   "t": "Coscienza come malattia: Zapffe e l'ansia. Parte 3",
+   "d": "Da Dostoevskij e Zapffe ai bombi e a un paziente cieco: come la coscienza si è evoluta a strati e perché fa soffrire l'essere umano."
+  }
  }
 }
