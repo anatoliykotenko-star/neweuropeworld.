@@ -957,9 +957,12 @@ async function taskPing() {
   else if (!KEY || !list.length || Date.now() - (state.pingAt || 0) < Number(process.env.PING_DELAY_MS || 4 * 60000)) return;        /* GitHub Pages needs a couple of minutes to publish */
   const host = new URL(SITE_URL).host;
   try {
+    /* the engines read this file to check that the site is ours, so it has to be online first */
+    const kf = await fetch((process.env.INDEXNOW_KEYFILE || SITE_URL + '/' + sc.indexNowKey + '.txt'), { signal: AbortSignal.timeout(20000) }), kt = kf.ok ? (await kf.text()).trim() : '';
+    if (kt !== sc.indexNowKey) return log('indexnow: the key file is not online yet (' + kf.status + '), next time');
     const r = await fetch(process.env.INDEXNOW_URL || 'https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(20000),
       body: JSON.stringify({ host, key: sc.indexNowKey, keyLocation: SITE_URL + '/' + sc.indexNowKey + '.txt', urlList: list.slice(0, 5000) }) });
-    log('indexnow: ' + list.length + ' addresses, answer ' + r.status);
+    log('indexnow: ' + list.length + ' addresses, answer ' + r.status + (r.ok ? '' : ' ' + (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)));
     if (r.ok || r.status === 422) { state.ping = []; state.pingFails = 0; }
     else if ((state.pingFails = (state.pingFails || 0) + 1) > 20) { state.ping = []; state.pingFails = 0; }
   } catch (e) { log('indexnow: ' + e.message); }
