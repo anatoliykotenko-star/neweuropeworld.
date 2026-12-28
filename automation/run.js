@@ -12,8 +12,8 @@
  *   translate  translates everything new into the six site languages
  *   audit=N    lists the long posts of the article channels that are not on the site, N pages back
  *
- * The site data lives in the <script id="data"> block of index.html; changes are recorded as
- * operations, so they can be replayed on a newer index.html if someone pushed meanwhile.
+ * The site data lives in the <script id="data"> block of app/index.html; changes are recorded as
+ * operations, so they can be replayed on a newer version of it if someone pushed meanwhile.
  * The bot's own state (update offset, drafts, editors) is kept encrypted in automation/state.enc
  * with a key derived from the bot token, because the repository is public.
  *
@@ -29,7 +29,7 @@ const { execFileSync } = require('child_process');
 
 const HERE = __dirname;
 const REPO = path.resolve(HERE, '..');
-const INDEX = path.join(REPO, 'index.html');
+const INDEX = path.join(REPO, 'app', 'index.html');
 const STATE_FILE = path.join(HERE, 'state.enc');
 const S = require('./server/server.js');
 const CULT = require('./culture.js'), AUTHORS = require('./authors.json');
@@ -55,11 +55,11 @@ const str = (v, max) => String(v == null ? '' : v).slice(0, max);
 const safeUrl = u => { u = String(u || '').trim(); return /^https?:\/\/[^\s<>"']+$/i.test(u) && u.length < 2000 ? u : ''; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------------- site data in index.html ---------------- */
+/* ---------------- site data in app/index.html ---------------- */
 const DATA_RE = /(<script type="application\/json" id="data">)([\s\S]*?)(<\/script>)/;
 function readSite() {
   const m = DATA_RE.exec(fs.readFileSync(INDEX, 'utf8'));
-  if (!m) throw new Error('index.html: data block not found');
+  if (!m) throw new Error('app/index.html: data block not found');
   return JSON.parse(m[2]);
 }
 const safeJSON = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -907,11 +907,12 @@ const QUOTE_RULES = 'Ты редактор сайта Ehre und Treue (филос
   'Как выбирать: ёмкая, понятная без контекста, о чести, долге, воле, мужестве, времени, смерти, свободе, судьбе, красоте, искусстве, истории, Европе, вере или познании. Не бери обрывки, реплики из диалога, злободневное и то, что унижает народ, расу, веру или женщин.\n' +
   '- n: номер выбранной цитаты. Если ни одна не подходит, верни {"n":0}.\n' +
   '- quote_ru: устоявшийся русский перевод именно этой цитаты, если он есть, иначе точный перевод; целиком, без сокращений и добавлений; в «ёлочках».\n' +
+  '- quote_en: пустая строка, если цитата в списке на английском. Если она на латыни или другом языке, её английский перевод: из пояснений в скобках, если он там есть, иначе точный.\n' +
   '- source_ru, source_en: произведение и место в нём по данным ниже, например «Наедине с собой», книга IV, запись 17. Ничего не придумывай: если место не указано, назови только произведение.\n' +
   '- title_ru, title_en: 2-3 слова заглавными буквами в форме «О ВРЕМЕНИ», «ON TIME». mark: одно эмодзи по теме. tag: одно слово по-английски (philosophy, history, war, art, poetry).\n' +
   '- tr: та же цитата на uk (украинский), isv (межславянский, латиница с č, š, ž, ě), de, fr, it. Если автор писал на этом языке, дай его подлинный текст; если есть известный перевод, возьми его; иначе переведи точно и грамотно. q: цитата без кавычек, s: источник, t: заголовок, a: имя автора, всё на этом языке.\n' +
   '- Тире везде короткое: « - ».\n' +
-  'Верни только JSON: {"n":1,"quote_ru":"","source_ru":"","title_ru":"","source_en":"","title_en":"","mark":"","tag":"","tr":{"uk":{"q":"","s":"","t":"","a":""},"isv":{"q":"","s":"","t":"","a":""},"de":{"q":"","s":"","t":"","a":""},"fr":{"q":"","s":"","t":"","a":""},"it":{"q":"","s":"","t":"","a":""}}}.';
+  'Верни только JSON: {"n":1,"quote_ru":"","quote_en":"","source_ru":"","title_ru":"","source_en":"","title_en":"","mark":"","tag":"","tr":{"uk":{"q":"","s":"","t":"","a":""},"isv":{"q":"","s":"","t":"","a":""},"de":{"q":"","s":"","t":"","a":""},"fr":{"q":"","s":"","t":"","a":""},"it":{"q":"","s":"","t":"","a":""}}}.';
 /* house style: a short dash, and the full stop after the closing quotation mark */
 const QUOTE_MARKS = { ru: ['«', '»', 1], uk: ['«', '»', 1], it: ['«', '»', 1], fr: ['« ', ' »', 1], de: ['„', '“', 0], isv: ['„', '“', 0], en: ['“', '”', 0] };
 const shortDash = s => String(s || '').replace(/\s+[—–]\s+/g, ' - ').replace(/\s+/g, ' ').trim();
@@ -919,6 +920,10 @@ function quoted(text, l) {
   const [a, b, outside] = QUOTE_MARKS[l], t = shortDash(text).replace(/^[«"“„‚\s]+|[»"”“‘\s]+$/g, '').trim();
   return outside ? (/[^.]\.$/.test(t) ? a + t.slice(0, -1) + b + '.' : a + t + b + (/[!?…]$|\.\.\.$/.test(t) ? '' : '.')) : a + t + (/[.!?…]$/.test(t) ? '' : '.') + b;
 }
+/* titles of works inside a source: the marks of its language */
+const marked = (s, l) => String(s || '').replace(/[«„“"]\s*([^«»„“”"]+?)\s*[»“”"]/g, (m, t) => QUOTE_MARKS[l][0] + t + QUOTE_MARKS[l][1]);
+/* Wikiquote gives some authors in Latin or Greek letters, with the translation below */
+const isEnglish = t => (String(t || '').match(/\b(?:the|of|and|to|is|are|that|which|for|with|not|it|who|he|his|we|you|in|be|by)\b/gi) || []).length >= Math.max(2, String(t || '').split(/\s+/).length * 0.15);
 async function taskQuotes() {
   const qc = CFG.quotes || {};
   if (!AI || qc.enabled === false) return;
@@ -949,13 +954,13 @@ async function taskQuotes() {
       if (bodies.has(keyOf(ru))) { log('quotes: already on the site: ' + page); if (++asked >= 3) break; continue; }
       const post = { id: quoteId(page, q.text), kind: 'quote', date: today(), mark: str(v.mark, 8), title: str(String(v.title_ru || '').toUpperCase(), 80), body: [str(ru, 3000)], author: AUTHORS[page], source: str(shortDash(v.source_ru), 200),
         tags: ['quotes', str(String(v.tag || 'philosophy').toLowerCase().replace(/[^a-z]/g, ''), 30) || 'philosophy'] };
-      /* the English version is the text of the source itself, not a translation of the translation */
-      const h = S.trHash(S.trSource(post)), tr = v.tr || {};
+      /* the English version is the text of the source itself, not a translation of the translation, unless the source is in another language */
+      const h = S.trHash(S.trSource(post)), tr = v.tr || {}, en = isEnglish(q.text) ? '“' + q.text + '”' : isEnglish(v.quote_en) ? quoted(v.quote_en, 'en') : '';
       post.i18n = {};
-      if (v.title_en && v.source_en) post.i18n.en = { _h: h, title: str(String(v.title_en).toUpperCase(), 80), body: ['“' + q.text + '”'], author: page.replace(/ of France$/, ''), source: str(shortDash(v.source_en), 200) };
+      if (en && v.title_en && v.source_en) post.i18n.en = { _h: h, title: str(String(v.title_en).toUpperCase(), 80), body: [str(en, 3000)], author: page.replace(/ of France$/, ''), source: str(shortDash(v.source_en), 200) };
       for (const l of ['uk', 'isv', 'de', 'fr', 'it']) {
         const t = tr[l] || {}, body = t.q ? quoted(t.q, l) : '';
-        if (fits(body) && t.t && t.a && (t.s || !post.source)) post.i18n[l] = { _h: h, title: str(String(t.t).toUpperCase(), 80), body: [str(body, 3000)], author: str(t.a, 120), source: str(shortDash(t.s), 200) };
+        if (fits(body) && t.t && t.a && (t.s || !post.source)) post.i18n[l] = { _h: h, title: str(String(t.t).toUpperCase(), 80), body: [str(body, 3000)], author: str(t.a, 120), source: str(marked(shortDash(t.s), l), 200) };
       }
       op({ op: 'add', post });
       state.quoteAuthors = used.slice(-200); slot.s.done++; stateDirty = true; noteDone(slot.key);
@@ -1202,7 +1207,7 @@ async function commit() {
     if (stateDirty) saveState();
     if (NO_GIT) return log('saved locally (NO_GIT): ' + describe());
     try {
-      const files = ['index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], ['media/tg', 'media/commons'].filter(d => fs.existsSync(path.join(REPO, d))));
+      const files = ['app/index.html'].concat(fs.existsSync(STATE_FILE) ? [path.relative(REPO, STATE_FILE)] : [], ['media/tg', 'media/commons'].filter(d => fs.existsSync(path.join(REPO, d))));
       for (const f of extra) if (!files.includes(f) && (fs.existsSync(path.join(REPO, f)) || git('ls-files', '--', f).trim())) files.push(f);
       git('add', '-A', '--', ...files);
       if (!git('status', '--porcelain', '--', ...files).trim()) return log('no changes');

@@ -9,7 +9,7 @@ REMOTE="${REMOTE:-github}"
 MSG="${1:?what changed?}"
 stop() { echo "NOT PUBLISHED: $*" >&2; exit 1; }
 if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then stop "a rebase is in progress, finish or abort it first"; fi
-for f in automation/*.js automation/server/*.js; do node --check "$f" || stop "syntax error in $f"; done
+for f in automation/*.js automation/pages/*.js automation/server/*.js; do node --check "$f" || stop "syntax error in $f"; done
 git add -A
 git diff --cached --quiet || git commit -q -m "$MSG"
 if ! git pull -q --rebase "$REMOTE" main; then

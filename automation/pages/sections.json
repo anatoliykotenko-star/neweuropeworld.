@@ -1,93 +1,394 @@
 {
   "ru": {
-    "slug": { "stati": "stati", "kniga": "kniga", "novosti": "novosti", "citaty": "citaty", "galereya": "galereya", "kanaly": "kanaly", "kontakty": "kontakty" },
-    "home": ["Ehre und Treue: философия, история Европы, античность и новости", "Аналитические статьи о философии, античности, истории и демографии Европы, новости New Europe News, цитаты и книга «Волевой идеализм» на семи языках."],
-    "stati": ["Статьи о философии, истории и будущем Европы", "Аналитика Ehre und Treue: демография и экономика Европы, философия, военная история, искусство и наука. Серии, построенные на первоисточниках."],
-    "kniga": ["«Волевой идеализм»: книга онлайн и PDF", "«Волевой идеализм»: метафизика, теория сознания и познания, политический статут и экономика Новой Европы. Все главы ({n}) бесплатно онлайн и в PDF."],
-    "novosti": ["Новости Европы и мира: лента New Europe News", "Новости Европы, США и мира: политика, выборы, миграция, война России и Украины, экономика и энергетика. Лента канала New Europe News по дням."],
-    "month": ["Новости Европы за {m}", "{m}: "],
-    "citaty": ["Цитаты философов с точными источниками", "Цитаты: {a} и другие, с указанием автора и точного источника: книга, глава, номер фрагмента."],
-    "galereya": ["Галерея: античная скульптура, гравюры и живопись", "Галерея образов Ehre und Treue: античные статуи, барельефы, гравюры, ванитас и пейзажи. Изображений с подписями: {n}."],
-    "kanaly": ["Telegram-каналы о философии, истории и новостях Европы", "Сеть Telegram-каналов: Ehre und Treue (философия и история), New Europe News (новости), Extrema dies Europae (аналитика), New Europe Meme (юмор)."],
-    "kontakty": ["Контакты редакции", "Связь с редакцией Ehre und Treue и New Europe News: предложения, новости, вопросы и сотрудничество через Telegram-бот."],
-    "archive": "Новости по месяцам", "related": "Читайте также", "notes": "Примечания к главе", "rss": "RSS"
+    "slug": {
+      "stati": "stati",
+      "kniga": "kniga",
+      "novosti": "novosti",
+      "citaty": "citaty",
+      "galereya": "galereya",
+      "kanaly": "kanaly",
+      "kontakty": "kontakty",
+      "podderzhka": "podderzhat"
+    },
+    "home": [
+      "Ehre und Treue: философия, история Европы, античность и новости",
+      "Аналитические статьи о философии, античности, истории и демографии Европы, новости New Europe News, цитаты и книга «Волевой идеализм» на семи языках."
+    ],
+    "stati": [
+      "Статьи о философии, истории и будущем Европы",
+      "Аналитика Ehre und Treue: демография и экономика Европы, философия, военная история, искусство и наука. Серии, построенные на первоисточниках."
+    ],
+    "kniga": [
+      "«Волевой идеализм»: книга онлайн и PDF",
+      "«Волевой идеализм»: метафизика, теория сознания и познания, политический статут и экономика Новой Европы. Все главы ({n}) бесплатно онлайн и в PDF."
+    ],
+    "novosti": [
+      "Новости Европы и мира: лента New Europe News",
+      "Новости Европы, США и мира: политика, выборы, миграция, война России и Украины, экономика и энергетика. Лента канала New Europe News по дням."
+    ],
+    "month": [
+      "Новости Европы за {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Цитаты философов с точными источниками",
+      "Цитаты: {a} и другие, с указанием автора и точного источника: книга, глава, номер фрагмента."
+    ],
+    "galereya": [
+      "Галерея: античная скульптура, гравюры и живопись",
+      "Галерея образов Ehre und Treue: античные статуи, барельефы, гравюры, ванитас и пейзажи. Изображений с подписями: {n}."
+    ],
+    "kanaly": [
+      "Telegram-каналы о философии, истории и новостях Европы",
+      "Сеть Telegram-каналов: Ehre und Treue (философия и история), New Europe News (новости), Extrema dies Europae (аналитика), New Europe Meme (юмор)."
+    ],
+    "kontakty": [
+      "Контакты редакции",
+      "Связь с редакцией Ehre und Treue и New Europe News: предложения, новости, вопросы и сотрудничество через Telegram-бот."
+    ],
+    "archive": "Новости по месяцам",
+    "related": "Читайте также",
+    "notes": "Примечания к главе",
+    "rss": "RSS",
+    "podderzhka": [
+      "Поддержать проект",
+      "Поддержать Ehre und Treue и New Europe News: перевод USDT в сети TRC-20."
+    ]
   },
   "uk": {
-    "slug": { "stati": "statti", "kniga": "knyha", "novosti": "novyny", "citaty": "tsytaty", "galereya": "halereia", "kanaly": "kanaly", "kontakty": "kontakty" },
-    "home": ["Ehre und Treue: філософія, історія Європи, античність і новини", "Аналітичні статті про філософію, античність, історію та демографію Європи, новини New Europe News, цитати й книга «Вольовий ідеалізм» сімома мовами."],
-    "stati": ["Статті про філософію, історію та майбутнє Європи", "Аналітика Ehre und Treue: демографія та економіка Європи, філософія, військова історія, мистецтво й наука. Серії, побудовані на першоджерелах."],
-    "kniga": ["«Вольовий ідеалізм»: книга онлайн", "«Вольовий ідеалізм»: метафізика, теорія свідомості й пізнання, політичний статут та економіка Нової Європи. Усі розділи ({n}) безкоштовно онлайн."],
-    "novosti": ["Новини Європи та світу: стрічка New Europe News", "Новини Європи, США та світу: політика, вибори, міграція, війна Росії та України, економіка й енергетика. Стрічка каналу New Europe News за днями."],
-    "month": ["Новини Європи за {m}", "{m}: "],
-    "citaty": ["Цитати філософів із точними джерелами", "Цитати: {a} та інші, із зазначенням автора й точного джерела: книга, розділ, номер фрагмента."],
-    "galereya": ["Галерея: антична скульптура, гравюри та живопис", "Галерея образів Ehre und Treue: античні статуї, барельєфи, гравюри, ванітас і пейзажі. Зображень із підписами: {n}."],
-    "kanaly": ["Telegram-канали про філософію, історію та новини Європи", "Мережа Telegram-каналів: Ehre und Treue (філософія та історія), New Europe News (новини), Extrema dies Europae (аналітика), New Europe Meme (гумор)."],
-    "kontakty": ["Контакти редакції", "Зв’язок із редакцією Ehre und Treue та New Europe News: пропозиції, новини, запитання та співпраця через Telegram-бот."],
-    "archive": "Новини за місяцями", "related": "Читайте також", "notes": "Примітки до розділу", "rss": "RSS"
+    "slug": {
+      "stati": "statti",
+      "kniga": "knyha",
+      "novosti": "novyny",
+      "citaty": "tsytaty",
+      "galereya": "halereia",
+      "kanaly": "kanaly",
+      "kontakty": "kontakty",
+      "podderzhka": "pidtrymaty"
+    },
+    "home": [
+      "Ehre und Treue: філософія, історія Європи, античність і новини",
+      "Аналітичні статті про філософію, античність, історію та демографію Європи, новини New Europe News, цитати й книга «Вольовий ідеалізм» сімома мовами."
+    ],
+    "stati": [
+      "Статті про філософію, історію та майбутнє Європи",
+      "Аналітика Ehre und Treue: демографія та економіка Європи, філософія, військова історія, мистецтво й наука. Серії, побудовані на першоджерелах."
+    ],
+    "kniga": [
+      "«Вольовий ідеалізм»: книга онлайн",
+      "«Вольовий ідеалізм»: метафізика, теорія свідомості й пізнання, політичний статут та економіка Нової Європи. Усі розділи ({n}) безкоштовно онлайн."
+    ],
+    "novosti": [
+      "Новини Європи та світу: стрічка New Europe News",
+      "Новини Європи, США та світу: політика, вибори, міграція, війна Росії та України, економіка й енергетика. Стрічка каналу New Europe News за днями."
+    ],
+    "month": [
+      "Новини Європи за {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Цитати філософів із точними джерелами",
+      "Цитати: {a} та інші, із зазначенням автора й точного джерела: книга, розділ, номер фрагмента."
+    ],
+    "galereya": [
+      "Галерея: антична скульптура, гравюри та живопис",
+      "Галерея образів Ehre und Treue: античні статуї, барельєфи, гравюри, ванітас і пейзажі. Зображень із підписами: {n}."
+    ],
+    "kanaly": [
+      "Telegram-канали про філософію, історію та новини Європи",
+      "Мережа Telegram-каналів: Ehre und Treue (філософія та історія), New Europe News (новини), Extrema dies Europae (аналітика), New Europe Meme (гумор)."
+    ],
+    "kontakty": [
+      "Контакти редакції",
+      "Зв’язок із редакцією Ehre und Treue та New Europe News: пропозиції, новини, запитання та співпраця через Telegram-бот."
+    ],
+    "archive": "Новини за місяцями",
+    "related": "Читайте також",
+    "notes": "Примітки до розділу",
+    "rss": "RSS",
+    "podderzhka": [
+      "Підтримати проєкт",
+      "Підтримати Ehre und Treue та New Europe News: переказ USDT у мережі TRC-20."
+    ]
   },
   "isv": {
-    "slug": { "stati": "clanky", "kniga": "kniga", "novosti": "novosti", "citaty": "citaty", "galereya": "galerija", "kanaly": "kanaly", "kontakty": "kontakty" },
-    "home": ["Ehre und Treue: filosofija, istorija Evropy, antika i novosti", "Analitične članky o filosofiji, antikě, istoriji i demografiji Evropy, novosti New Europe News, citaty i kniga „Volevy idealizm“ na sedmih jezykah."],
-    "stati": ["Članky o filosofiji, istoriji i budučnosti Evropy", "Analitika Ehre und Treue: demografija i ekonomija Evropy, filosofija, vojenna istorija, umětnost i nauka. Serije na osnově prvoizvorov."],
-    "kniga": ["„Volevy idealizm“: kniga online", "„Volevy idealizm“: metafizika, teorija svědomosti i poznanja, političny statut i ekonomija Novoj Evropy. Vse glavy ({n}) bezplatno online."],
-    "novosti": ["Novosti Evropy i světa: New Europe News", "Novosti Evropy, SŠA i světa: politika, vybory, migracija, vojna Rusije i Ukrajiny, ekonomija i energetika. Lenta kanala New Europe News po dnjah."],
-    "month": ["Novosti Evropy: {m}", "{m}: "],
-    "citaty": ["Citaty filosofov s točnymi izvorami", "Citaty: {a} i ini, s avtorom i točnym izvorom: kniga, glava, čislo fragmenta."],
-    "galereya": ["Galerija: antična skulptura, gravjury i živopis", "Obrazy Ehre und Treue: antične statuje, reljefy, gravjury, vanitas i pejzaže. Obrazov s podpisami: {n}."],
-    "kanaly": ["Telegram-kanaly o filosofiji, istoriji i novostjah Evropy", "Sět Telegram-kanalov: Ehre und Treue (filosofija i istorija), New Europe News (novosti), Extrema dies Europae (analitika), New Europe Meme (humor)."],
-    "kontakty": ["Kontakt s redakcijeju", "Kontakt s redakcijeju Ehre und Treue i New Europe News: prědloženja, novosti, pytanja i sotrudničstvo črez Telegram-bot."],
-    "archive": "Novosti po měsecah", "related": "Čitajte takože", "notes": "Primětky k glavě", "rss": "RSS"
+    "slug": {
+      "stati": "clanky",
+      "kniga": "kniga",
+      "novosti": "novosti",
+      "citaty": "citaty",
+      "galereya": "galerija",
+      "kanaly": "kanaly",
+      "kontakty": "kontakty",
+      "podderzhka": "podpirati"
+    },
+    "home": [
+      "Ehre und Treue: filosofija, istorija Evropy, antika i novosti",
+      "Analitične članky o filosofiji, antikě, istoriji i demografiji Evropy, novosti New Europe News, citaty i kniga „Volevy idealizm“ na sedmih jezykah."
+    ],
+    "stati": [
+      "Članky o filosofiji, istoriji i budučnosti Evropy",
+      "Analitika Ehre und Treue: demografija i ekonomija Evropy, filosofija, vojenna istorija, umětnost i nauka. Serije na osnově prvoizvorov."
+    ],
+    "kniga": [
+      "„Volevy idealizm“: kniga online",
+      "„Volevy idealizm“: metafizika, teorija svědomosti i poznanja, političny statut i ekonomija Novoj Evropy. Vse glavy ({n}) bezplatno online."
+    ],
+    "novosti": [
+      "Novosti Evropy i světa: New Europe News",
+      "Novosti Evropy, SŠA i světa: politika, vybory, migracija, vojna Rusije i Ukrajiny, ekonomija i energetika. Lenta kanala New Europe News po dnjah."
+    ],
+    "month": [
+      "Novosti Evropy: {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Citaty filosofov s točnymi izvorami",
+      "Citaty: {a} i ini, s avtorom i točnym izvorom: kniga, glava, čislo fragmenta."
+    ],
+    "galereya": [
+      "Galerija: antična skulptura, gravjury i živopis",
+      "Obrazy Ehre und Treue: antične statuje, reljefy, gravjury, vanitas i pejzaže. Obrazov s podpisami: {n}."
+    ],
+    "kanaly": [
+      "Telegram-kanaly o filosofiji, istoriji i novostjah Evropy",
+      "Sět Telegram-kanalov: Ehre und Treue (filosofija i istorija), New Europe News (novosti), Extrema dies Europae (analitika), New Europe Meme (humor)."
+    ],
+    "kontakty": [
+      "Kontakt s redakcijeju",
+      "Kontakt s redakcijeju Ehre und Treue i New Europe News: prědloženja, novosti, pytanja i sotrudničstvo črez Telegram-bot."
+    ],
+    "archive": "Novosti po měsecah",
+    "related": "Čitajte takože",
+    "notes": "Primětky k glavě",
+    "rss": "RSS",
+    "podderzhka": [
+      "Podpirati projekt",
+      "Podpirati Ehre und Treue i New Europe News: prěvod USDT v mreži TRC-20."
+    ]
   },
   "en": {
-    "slug": { "stati": "articles", "kniga": "book", "novosti": "news", "citaty": "quotes", "galereya": "gallery", "kanaly": "channels", "kontakty": "contacts" },
-    "home": ["Ehre und Treue: philosophy, European history, antiquity and news", "Essays on philosophy, antiquity, and the history and demography of Europe, New Europe News, quotations and the book Volitional Idealism, in seven languages."],
-    "stati": ["Essays on philosophy, history and the future of Europe", "Analysis by Ehre und Treue: the demography and economy of Europe, philosophy, military history, art and science, built on primary sources."],
-    "kniga": ["Volitional Idealism: read the book online", "Volitional Idealism: metaphysics, a theory of mind and knowledge, a political statute and an economic design for a New Europe. All {n} chapters free online."],
-    "novosti": ["News from Europe and the world: New Europe News", "News from Europe, the United States and the world: politics, elections, migration, the war between Russia and Ukraine, the economy and energy, day by day."],
-    "month": ["News from Europe: {m}", "{m}: "],
-    "citaty": ["Quotations from philosophers, with exact sources", "Quotations: {a} and others, each with the author and the exact source: book, chapter and fragment number."],
-    "galereya": ["Gallery: classical sculpture, engravings and painting", "The images of Ehre und Treue: ancient statues, reliefs, engravings, vanitas and landscapes. {n} captioned pictures."],
-    "kanaly": ["Telegram channels on philosophy, history and European news", "A network of Telegram channels: Ehre und Treue (philosophy and history), New Europe News (news), Extrema dies Europae (analysis), New Europe Meme (humour)."],
-    "kontakty": ["Contact the editors", "Contact the editors of Ehre und Treue and New Europe News about suggestions, news, questions and cooperation, through our Telegram bot."],
-    "archive": "News by month", "related": "Read next", "notes": "Notes to this chapter", "rss": "RSS"
+    "slug": {
+      "stati": "articles",
+      "kniga": "book",
+      "novosti": "news",
+      "citaty": "quotes",
+      "galereya": "gallery",
+      "kanaly": "channels",
+      "kontakty": "contacts",
+      "podderzhka": "support"
+    },
+    "home": [
+      "Ehre und Treue: philosophy, European history, antiquity and news",
+      "Essays on philosophy, antiquity, and the history and demography of Europe, New Europe News, quotations and the book Volitional Idealism, in seven languages."
+    ],
+    "stati": [
+      "Essays on philosophy, history and the future of Europe",
+      "Analysis by Ehre und Treue: the demography and economy of Europe, philosophy, military history, art and science, built on primary sources."
+    ],
+    "kniga": [
+      "Volitional Idealism: read the book online",
+      "Volitional Idealism: metaphysics, a theory of mind and knowledge, a political statute and an economic design for a New Europe. All {n} chapters free online."
+    ],
+    "novosti": [
+      "News from Europe and the world: New Europe News",
+      "News from Europe, the United States and the world: politics, elections, migration, the war between Russia and Ukraine, the economy and energy, day by day."
+    ],
+    "month": [
+      "News from Europe: {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Quotations from philosophers, with exact sources",
+      "Quotations: {a} and others, each with the author and the exact source: book, chapter and fragment number."
+    ],
+    "galereya": [
+      "Gallery: classical sculpture, engravings and painting",
+      "The images of Ehre und Treue: ancient statues, reliefs, engravings, vanitas and landscapes. {n} captioned pictures."
+    ],
+    "kanaly": [
+      "Telegram channels on philosophy, history and European news",
+      "A network of Telegram channels: Ehre und Treue (philosophy and history), New Europe News (news), Extrema dies Europae (analysis), New Europe Meme (humour)."
+    ],
+    "kontakty": [
+      "Contact the editors",
+      "Contact the editors of Ehre und Treue and New Europe News about suggestions, news, questions and cooperation, through our Telegram bot."
+    ],
+    "archive": "News by month",
+    "related": "Read next",
+    "notes": "Notes to this chapter",
+    "rss": "RSS",
+    "podderzhka": [
+      "Support the project",
+      "Support Ehre und Treue and New Europe News with a USDT transfer on the TRC-20 network."
+    ]
   },
   "de": {
-    "slug": { "stati": "artikel", "kniga": "buch", "novosti": "nachrichten", "citaty": "zitate", "galereya": "galerie", "kanaly": "kanaele", "kontakty": "kontakt" },
-    "home": ["Ehre und Treue: Philosophie, Geschichte Europas, Antike, Nachrichten", "Essays über Philosophie, Antike, Geschichte und Demografie Europas, Nachrichten von New Europe News, Zitate und das Buch „Willensidealismus“ in sieben Sprachen."],
-    "stati": ["Essays über Philosophie, Geschichte und die Zukunft Europas", "Analysen von Ehre und Treue: Demografie und Wirtschaft Europas, Philosophie, Militärgeschichte, Kunst und Wissenschaft, auf Primärquellen gestützt."],
-    "kniga": ["„Willensidealismus“: das Buch online lesen", "„Willensidealismus“: Metaphysik, Theorie des Bewusstseins und der Erkenntnis, politisches Statut und Wirtschaftsordnung eines Neuen Europas. Alle {n} Kapitel kostenlos online."],
-    "novosti": ["Nachrichten aus Europa und der Welt: New Europe News", "Nachrichten aus Europa, den USA und der Welt: Politik, Wahlen, Migration, der Krieg zwischen Russland und der Ukraine, Wirtschaft und Energie, Tag für Tag."],
-    "month": ["Nachrichten aus Europa: {m}", "{m}: "],
-    "citaty": ["Zitate von Philosophen mit genauer Quelle", "Zitate: {a} und andere, jeweils mit Autor und genauer Quelle: Buch, Kapitel und Fragmentnummer."],
-    "galereya": ["Galerie: antike Skulptur, Stiche und Malerei", "Die Bildwelt von Ehre und Treue: antike Statuen, Reliefs, Stiche, Vanitas und Landschaften. {n} Bilder mit Bildunterschrift."],
-    "kanaly": ["Telegram-Kanäle über Philosophie, Geschichte und Europa", "Ein Netzwerk von Telegram-Kanälen: Ehre und Treue (Philosophie und Geschichte), New Europe News (Nachrichten), Extrema dies Europae (Analysen), New Europe Meme (Humor)."],
-    "kontakty": ["Kontakt zur Redaktion", "Kontakt zur Redaktion von Ehre und Treue und New Europe News: Vorschläge, Nachrichten, Fragen und Zusammenarbeit über den Telegram-Bot."],
-    "archive": "Nachrichten nach Monaten", "related": "Weiterlesen", "notes": "Anmerkungen zum Kapitel", "rss": "RSS"
+    "slug": {
+      "stati": "artikel",
+      "kniga": "buch",
+      "novosti": "nachrichten",
+      "citaty": "zitate",
+      "galereya": "galerie",
+      "kanaly": "kanaele",
+      "kontakty": "kontakt",
+      "podderzhka": "unterstuetzen"
+    },
+    "home": [
+      "Ehre und Treue: Philosophie, Geschichte Europas, Antike, Nachrichten",
+      "Essays über Philosophie, Antike, Geschichte und Demografie Europas, Nachrichten von New Europe News, Zitate und das Buch „Willensidealismus“ in sieben Sprachen."
+    ],
+    "stati": [
+      "Essays über Philosophie, Geschichte und die Zukunft Europas",
+      "Analysen von Ehre und Treue: Demografie und Wirtschaft Europas, Philosophie, Militärgeschichte, Kunst und Wissenschaft, auf Primärquellen gestützt."
+    ],
+    "kniga": [
+      "„Willensidealismus“: das Buch online lesen",
+      "„Willensidealismus“: Metaphysik, Theorie des Bewusstseins und der Erkenntnis, politisches Statut und Wirtschaftsordnung eines Neuen Europas. Alle {n} Kapitel kostenlos online."
+    ],
+    "novosti": [
+      "Nachrichten aus Europa und der Welt: New Europe News",
+      "Nachrichten aus Europa, den USA und der Welt: Politik, Wahlen, Migration, der Krieg zwischen Russland und der Ukraine, Wirtschaft und Energie, Tag für Tag."
+    ],
+    "month": [
+      "Nachrichten aus Europa: {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Zitate von Philosophen mit genauer Quelle",
+      "Zitate: {a} und andere, jeweils mit Autor und genauer Quelle: Buch, Kapitel und Fragmentnummer."
+    ],
+    "galereya": [
+      "Galerie: antike Skulptur, Stiche und Malerei",
+      "Die Bildwelt von Ehre und Treue: antike Statuen, Reliefs, Stiche, Vanitas und Landschaften. {n} Bilder mit Bildunterschrift."
+    ],
+    "kanaly": [
+      "Telegram-Kanäle über Philosophie, Geschichte und Europa",
+      "Ein Netzwerk von Telegram-Kanälen: Ehre und Treue (Philosophie und Geschichte), New Europe News (Nachrichten), Extrema dies Europae (Analysen), New Europe Meme (Humor)."
+    ],
+    "kontakty": [
+      "Kontakt zur Redaktion",
+      "Kontakt zur Redaktion von Ehre und Treue und New Europe News: Vorschläge, Nachrichten, Fragen und Zusammenarbeit über den Telegram-Bot."
+    ],
+    "archive": "Nachrichten nach Monaten",
+    "related": "Weiterlesen",
+    "notes": "Anmerkungen zum Kapitel",
+    "rss": "RSS",
+    "podderzhka": [
+      "Das Projekt unterstützen",
+      "Ehre und Treue und New Europe News unterstützen: USDT-Überweisung im TRC-20-Netzwerk."
+    ]
   },
   "fr": {
-    "slug": { "stati": "articles", "kniga": "livre", "novosti": "actualites", "citaty": "citations", "galereya": "galerie", "kanaly": "chaines", "kontakty": "contact" },
-    "home": ["Ehre und Treue : philosophie, histoire de l’Europe et actualités", "Essais sur la philosophie, l’Antiquité, l’histoire et la démographie de l’Europe, actualités de New Europe News, citations et le livre « L’Idéalisme volitif » en sept langues."],
-    "stati": ["Essais sur la philosophie, l’histoire et l’avenir de l’Europe", "Les analyses d’Ehre und Treue : démographie et économie de l’Europe, philosophie, histoire militaire, art et science, fondées sur les sources premières."],
-    "kniga": ["« L’Idéalisme volitif » : lire le livre en ligne", "« L’Idéalisme volitif » : métaphysique, théorie de la conscience et de la connaissance, statut politique et économie d’une Nouvelle Europe. Les {n} chapitres en ligne, gratuitement."],
-    "novosti": ["Actualités d’Europe et du monde : New Europe News", "Actualités d’Europe, des États-Unis et du monde : politique, élections, migrations, guerre entre la Russie et l’Ukraine, économie et énergie, jour après jour."],
-    "month": ["Actualités d’Europe : {m}", "{m} : "],
-    "citaty": ["Citations de philosophes avec leur source exacte", "Citations : {a} et d’autres, avec l’auteur et la source exacte : livre, chapitre et numéro du fragment."],
-    "galereya": ["Galerie : sculpture antique, gravures et peinture", "Les images d’Ehre und Treue : statues antiques, reliefs, gravures, vanités et paysages. {n} images légendées."],
-    "kanaly": ["Chaînes Telegram sur la philosophie, l’histoire et l’Europe", "Un réseau de chaînes Telegram : Ehre und Treue (philosophie et histoire), New Europe News (actualités), Extrema dies Europae (analyses), New Europe Meme (humour)."],
-    "kontakty": ["Contacter la rédaction", "Contacter la rédaction d’Ehre und Treue et de New Europe News : propositions, informations, questions et coopération via le bot Telegram."],
-    "archive": "Actualités par mois", "related": "À lire aussi", "notes": "Notes du chapitre", "rss": "RSS"
+    "slug": {
+      "stati": "articles",
+      "kniga": "livre",
+      "novosti": "actualites",
+      "citaty": "citations",
+      "galereya": "galerie",
+      "kanaly": "chaines",
+      "kontakty": "contact",
+      "podderzhka": "soutenir"
+    },
+    "home": [
+      "Ehre und Treue : philosophie, histoire de l’Europe et actualités",
+      "Essais sur la philosophie, l’Antiquité, l’histoire et la démographie de l’Europe, actualités de New Europe News, citations et le livre « L’Idéalisme volitif » en sept langues."
+    ],
+    "stati": [
+      "Essais sur la philosophie, l’histoire et l’avenir de l’Europe",
+      "Les analyses d’Ehre und Treue : démographie et économie de l’Europe, philosophie, histoire militaire, art et science, fondées sur les sources premières."
+    ],
+    "kniga": [
+      "« L’Idéalisme volitif » : lire le livre en ligne",
+      "« L’Idéalisme volitif » : métaphysique, théorie de la conscience et de la connaissance, statut politique et économie d’une Nouvelle Europe. Les {n} chapitres en ligne, gratuitement."
+    ],
+    "novosti": [
+      "Actualités d’Europe et du monde : New Europe News",
+      "Actualités d’Europe, des États-Unis et du monde : politique, élections, migrations, guerre entre la Russie et l’Ukraine, économie et énergie, jour après jour."
+    ],
+    "month": [
+      "Actualités d’Europe : {m}",
+      "{m} : "
+    ],
+    "citaty": [
+      "Citations de philosophes avec leur source exacte",
+      "Citations : {a} et d’autres, avec l’auteur et la source exacte : livre, chapitre et numéro du fragment."
+    ],
+    "galereya": [
+      "Galerie : sculpture antique, gravures et peinture",
+      "Les images d’Ehre und Treue : statues antiques, reliefs, gravures, vanités et paysages. {n} images légendées."
+    ],
+    "kanaly": [
+      "Chaînes Telegram sur la philosophie, l’histoire et l’Europe",
+      "Un réseau de chaînes Telegram : Ehre und Treue (philosophie et histoire), New Europe News (actualités), Extrema dies Europae (analyses), New Europe Meme (humour)."
+    ],
+    "kontakty": [
+      "Contacter la rédaction",
+      "Contacter la rédaction d’Ehre und Treue et de New Europe News : propositions, informations, questions et coopération via le bot Telegram."
+    ],
+    "archive": "Actualités par mois",
+    "related": "À lire aussi",
+    "notes": "Notes du chapitre",
+    "rss": "RSS",
+    "podderzhka": [
+      "Soutenir le projet",
+      "Soutenir Ehre und Treue et New Europe News : transfert en USDT sur le réseau TRC-20."
+    ]
   },
   "it": {
-    "slug": { "stati": "articoli", "kniga": "libro", "novosti": "notizie", "citaty": "citazioni", "galereya": "galleria", "kanaly": "canali", "kontakty": "contatti" },
-    "home": ["Ehre und Treue: filosofia, storia d’Europa, antichità e notizie", "Saggi di filosofia, antichità, storia e demografia dell’Europa, le notizie di New Europe News, citazioni e il libro «Idealismo volitivo» in sette lingue."],
-    "stati": ["Saggi di filosofia, storia e futuro dell’Europa", "Le analisi di Ehre und Treue: demografia ed economia dell’Europa, filosofia, storia militare, arte e scienza, basate su fonti primarie."],
-    "kniga": ["«Idealismo volitivo»: leggi il libro online", "«Idealismo volitivo»: metafisica, teoria della coscienza e della conoscenza, statuto politico ed economia di una Nuova Europa. Tutti i {n} capitoli gratis online."],
-    "novosti": ["Notizie dall’Europa e dal mondo: New Europe News", "Notizie dall’Europa, dagli Stati Uniti e dal mondo: politica, elezioni, migrazioni, guerra tra Russia e Ucraina, economia ed energia, giorno per giorno."],
-    "month": ["Notizie dall’Europa: {m}", "{m}: "],
-    "citaty": ["Citazioni di filosofi con la fonte esatta", "Citazioni: {a} e altri, con l’autore e la fonte esatta: libro, capitolo e numero del frammento."],
-    "galereya": ["Galleria: scultura antica, incisioni e pittura", "Le immagini di Ehre und Treue: statue antiche, rilievi, incisioni, vanitas e paesaggi. {n} immagini con didascalia."],
-    "kanaly": ["Canali Telegram di filosofia, storia e notizie europee", "Una rete di canali Telegram: Ehre und Treue (filosofia e storia), New Europe News (notizie), Extrema dies Europae (analisi), New Europe Meme (umorismo)."],
-    "kontakty": ["Contatta la redazione", "Contatta la redazione di Ehre und Treue e New Europe News: proposte, notizie, domande e collaborazioni tramite il bot Telegram."],
-    "archive": "Notizie per mese", "related": "Leggi anche", "notes": "Note al capitolo", "rss": "RSS"
+    "slug": {
+      "stati": "articoli",
+      "kniga": "libro",
+      "novosti": "notizie",
+      "citaty": "citazioni",
+      "galereya": "galleria",
+      "kanaly": "canali",
+      "kontakty": "contatti",
+      "podderzhka": "sostenere"
+    },
+    "home": [
+      "Ehre und Treue: filosofia, storia d’Europa, antichità e notizie",
+      "Saggi di filosofia, antichità, storia e demografia dell’Europa, le notizie di New Europe News, citazioni e il libro «Idealismo volitivo» in sette lingue."
+    ],
+    "stati": [
+      "Saggi di filosofia, storia e futuro dell’Europa",
+      "Le analisi di Ehre und Treue: demografia ed economia dell’Europa, filosofia, storia militare, arte e scienza, basate su fonti primarie."
+    ],
+    "kniga": [
+      "«Idealismo volitivo»: leggi il libro online",
+      "«Idealismo volitivo»: metafisica, teoria della coscienza e della conoscenza, statuto politico ed economia di una Nuova Europa. Tutti i {n} capitoli gratis online."
+    ],
+    "novosti": [
+      "Notizie dall’Europa e dal mondo: New Europe News",
+      "Notizie dall’Europa, dagli Stati Uniti e dal mondo: politica, elezioni, migrazioni, guerra tra Russia e Ucraina, economia ed energia, giorno per giorno."
+    ],
+    "month": [
+      "Notizie dall’Europa: {m}",
+      "{m}: "
+    ],
+    "citaty": [
+      "Citazioni di filosofi con la fonte esatta",
+      "Citazioni: {a} e altri, con l’autore e la fonte esatta: libro, capitolo e numero del frammento."
+    ],
+    "galereya": [
+      "Galleria: scultura antica, incisioni e pittura",
+      "Le immagini di Ehre und Treue: statue antiche, rilievi, incisioni, vanitas e paesaggi. {n} immagini con didascalia."
+    ],
+    "kanaly": [
+      "Canali Telegram di filosofia, storia e notizie europee",
+      "Una rete di canali Telegram: Ehre und Treue (filosofia e storia), New Europe News (notizie), Extrema dies Europae (analisi), New Europe Meme (umorismo)."
+    ],
+    "kontakty": [
+      "Contatta la redazione",
+      "Contatta la redazione di Ehre und Treue e New Europe News: proposte, notizie, domande e collaborazioni tramite il bot Telegram."
+    ],
+    "archive": "Notizie per mese",
+    "related": "Leggi anche",
+    "notes": "Note al capitolo",
+    "rss": "RSS",
+    "podderzhka": [
+      "Sostenere il progetto",
+      "Sostenere Ehre und Treue e New Europe News: trasferimento di USDT sulla rete TRC-20."
+    ]
   }
 }

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /automation/
+Disallow: /app/
+Disallow: /api/
 
 Sitemap: https://neweuropeworld.duckdns.org/sitemap.xml

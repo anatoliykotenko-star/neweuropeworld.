@@ -1,11 +1,12 @@
 /* Static pages for search engines, link previews and fast reading.
  *
- * The site itself is one large application (index.html) with #routes, which search engines cannot index.
+ * The data and the templates live in one large application (app/index.html) with #routes, which search engines cannot index
+ * and which is too heavy to be a front page. Visitors never need it: every page of the site, the front page included, is built here.
  * This generator renders the same content with the application's own templates into ordinary pages with
  * their own addresses: /stati/<slug>/, /kniga/<slug>/, /novosti/2026-12/, /en/articles/<slug>/ and so on,
- * plus sitemap.xml, robots.txt, RSS feeds and the head and first paint of index.html.
+ * plus sitemap.xml, robots.txt and RSS feeds.
  *
- *   node automation/pages.js            regenerate everything from index.html
+ *   node automation/pages.js            regenerate everything from app/index.html
  *   require('./pages.js').build({...})  the same, called by run.js after every content change
  */
 'use strict';
@@ -18,7 +19,7 @@ const HERE = path.join(__dirname, 'pages');
 const LANGS = ['ru', 'uk', 'isv', 'en', 'de', 'fr', 'it'];
 const HREFLANG = { ru: 'ru', uk: 'uk', en: 'en', de: 'de', fr: 'fr', it: 'it' };        /* Interslavic has no ISO 639-1 code, search engines reject it here */
 const OG_LOCALE = { ru: 'ru_RU', uk: 'uk_UA', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', it: 'it_IT' };
-const SECTIONS = ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'kanaly', 'kontakty'];
+const SECTIONS = ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'kanaly', 'podderzhka', 'kontakty'];
 const NEWS_LATEST = 40;               /* items on the front news page; older ones live on the month pages */
 const NEWS_OWN_PAGE = 500;            /* characters a news item needs to get a page of its own */
 const BRAND = 'Ehre und Treue';
@@ -104,7 +105,7 @@ function loadApp(html, base) {
   const box = {
     document: { getElementById: id => texts[id] ? { textContent: texts[id] } : null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, documentElement: { style: { setProperty: noop }, classList: { add: noop, remove: noop, toggle: noop }, setAttribute: noop } },
     navigator: { languages: ['ru'] }, location: { search: '', hash: '', protocol: u.protocol, hostname: u.hostname, origin: u.origin, pathname: '/' },
-    localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, URL, Intl, console, setTimeout: noop, clearTimeout: noop
+    localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, URL, Intl, TextEncoder, console, setTimeout: noop, clearTimeout: noop
   };
   box.window = { addEventListener: noop, matchMedia: () => ({ matches: false }), Intl };
   vm.createContext(box);
@@ -131,9 +132,22 @@ function prepareIndex(html, repo, out) {
       .replace(/<link rel="preconnect"[^>]*>\n?/g, '').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '<link rel="stylesheet" href="/assets/fonts.css">\n');
   }
   if (!html.includes('<!--pre-->')) html = html.replace('<div id="root"></div>', '<div id="root"><!--pre--><!--/pre--></div>');
-  if (!html.includes('<!--seo-->') || !html.includes('<!--pre-->')) throw new Error('pages: index.html has no place for the head or the first paint');
+  if (!html.includes('<!--seo-->') || !html.includes('<!--pre-->')) throw new Error('pages: app/index.html has no place for the head or the first paint');
   return html;
 }
+
+/* a TRON address carries its own checksum (base58check) */
+function tronOk(a) {
+  const AB = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', raw = s => crypto.createHash('sha256').update(s).digest();
+  let n = 0n;
+  for (const c of a) { const i = AB.indexOf(c); if (i < 0) return false; n = n * 58n + BigInt(i); }
+  const b = Buffer.from(n.toString(16).padStart(50, '0'), 'hex');
+  return b.length === 25 && b[0] === 0x41 && raw(raw(b.subarray(0, 21))).subarray(0, 4).equals(b.subarray(21));
+}
+
+/* what a reader sees on the page, without the figures that change every day: a new date in the sitemap means a new text, not new markup */
+const textHash = (title, desc, body) => sha(title + '\n' + desc + '\n' + body.replace(/<a class="chan-last"[\s\S]*?<\/a>/g, '').replace(/<p class="(?:count|phead-count)">[\s\S]*?<\/p>/g, '')
+  .replace(/<section class="sec rel"[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).slice(0, 12);
 
 /* ---------------- build ---------------- */
 function build(opts) {
@@ -153,7 +167,7 @@ function build(opts) {
       return true;
     }
   };
-  const INDEX = path.join(repo, 'index.html');
+  const INDEX = path.join(repo, 'app', 'index.html');
   let index = prepareIndex(fs.readFileSync(INDEX, 'utf8'), repo, out);
   const app = loadApp(index, base);
   const ALL = app.STATE.posts, raw = app.STATE;
@@ -162,8 +176,9 @@ function build(opts) {
   const vars = ':root{--meander:' + app.MEDIA.meander_mask + ';--marble:url(' + app.MEDIA.marble + ')}';
   const css = fs.readFileSync(path.join(repo, 'assets', 'fonts.css'), 'utf8') + between(index, '<style id="css">', '</style>') + '\n' + vars + '\n' + fs.readFileSync(path.join(HERE, 'extra.css'), 'utf8');
   const js = fs.readFileSync(path.join(HERE, 'p.js'), 'utf8').replace('__GC__', () => ((raw.site || {}).stats || {}).goatcounter || '').replace('__BASE__', () => base);
-  out.file('assets/site.css', css); out.file('assets/p.js', js);
-  const V = { css: sha(css).slice(0, 8), js: sha(js).slice(0, 8) };
+  const homeJs = fs.readFileSync(path.join(HERE, 'home.js'), 'utf8');
+  out.file('assets/site.css', css); out.file('assets/p.js', js); out.file('assets/home.js', homeJs);
+  const V = { css: sha(css).slice(0, 8), js: sha(js).slice(0, 8), home: sha(homeJs).slice(0, 8) };
 
   /* ---- addresses ---- */
   const pre = l => l === 'ru' ? '/' : '/' + l + '/';
@@ -214,28 +229,28 @@ function build(opts) {
   }
   const book0 = ALL.find(p => p.kind === 'book' && p.chapters && p.chapters.length);
   const abs = p => base + p;
-  const appUrl = (l, h) => '/' + (l === 'ru' ? '' : '?lang=' + l) + (h ? '#' + h : '');
   const notesAt = book0 ? app.notesChapter(book0) : 0;
 
+  const picId = src => 'pic-' + String(src || '').split('/').pop().replace(/\.\w+$/, '').replace(/[^\w-]/g, '');
   /* links of the application (#routes) -> addresses of the pages */
   function relink(h, l, ruPath) {
     const to = r => {
       if (r === '' || r === 'view') return r ? '#view' : U[l]['s:'];
-      if (r === 'podderzhka') return appUrl(l, r);
       let m = /^a-(.+)$/.exec(r);
       if (m) { if (book0 && m[1] === book0.id) return U[l]['s:kniga']; return U[l]['a:' + m[1]] || U.ru['a:' + m[1]] || U[l]['s:stati']; }
       m = /^kniga-(\d+)$/.exec(r);
       if (m) return U[l]['k:' + m[1]] || U.ru['k:' + m[1]] || U[l]['s:kniga'];
-      return U[l]['s:' + r] || appUrl(l, r);
+      return U[l]['s:' + r] || U[l]['s:'];
     };
     return h
       .replace(/<button type="button" class="mini" data-lang="ru">([\s\S]*?)<\/button>/g, (a, t) => ruPath ? '<a class="mini" href="' + ruPath + '" hreflang="ru" lang="ru">' + t + '</a>' : t)
       .replace(/href="#kniga-\d+" data-note="(\d+)"/g, (a, k) => 'href="#note-' + k + '" id="ref-' + k + '"')
       .replace(/href="#([^"]*)"/g, (a, r) => /^(note|ref|bnote|n)-/.test(r) ? a : 'href="' + esc(to(r)) + '"')
-      .replace(/<button type="button" class="strip-i rv" data-lb="\d+" aria-label="([^"]*)">([\s\S]*?)<\/button>/g, (a, t, x) => '<a class="strip-i" href="' + U[l]['s:galereya'] + '" aria-label="' + t + '">' + x + '</a>')
+      .replace(/<button type="button" class="strip-i rv" data-lb="\d+" aria-label="([^"]*)">([\s\S]*?)<\/button>/g, (a, t, x) => '<a class="strip-i" href="' + U[l]['s:galereya'] + '#' + picId((/<img src="([^"]+)"/.exec(x) || [])[1]) + '" aria-label="' + t + '">' + x + '</a>')
+      .replace(/<figure class="m-item(?: rv)?"[^>]*>(?=<button type="button" class="m-btn"[^>]*><img src="([^"]+)")/g, (a, src) => '<figure class="m-item" id="' + picId(src) + '">')
       .replace(/<button type="button" class="m-btn" data-lb="\d+" aria-label="([^"]*)">(<img src="([^"]+)")/g, (a, t, x, src) => '<a class="m-btn" href="' + src + '" aria-label="' + t + '">' + x).replace(/(<a class="m-btn"[^>]*><img[^>]*>)<\/button>/g, '$1</a>')
-      .replace(/<div class="toolbar">[\s\S]*?<\/div><\/div>(?=<div class="(?:series-row|grid)")/, '').replace(/<p class="empty" id="noRes"[^>]*>[\s\S]*?<\/p>/, '')
-      .replace(/ data-(?:id|text|tags)="[^"]*"/g, '').replace(/(class="[^"]*?) rv(?=[ "])/g, '$1').replace(/class="rv"/g, '');
+      .replace('<div class="toolbar">', '<div class="toolbar" id="tools">')
+      .replace(h.includes('id="artGrid"') ? / data-id="[^"]*"/g : / data-(?:id|text|tags)="[^"]*"/g, '').replace(/(class="[^"]*?) rv(?=[ "])/g, '$1').replace(/class="rv"/g, '');
   }
 
   /* ---- page parts ---- */
@@ -249,7 +264,7 @@ function build(opts) {
     return '/media/og/hero.jpg';
   };
   const navItems = () => ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'kanaly', 'podderzhka', 'kontakty'].filter(n => n !== 'podderzhka' || app.hasSupport());
-  const navHref = (n, l) => n === 'podderzhka' ? appUrl(l, n) : U[l]['s:' + n];
+  const navHref = (n, l) => U[l]['s:' + n];
   function shell(pg) {
     const l = pg.lang, cur = pg.section;
     const langs = LANGS.map(x => ({ l: x, href: (pg.alts && pg.alts[x]) || (pg.section && U[x]['s:' + pg.section]) || U[x]['s:'] }));
@@ -261,7 +276,7 @@ function build(opts) {
       '<nav class="nav" aria-label="' + esc(L('sections')) + '">' + nav + '</nav>' +
       '<div class="lang" id="lang"><button type="button" class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langList" aria-label="' + esc(L('language')) + ': ' + app.LANG_NAME[l] + '"><span>' + l.toUpperCase() + '</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' +
       '<ul class="lang-list" id="langList" hidden>' + langs.map(x => '<li><a href="' + x.href + '" lang="' + x.l + '"' + (HREFLANG[x.l] ? ' hreflang="' + x.l + '"' : '') + (x.l === l ? ' aria-current="true"' : '') + '><b>' + x.l.toUpperCase() + '</b>' + app.LANG_NAME[x.l] + '</a></li>').join('') + '</ul></div>' +
-      '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="' + esc(L('menu')) + '"><span></span><span></span><span></span></button></div></header>' +
+      '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="' + esc(L('menu')) + '"><span></span><span></span><span></span></button></div>' + (/ class="r-body/.test(pg.body) ? '<div class="prog" aria-hidden="true"><i id="progBar"></i></div>' : '') + '</header>' +
       '<dialog class="menu" id="menu" aria-label="' + esc(L('menu')) + '"><div class="menu-top"><a class="brand" href="' + U[l]['s:'] + '">' + brand + '</a><button class="menu-x" type="button" id="menuX" aria-label="' + esc(L('closeMenu')) + '"><span></span><span></span></button></div>' +
       '<nav aria-label="' + esc(L('sections')) + '"><a href="' + U[l]['s:'] + '"' + (cur === '' ? ' aria-current="page"' : '') + '><span class="m-ru">' + esc(L('home')) + '</span></a>' + navItems().map(n => '<a href="' + navHref(n, l) + '"' + (n === cur ? ' aria-current="page"' : '') + '><span class="m-ru">' + esc(L(n)) + '</span></a>').join('') + '</nav>' +
       '<div class="m-langs" role="group" aria-label="' + esc(L('language')) + '">' + langs.map(x => '<a class="chip" href="' + x.href + '" lang="' + x.l + '"' + (x.l === l ? ' aria-current="true"' : '') + '>' + app.LANG_NAME[x.l] + '</a>').join('') + '</div></dialog>' +
@@ -277,7 +292,7 @@ function build(opts) {
     return '<title>' + esc(full) + '</title>\n<meta name="description" content="' + esc(pg.desc) + '">\n' +
       (pg.noindex ? '<meta name="robots" content="noindex, follow">\n' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">\n') +
       (pg.is404 ? '' : '<link rel="canonical" href="' + url + '">\n') +
-      (alt.length > 1 && HREFLANG[l] ? alt.map(x => '<link rel="alternate" hreflang="' + HREFLANG[x] + '" href="' + abs(pg.alts[x]) + '">\n').join('') + '<link rel="alternate" hreflang="x-default" href="' + abs(pg.key === 's:' ? '/' : pg.alts.en || pg.alts.ru) + '">\n' : '') +
+      (alt.length > 1 && HREFLANG[l] ? alt.map(x => '<link rel="alternate" hreflang="' + HREFLANG[x] + '" href="' + abs(pg.alts[x]) + '">\n').join('') + '<link rel="alternate" hreflang="x-default" href="' + abs(pg.alts.en || pg.alts.ru) + '">\n' : '') +
       '<link rel="alternate" type="application/rss+xml" title="' + BRAND + '" href="' + abs(pre(l) + 'rss.xml') + '">\n' +
       '<meta property="og:site_name" content="' + BRAND + '">\n<meta property="og:type" content="' + (pg.article ? 'article' : 'website') + '">\n<meta property="og:title" content="' + esc(pg.title) + '">\n<meta property="og:description" content="' + esc(pg.desc) + '">\n' +
       (pg.is404 ? '' : '<meta property="og:url" content="' + url + '">\n') + '<meta property="og:image" content="' + img + '">\n' + (/^\/media\/og\//.test(pg.og || '/media/og/hero.jpg') ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '') +
@@ -290,7 +305,7 @@ function build(opts) {
   const CSP = "default-src 'self'; img-src 'self' data: https://*.goatcounter.com; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
   const doc = pg => {
     const f = { ru: 'cyrillic', uk: 'cyrillic' }[pg.lang] || 'latin';
-    return '<!doctype html>\n<html lang="' + pg.lang + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n' + head(pg) +
+    return '<!doctype html>\n<html lang="' + pg.lang + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n' + head(pg) + (pg.path === '/' ? '<script src="/assets/home.js?v=' + V.home + '"></script>\n' : '') + (pg.key === 's:' ? '<link rel="preload" as="image" href="' + app.MEDIA.hero + '" fetchpriority="high">\n' : '') + (pg.key === 's:stati' ? '<noscript><style>#tools{display:none}</style></noscript>\n' : '') +
       '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/eb-garamond-' + f + '-400-normal.woff2" crossorigin>\n<link rel="stylesheet" href="/assets/site.css?v=' + V.css + '">\n<script src="/assets/p.js?v=' + V.js + '" defer></script>\n</head>\n<body>\n' + shell(pg) + '\n<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>\n</body>\n</html>\n';
   };
 
@@ -310,8 +325,6 @@ function build(opts) {
     return days.map(d => '<section class="day"><h2 class="day-h"><time datetime="' + esc(d) + '">' + esc(app.fmtDateL(d)) + '</time></h2><ol class="feed">' + by[d].map(n => newsItem(n, l)).join('') + '</ol></section>').join('');
   };
   const SEP = l => l === 'fr' ? ' ; ' : '; ';
-  let home = null;
-
   for (const l of LANGS) {
     setLang(l);
     app.articleUrl = p => U[l]['a:' + p.id] ? abs(U[l]['a:' + p.id]) : '';
@@ -320,7 +333,6 @@ function build(opts) {
     const secPage = (s, body, o) => add(Object.assign({ lang: l, key: 's:' + s, section: s, path: U[l]['s:' + s], title: S[s || 'home'][0], desc: S[s || 'home'][1], body: relink(body, l), ld: [ORG].concat(s ? [crumbsLD([homeCrumb, [L(s), U[l]['s:' + s]]])] : []) }, o || {}));
 
     /* front page */
-    home = null;
     const hp = secPage('', app.pageHome(), { bare: true });
     hp.ld = [Object.assign({ '@type': 'WebSite', '@id': base + '/#website', name: BRAND, alternateName: 'New Europe', url: base + '/', inLanguage: Object.keys(HREFLANG), description: S.home[1], publisher: { '@id': base + '/#org' } }), ORG];
 
@@ -345,12 +357,23 @@ function build(opts) {
       add({ lang: l, key: 'a:' + p.id, section: 'stati', path: U[l]['a:' + p.id], title: t, desc, og, article: true, date: p.date, body, noindex: thin, pics: src ? [src] : [], ld: [art, crumbsLD([homeCrumb, [L('stati'), U[l]['s:stati']], [t, U[l]['a:' + p.id]]]), ORG] });
     }
 
+    /* the donation page: the address is checked and drawn as a QR code here, once, not in every browser */
+    if (app.hasSupport()) {
+      let b = app.pageSupport();
+      b = b.replace(/<article class="sup-card wallet[^"]*" data-addr="([^"]+)">([\s\S]*?)<div class="qr" aria-hidden="true"><\/div>/g, (x, addr, rest) => {
+        if (!tronOk(addr)) throw new Error('pages: the wallet address fails its checksum: ' + addr);
+        return '<article class="sup-card wallet">' + rest + '<div class="qr on" aria-hidden="true">' + app.QR.svg(addr) + '</div>';
+      });
+      secPage('podderzhka', b, { noindex: true });
+    }
+
     /* the book */
     if (book) {
       const n = book.chapters.length, bt = plain(book.title), burl = abs(U[l]['s:kniga']);
       const B = { '@type': 'Book', '@id': burl + '#book', name: bt, description: plain(book.lede || S.kniga[1]), inLanguage: l, url: burl, image: abs(ogFor(app.coverOf(book))), author: { '@type': 'Organization', name: BRAND, url: base + '/' }, publisher: { '@id': base + '/#org' }, isAccessibleForFree: true };
       const bp = secPage('kniga', app.pageBook(), { desc: S.kniga[1].replace('{n}', n), og: ogFor(app.coverOf(book)) });
       bp.body = bp.body.replace(/<a class="mini" href="[^"]*" hreflang="ru" lang="ru">/, '<a class="mini" href="' + U.ru['s:kniga'] + '" hreflang="ru" lang="ru">');
+      bp.body = bp.body.replace('<div class="opus-act"><a class="btn"', '<div class="opus-act"><a class="btn" data-cont="' + esc(L('continueReading')) + '"');
       bp.ld.push(B);
       const notes = notesAt ? (book.chapters[notesAt - 1].blocks || []).filter(x => x.t === 'note').map((x, i) => app.noteSplit(x.x, i + 1)) : [];
       book.chapters.forEach((c, i) => {
@@ -358,12 +381,13 @@ function build(opts) {
         if (!path_) return;
         const ct = plain(c.title), paras = (c.blocks || []).filter(x => x.t === 'p' || x.t === 'note').slice(0, 4).map(x => x.x);
         let body = relink(app.pageBookChapter(k), l, U.ru['k:' + k]);
+        body = body.replace('<article class="reader book-reader"', '<article class="reader book-reader" data-k="' + k + '"');
         const refs = [];
         body.replace(/href="#note-(\d+)"/g, (a, r) => { if (!refs.includes(r)) refs.push(r); return a; });
         const seen = {};
         body = body.replace(/ id="ref-(\d+)"/g, (a, r) => seen[r] ? '' : (seen[r] = a));
         const nl = refs.map(r => { const nt = notes.find(x => x.n === r) || notes[r - 1]; return nt ? '<li id="note-' + r + '"><a class="b-note-n" href="#ref-' + r + '" aria-label="↑ ' + r + '">' + r + '</a>' + app.bookInline(nt.text, notesAt).replace(/<sup class="b-fn">[\s\S]*?<\/sup>/g, '') + '</li>' : ''; }).join('');
-        if (nl) body = body.replace('<nav class="r-nav"', '<section class="ch-notes" aria-labelledby="h-notes"><h2 id="h-notes">' + esc(S.notes) + '</h2><ol>' + nl + '</ol></section><nav class="r-nav"');
+        if (nl) body = body.replace('<nav class="r-nav"', '<section class="ch-notes" aria-labelledby="h-notes" data-l="' + esc([L('noteN'), L('allNotes'), L('close')].join('|')) + '"><h2 id="h-notes">' + esc(S.notes) + '</h2><ol>' + nl + '</ol></section><nav class="r-nav"');
         body += '<section class="sec rel"><div class="wrap">' + channelBox(l) + '</div></section>';
         const desc = describe(paras.length ? paras : [c.title]);
         add({ lang: l, key: 'k:' + k, section: 'kniga', path: path_, title: ct + (l === 'fr' ? ' - ' : ' - ') + bt, desc, og: ogFor(c.img || app.coverOf(book)), article: true, body,
@@ -405,7 +429,7 @@ function build(opts) {
       q.ld.push(...quotes.slice(0, 60).map(x => ({ '@type': 'Quotation', text: plain((x.body || []).join(' ')).replace(/^[«"“„]|[»"”“]$/g, ''), inLanguage: l, creator: { '@type': 'Person', name: plain(x.author) }, citation: plain(x.source) })));
     }
     const lib = app.library();
-    if (lib.length) secPage('galereya', app.pageGallery(), { desc: S.galereya[1].replace('{n}', lib.length), og: '/media/og/caryatids.jpg', pics: lib.map(e => app.img(e.src)).filter(Boolean) });
+    if (lib.length) secPage('galereya', app.pageGallery().replace('<div class="masonry">', '<div class="masonry" data-l="' + esc([L('viewer'), L('close'), L('prevImg'), L('nextImg')].join('|')) + '">'), { desc: S.galereya[1].replace('{n}', lib.length), og: '/media/og/caryatids.jpg', pics: lib.map(e => app.img(e.src)).filter(Boolean) });
     secPage('kanaly', app.pageChannels(), { og: '/media/og/eur.jpg' });
     secPage('kontakty', app.pageContacts(), { og: '/media/og/eagle.jpg' });
 
@@ -426,7 +450,7 @@ function build(opts) {
   /* what changed since the last run: real dates for the sitemap, addresses for search engines */
   const changed = [], fresh = {};
   for (const p of pages) {
-    const h = sha(p.title + '\n' + p.desc + '\n' + p.body.replace(/<a class="chan-last"[\s\S]*?<\/a>/g, '').replace(/<p class="(?:count|phead-count)">[\s\S]*?<\/p>/g, '').replace(/<section class="sec rel"[\s\S]*$/, '')).slice(0, 12);
+    const h = textHash(p.title, p.desc, p.body);
     const old = map.pages[p.path];
     const rec = old ? { h, c: old.c, d: old.h === h ? old.d : today } : { h, c: today, d: today };
     if (!old || old.h !== h) { if (!p.noindex) changed.push(abs(p.path)); }
@@ -440,28 +464,27 @@ function build(opts) {
   for (const p of pages) {
     app.LANG = p.lang;
     (urls[p.lang] = urls[p.lang] || {})[p.key] = p.path;
-    if (p.path === '/') { home = p; continue; }
     out.file(p.path.slice(1) + 'index.html', doc(p));
   }
   setLang('ru');
   const miss = { lang: 'ru', key: '404', section: null, path: '/404.html', title: L('notFound'), desc: L('notFoundSub'), noindex: true, is404: true, body: relink(app.pageMissing(), 'ru') };
   out.file('404.html', doc(miss));
+  if (book0) for (const l of LANGS) if (U[l]['s:kniga']) urls[l]['a:' + book0.id] = U[l]['s:kniga'];
   out.file('assets/urls.json', JSON.stringify(urls));
   const idx = pages.filter(p => !p.noindex).sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang));
   out.file('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     idx.map(p => '<url><loc>' + abs(p.path) + '</loc><lastmod>' + p.mod + '</lastmod>' + (p.pics || []).slice(0, 200).map(s => '<image:image><image:loc>' + abs(s) + '</image:loc></image:image>').join('') + '</url>').join('\n') + '\n</urlset>\n');
-  out.file('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /automation/\n\nSitemap: ' + base + '/sitemap.xml\n');
+  out.file('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /automation/\nDisallow: /app/\nDisallow: /api/\n\nSitemap: ' + base + '/sitemap.xml\n');
   if (/^[a-z0-9-]{8,128}$/i.test(opts.indexNowKey || '')) out.file(opts.indexNowKey + '.txt', opts.indexNowKey);
 
-  /* index.html: head for search engines and the front page as the first paint, replaced by the application when it starts */
-  const boot = '<script>(function(){var h=location.hash.length>1,l="ru";try{var q=/[?&]lang=(\\w+)/.exec(location.search),s=q?q[1]:localStorage.getItem("eut-lang");if(s)l=s;else{l="";(navigator.languages||[navigator.language||"ru"]).some(function(x){x=String(x).slice(0,2).toLowerCase();if(x==="be"||x==="kk")x="ru";if(/^(ru|uk|en|de|fr|it)$/.test(x)){l=x;return true}return false});}}catch(e){}if(h||l!=="ru")document.documentElement.className+=" pre-off"})()</script>\n<style>.pre-off #root:not(.ready){visibility:hidden}</style>\n';
-  index = index.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => '<!--seo-->' + head(home).trim() + '\n<link rel="preload" as="image" href="' + app.MEDIA.hero + '" fetchpriority="high">\n' + boot.trim() + '<!--/seo-->')
-    .replace(/<!--pre-->[\s\S]*?<!--\/pre-->/, () => '<!--pre-->' + shell(home) + '<!--/pre-->');
-  out.file('index.html', index);
+  /* the application: data and templates only, never shown in search */
+  index = index.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => '<!--seo--><title>' + BRAND + '</title>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="' + abs('/') + '">\n<link rel="icon" href="/favicon.ico" sizes="48x48"><!--/seo-->')
+    .replace(/<!--pre-->[\s\S]*?<!--\/pre-->/, () => '<!--pre--><!--/pre-->');
+  out.file('app/index.html', index);
 
   /* pages that no longer exist */
   for (const x of Object.keys(map.pages)) {
-    if (fresh[x] || x === '/') continue;
+    if (fresh[x]) continue;
     const f = path.join(repo, x.slice(1), 'index.html');
     if (!/^[a-z0-9/-]+$/.test(x) || !fs.existsSync(f)) continue;
     fs.unlinkSync(f);
@@ -475,7 +498,7 @@ function build(opts) {
   return { pages: pages.length, indexed: idx.length, changed, removed, add: tops.concat(['automation/pages/map.json']), list: pages };
 }
 
-module.exports = { build, sentenceCase, slugify, describe, plain, LANGS };
+module.exports = { build, sentenceCase, slugify, describe, plain, textHash, LANGS };
 
 if (require.main === module) {
   const cfg = readJSON(path.join(__dirname, 'config.json'), {});
