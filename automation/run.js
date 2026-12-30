@@ -1299,6 +1299,19 @@ async function commit() {
     const [user, id] = t.slice(5).split('/'), m = (await tmePage(user, Number(id) + 1)).find(x => x.id === Number(id));
     for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
   });
+  for (const t of TASKS) if (t.startsWith('pics=')) await run(t, async () => {          /* free pictures on Wikimedia Commons for a cover: pics=<words>|<words> */
+    for (const q of decodeURIComponent(t.slice(5)).split('|')) {
+      const r = await CULT.searchPictures(q); log('pics: ' + q + ': ' + r.length + ' free of ' + r.why);
+      for (const p of r.slice(0, 14)) log('P|' + [p.title, p.w + 'x' + p.h, str(p.artist, 50), str(p.date, 24), str(p.about.replace(/\s+/g, ' '), 90)].join('|'));
+    }
+  });
+  for (const t of TASKS) if (/^coverfrom=[\w-]+\/./.test(t)) await run(t, async () => {          /* one of them becomes the cover: coverfrom=<article id>/<file name on Commons> */
+    const w = /^coverfrom=([\w-]+)\/(.+)$/.exec(t), file = decodeURIComponent(w[2]), p = site.posts.find(x => x.id === w[1] && x.kind === 'article'), one = p && (await CULT.searchPictures('intitle:"' + file.replace(/\.\w+$/, '').replace(/"/g, ' ') + '"')).find(x => x.title === file.replace(/\.\w+$/, ''));
+    if (!one) return log('cover: ' + (p ? 'no free picture with this name: ' + file : 'no such article: ' + w[1]));
+    const buf = lighter(await CULT.download(one.url)), src = '/media/commons/' + sha(buf).slice(0, 16) + '.jpg';
+    keepFile(src.slice(1), buf); op({ op: 'add', post: Object.assign({}, p, { cover: src, alt: '' }) });
+    log('cover: ' + p.id + ' has ' + one.title + ' (' + one.license + ', ' + one.page + ')');
+  });
   for (const t of TASKS) if (/^cover=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the picture of a post for an article that has none: cover=<channel>/<number> */
     const w = /^cover=(\w+)\/(\d+)$/.exec(t), m = (await tmePage(w[1], Number(w[2]) + 1)).find(x => x.id === Number(w[2])), p = site.posts.find(x => String(x.link || '').toLowerCase().endsWith('/' + w[1].toLowerCase() + '/' + w[2]));
     if (!p || !m || !m.photo) return log('cover: ' + w[1] + '/' + w[2] + ': ' + (!p ? 'no such article' : !m ? 'no such post' : 'the post has no picture'));
