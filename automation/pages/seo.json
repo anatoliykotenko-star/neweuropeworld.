@@ -808,5 +808,65 @@
    "t": "La Caccia selvaggia di Peter Nicolai Arbo, 1868",
    "d": "Dipinto di Peter Nicolai Arbo del 1868 dalla leggenda norvegese: la cavalcata dei morti guidata da Sigurd, le valchirie e le tre versioni."
   }
+ },
+ "tg-ehreundtreuene-5307": {
+  "ru": {
+   "t": "Морские сражения в Колизее: наумахии в амфитеатре Флавиев",
+   "d": "Как при императоре Тите арену Колизея затопляли для наумахий: устройство системы водоснабжения, сюжеты боёв и причины конца морских игр."
+  },
+  "uk": {
+   "t": "Морські бої в Колізеї: наумахії в амфітеатрі Флавіїв",
+   "d": "Як за імператора Тита арену Колізею затоплювали для наумахій: система водопостачання, сюжети боїв і причини кінця морських ігор."
+  },
+  "isv": {
+   "t": "Morske bitky v Koloseumu: naumahije v amfiteatru Flavijev",
+   "d": "Kako pod imperatorom Titom arenu Koloseuma zatapjali za naumahije: sistema vodosnabdženja, scenarije bitv i konec morskyh igr."
+  },
+  "en": {
+   "t": "Naval battles in the Colosseum: naumachiae under Emperor Titus",
+   "d": "How the Colosseum arena was flooded for naumachiae under Titus: the water supply, battle scenes and why the naval games ended."
+  },
+  "de": {
+   "t": "Seeschlachten im Kolosseum: Naumachien unter Kaiser Titus",
+   "d": "Wie die Arena des Kolosseums für Naumachien geflutet wurde: Wasserversorgung, Schlachtszenen und das Ende der Seespiele."
+  },
+  "fr": {
+   "t": "Batailles navales au Colisée : naumachies sous l'empereur Titus",
+   "d": "Comment l'arène du Colisée était inondée pour les naumachies sous Titus : alimentation en eau, scénarios des combats et fin des jeux."
+  },
+  "it": {
+   "t": "Battaglie navali nel Colosseo: naumachie sotto l'imperatore Tito",
+   "d": "Come l'arena del Colosseo veniva allagata per le naumachie sotto Tito: rifornimento idrico, scene di battaglia e fine dei giochi."
+  }
+ },
+ "tg-ehreundtreuene-5324": {
+  "ru": {
+   "t": "Мелюзина и Раймондин Жана Дампта: легенда в кости и серебре",
+   "d": "Любопытство Раймондина губит брак с феей Мелюзиной, а скульптор Жан Дампт в 1894 году воплотил легенду в кости и серебре."
+  },
+  "uk": {
+   "t": "Мелюзина і Раймондин Жана Дампта: легенда в кістці та сріблі",
+   "d": "Цікавість Раймондина руйнує шлюб із феєю Мелюзіною, а скульптор Жан Дампт у 1894 році втілив легенду в кістці та сріблі."
+  },
+  "isv": {
+   "t": "Meluzina i Raymondin Žana Dampta: legenda v kosti i srebru",
+   "d": "Ljubopytnost Raymondina ruši brak s vilom Meluzinoju, a vajatelj Žan Dampt v 1894 godu voplotil legendu v kosti i srebru."
+  },
+  "en": {
+   "t": "Melusine and Raymondin by Jean Dampt: ivory and silver",
+   "d": "Raymondin's curiosity ends his marriage to the fairy Melusine, and in 1894 sculptor Jean Dampt rendered the legend in ivory and silver."
+  },
+  "de": {
+   "t": "Melusine und Raymondin von Jean Dampt: Elfenbein und Silber",
+   "d": "Raymondins Neugier zerstört die Ehe mit der Fee Melusine; Jean Dampt schuf 1894 aus Elfenbein und Silber eine Skulptur der Legende."
+  },
+  "fr": {
+   "t": "Mélusine et Raymondin par Jean Dampt : ivoire et argent",
+   "d": "La curiosité de Raymondin brise son union avec la fée Mélusine ; en 1894, Jean Dampt a sculpté la légende en ivoire et en argent."
+  },
+  "it": {
+   "t": "Melusina e Raimondino di Jean Dampt: avorio e argento",
+   "d": "La curiosità di Raimondino manda in rovina il matrimonio con la fata Melusina; nel 1894 Jean Dampt ne fece una scultura in avorio e argento."
+  }
  }
 }
