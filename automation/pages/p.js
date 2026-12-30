@@ -1,5 +1,7 @@
 /* Static pages: menu, languages, copy buttons, search on the articles page, the picture viewer, notes and progress in long texts, the visit counter.
-   All of it is an addition: without scripts every page is complete and every link works. */
+   All of it is an addition: without scripts every page is complete and every link works.
+   While music plays, m.js puts the next page into the same document. So the header is served by listeners on the document,
+   and what belongs to one page is set up in page() and taken away in leave(). */
 (function () {
   'use strict';
   var d = document, html = d.documentElement, W = window, $ = function (i) { return d.getElementById(i); };
@@ -15,24 +17,27 @@
   function toast(m) { if (!t) return; t.textContent = m; t.hidden = false; clearTimeout(tm); tm = setTimeout(function () { t.hidden = true; }, 2600); }
 
   /* menu and languages */
-  var menu = $('menu'), burger = $('burger'), lang = $('lang'), lb = $('langBtn'), ll = $('langList');
   function setMenu(open) {
+    var menu = $('menu'), burger = $('burger');
+    if (!menu || !burger) return;
     if (open) { try { menu.showModal(); } catch (e) { menu.setAttribute('open', ''); } }
     else { try { menu.close(); } catch (e) { menu.removeAttribute('open'); } }
     burger.setAttribute('aria-expanded', String(open));
     html.classList.toggle('menu-open', open);
   }
-  if (burger && menu) {
-    burger.addEventListener('click', function () { setMenu(true); });
-    $('menuX').addEventListener('click', function () { setMenu(false); });
-    menu.addEventListener('close', function () { burger.setAttribute('aria-expanded', 'false'); html.classList.remove('menu-open'); });
+  function setLang(open) {
+    var ll = $('langList');
+    if (!ll || ll.hidden === !open) return;
+    ll.hidden = !open; $('langBtn').setAttribute('aria-expanded', String(open)); $('lang').classList.toggle('open', open);
   }
-  function setLang(open) { if (!ll) return; ll.hidden = !open; lb.setAttribute('aria-expanded', String(open)); lang.classList.toggle('open', open); }
-  if (lb) {
-    lb.addEventListener('click', function () { setLang(ll.hidden); });
-    d.addEventListener('click', function (e) { if (!lang.contains(e.target)) setLang(false); });
-    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ll.hidden) { setLang(false); lb.focus(); } });
-  }
+  d.addEventListener('click', function (e) {
+    if (near(e, '#burger')) setMenu(true);
+    else if (near(e, '#menuX')) setMenu(false);
+    if (near(e, '#langBtn')) setLang($('langList').hidden);
+    else if (!near(e, '#lang')) setLang(false);
+  });
+  d.addEventListener('close', function (e) { if (e.target.id === 'menu') { $('burger').setAttribute('aria-expanded', 'false'); html.classList.remove('menu-open'); } }, true);
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('langList') && !$('langList').hidden) { setLang(false); $('langBtn').focus(); } });
   /* the front page opens in the language chosen here */
   d.addEventListener('click', function (e) {
     var a = near(e, 'a[lang][href]');
@@ -44,6 +49,16 @@
     navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { toast(b.getAttribute('data-msg') || '✓'); }, function () {});
   });
 
+  var bag = [], extra = [];
+  function on(target, type, fn, opt) { target.addEventListener(type, fn, opt); bag.push([target, type, fn, opt]); }
+  function add(node) { d.body.appendChild(node); extra.push(node); return node; }
+  function leave() {
+    bag.forEach(function (x) { x[0].removeEventListener(x[1], x[2], x[3]); }); bag = [];
+    extra.forEach(function (x) { x.remove(); }); extra = [];
+    html.classList.remove('menu-open');
+  }
+
+  function page() {
   /* a reader from abroad gets one quiet line in his language. Nothing switches by itself: search robots come with English */
   var OFFER = { ru: ['Эта страница есть на русском', 'Закрыть'], uk: ['Ця сторінка є українською', 'Закрити'], en: ['This page is available in English', 'Close'], de: ['Diese Seite gibt es auf Deutsch', 'Schließen'], fr: ['Cette page existe en français', 'Fermer'], it: ['Questa pagina è disponibile in italiano', 'Chiudi'] };
   if (!get('eut-lang') && !get('eut-offer')) (function () {
@@ -54,7 +69,7 @@
     var box = el('aside', 'offer'), a = el('a', '', OFFER[l][0]), x = btn('', '×', OFFER[l][1]);
     box.lang = a.lang = l; box.setAttribute('data-nosnippet', ''); a.href = new URL(to.href).pathname;
     x.addEventListener('click', function () { put('eut-offer', 'no'); box.remove(); });
-    box.appendChild(a); box.appendChild(x); d.body.appendChild(box);
+    box.appendChild(a); box.appendChild(x); add(box);
   })();
 
   /* the news line moves at the same speed whatever its length */
@@ -75,7 +90,7 @@
       $('noRes').hidden = n > 0;
     };
     q.addEventListener('input', filter);
-    W.addEventListener('pageshow', filter);          /* the browser puts the old words back after "back" */
+    on(W, 'pageshow', filter);          /* the browser puts the old words back after "back" */
     chips.forEach(function (b) {
       b.addEventListener('click', function () {
         tag = b.getAttribute('data-tag');
@@ -93,7 +108,7 @@
     box.setAttribute('aria-label', w[0]);
     fig.appendChild(im); fig.appendChild(cap);
     [x, p, fig, n].forEach(function (e) { box.appendChild(e); });
-    d.body.appendChild(box);
+    add(box);
     function show(i, dir) {
       at = (i + figs.length) % figs.length;
       var a = figs[at].querySelector('.m-btn'), c = figs[at].querySelector('figcaption'), credit = c && c.querySelector('.credit');
@@ -113,7 +128,7 @@
     n.addEventListener('click', function () { step(1); });
     box.addEventListener('click', function (e) { if (e.target === box || e.target === fig) box.close(); });
     box.addEventListener('close', function () { if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
-    d.addEventListener('keydown', function (e) { if (box.open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1); });
+    on(d, 'keydown', function (e) { if (box.open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1); });
     box.addEventListener('touchstart', function (e) { sx = e.touches.length > 1 ? null : e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     box.addEventListener('touchend', function (e) {
       if (sx === null) return;
@@ -134,7 +149,7 @@
       var top = text.getBoundingClientRect().top + W.scrollY, h = text.offsetHeight - W.innerHeight * 0.6;
       bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, (W.scrollY - top + W.innerHeight * 0.3) / Math.max(1, h))).toFixed(3) + ')';
     }
-    W.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+    on(W, 'scroll', function () { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
     move();
   })();
 
@@ -143,7 +158,7 @@
   if (notes) (function () {
     var w = notes.getAttribute('data-l').split('|'), pop = null, back = null;
     function shut(focus) { if (!pop) return; pop.remove(); pop = null; if (focus && back) back.focus({ preventScroll: true }); }
-    d.addEventListener('click', function (e) {
+    on(d, 'click', function (e) {
       var a = near(e, 'a[href^="#note-"]'), li = a && $(a.getAttribute('href').slice(1));
       if (pop && pop.contains(e.target)) { if (a) shut(); return; }
       shut();
@@ -156,15 +171,16 @@
       more.href = '#' + li.id; act.appendChild(more); act.appendChild(ok);
       [el('p', 'b-pop-h', name), p, act].forEach(function (y) { pop.appendChild(y); });
       ok.addEventListener('click', function (ev) { ev.stopPropagation(); shut(true); });
-      d.body.appendChild(pop); ok.focus({ preventScroll: true });
+      add(pop); ok.focus({ preventScroll: true });
     });
-    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(true); });
+    on(d, 'keydown', function (e) { if (e.key === 'Escape') shut(true); });
   })();
   var chap = d.querySelector('.book-reader[data-k]'), start = d.querySelector('.opus-act [data-cont]');
   if (chap) put('eut-book-last', chap.getAttribute('data-k'));
   if (start) {
     var k = Number(get('eut-book-last')) || 0, to = k > 1 ? all('.toc > li > a')[k - 1] : null;
     if (to) { start.href = to.href; start.textContent = start.getAttribute('data-cont') + to.querySelector('.toc-t').textContent; }
+  }
   }
 
   /* one pageview without cookies; the owner's browsers are marked with /#nocount and unmarked with /#count */
@@ -174,9 +190,13 @@
     history.replaceState(null, '', location.pathname + location.search);
     toast(off ? 'Ваши посещения в этом браузере больше не считаются в статистике' : 'Ваши посещения снова считаются в статистике');
   }
-  var code = '__GC__';
-  if (!/^[a-z0-9-]{2,50}$/.test(code) || location.origin !== '__BASE__' || navigator.webdriver || get('skipgc')) return;
-  var s = 'p=' + encodeURIComponent(location.pathname) + '&t=' + encodeURIComponent(d.title.slice(0, 200)) + '&s=' + encodeURIComponent([screen.width, screen.height, W.devicePixelRatio || 1].join(',')) + '&rnd=' + Math.random().toString(36).slice(2);
-  try { if (d.referrer && new URL(d.referrer).origin !== location.origin) s += '&r=' + encodeURIComponent(d.referrer.slice(0, 500)); } catch (e) {}
-  var i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = 'https://' + code + '.goatcounter.com/count?' + s;
+  function count(from) {
+    var code = '__GC__';
+    if (!/^[a-z0-9-]{2,50}$/.test(code) || location.origin !== '__BASE__' || navigator.webdriver || get('skipgc')) return;
+    var s = 'p=' + encodeURIComponent(location.pathname) + '&t=' + encodeURIComponent(d.title.slice(0, 200)) + '&s=' + encodeURIComponent([screen.width, screen.height, W.devicePixelRatio || 1].join(',')) + '&rnd=' + Math.random().toString(36).slice(2);
+    try { if (from && new URL(from).origin !== location.origin) s += '&r=' + encodeURIComponent(from.slice(0, 500)); } catch (e) {}
+    var i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = 'https://' + code + '.goatcounter.com/count?' + s;
+  }
+  page(); count(d.referrer);
+  W.eut = { get: get, put: put, near: near, el: el, btn: btn, toast: toast, page: page, leave: leave, count: count };
 })();

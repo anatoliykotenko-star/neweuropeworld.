@@ -20,6 +20,7 @@ for (const id of ['data', 'media', 'app']) {
 }
 try { const d = JSON.parse(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/.exec(index)[1]); if (!(d.posts || []).length) note('app/index.html: no posts', ''); } catch (e) { note('app/index.html: the data cannot be read', e.message); }
 
+for (const t of JSON.parse(fs.readFileSync(path.join(__dirname, 'music.json'), 'utf8')).tracks) if (!isFile(path.join(REPO, 'media', 'music', t.id + '.mp3'))) note('music.json: no recording', t.id);
 const pages = new Map();
 for (const m of fs.readFileSync(path.join(REPO, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
   const u = un(m[1]), f = u.startsWith(BASE) && fileOf(u.slice(BASE.length));
@@ -40,6 +41,8 @@ for (const [u, p] of pages) {
   for (const m of p.s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { JSON.parse(m[1]); } catch (e) { note('broken JSON-LD', u); }
   const body = p.s.slice(p.s.indexOf('<body')), h1 = (body.match(/<h1[ >]/g) || []).length;
   if (h1 !== 1) note('h1 headings: ' + h1, u);
+  const mus = (/<main[^>]* data-mus="([^"]*)"/.exec(body) || [])[1];
+  if (!mus) note('no music for the page', u); else for (const x of mus.split(' ')) if (!fileOf('/media/music/' + x + '.mp3')) note('no recording', x);
   for (const a of new Set(Array.from(body.matchAll(/(?:href|src)="(\/[^"#?]*)/g), x => un(x[1])))) if (!fileOf(a)) note('dead link', u + ' -> ' + a);
   for (const a of new Set(Array.from(body.matchAll(/href="(\/[^"#?]*|)#([^"]+)"/g), x => x[1] + '#' + un(x[2])))) {
     const [to, id] = a.split('#'), f = fileOf(to || u.slice(BASE.length));

@@ -8,7 +8,8 @@
       "galereya": "galereya",
       "kanaly": "kanaly",
       "kontakty": "kontakty",
-      "podderzhka": "podderzhat"
+      "podderzhka": "podderzhat",
+      "muzyka": "muzyka"
     },
     "home": [
       "Ehre und Treue: философия, история Европы, античность и новости",
@@ -38,6 +39,10 @@
       "Галерея: античная скульптура, гравюры и живопись",
       "Галерея образов Ehre und Treue: античные статуи, барельефы, гравюры, ванитас и пейзажи. Изображений с подписями: {n}."
     ],
+    "muzyka": [
+      "Музыка Европы: античность, барокко, классика онлайн",
+      "Дельфийский гимн Аполлону, эпитафия Сейкила, григорианский хорал, Бах, Вивальди, Моцарт, Бетховен, Вагнер, Григ, Дебюсси. Записей: {n}, слушать бесплатно."
+    ],
     "kanaly": [
       "Telegram-каналы о философии, истории и новостях Европы",
       "Сеть Telegram-каналов: Ehre und Treue (философия и история), New Europe News (новости), Extrema dies Europae (аналитика), New Europe Meme (юмор)."
@@ -64,7 +69,8 @@
       "galereya": "halereia",
       "kanaly": "kanaly",
       "kontakty": "kontakty",
-      "podderzhka": "pidtrymaty"
+      "podderzhka": "pidtrymaty",
+      "muzyka": "muzyka"
     },
     "home": [
       "Ehre und Treue: філософія, історія Європи, античність і новини",
@@ -94,6 +100,10 @@
       "Галерея: антична скульптура, гравюри та живопис",
       "Галерея образів Ehre und Treue: античні статуї, барельєфи, гравюри, ванітас і пейзажі. Зображень із підписами: {n}."
     ],
+    "muzyka": [
+      "Музика Європи: античність, бароко, класика онлайн",
+      "Дельфійський гімн Аполлонові, епітафія Сейкіла, григоріанський хорал, Бах, Вівальді, Моцарт, Бетховен, Вагнер, Гріг, Дебюссі. Записів: {n}, слухати безкоштовно."
+    ],
     "kanaly": [
       "Telegram-канали про філософію, історію та новини Європи",
       "Мережа Telegram-каналів: Ehre und Treue (філософія та історія), New Europe News (новини), Extrema dies Europae (аналітика), New Europe Meme (гумор)."
@@ -120,7 +130,8 @@
       "galereya": "galerija",
       "kanaly": "kanaly",
       "kontakty": "kontakty",
-      "podderzhka": "podpirati"
+      "podderzhka": "podpirati",
+      "muzyka": "muzyka"
     },
     "home": [
       "Ehre und Treue: filosofija, istorija Evropy, antika i novosti",
@@ -150,6 +161,10 @@
       "Galerija: antična skulptura, gravjury i živopis",
       "Obrazy Ehre und Treue: antične statuje, reljefy, gravjury, vanitas i pejzaže. Obrazov s podpisami: {n}."
     ],
+    "muzyka": [
+      "Muzyka Evropy: antika, barok, klasika online",
+      "Delfijsky himn Apolonu, epitaf Sejkila, gregoriansky horal, Bach, Vivaldi, Mozart, Beethoven, Wagner, Grieg, Debussy. Zapisov: {n}, slušati bezplatno."
+    ],
     "kanaly": [
       "Telegram-kanaly o filosofiji, istoriji i novostjah Evropy",
       "Sět Telegram-kanalov: Ehre und Treue (filosofija i istorija), New Europe News (novosti), Extrema dies Europae (analitika), New Europe Meme (humor)."
@@ -176,7 +191,8 @@
       "galereya": "gallery",
       "kanaly": "channels",
       "kontakty": "contacts",
-      "podderzhka": "support"
+      "podderzhka": "support",
+      "muzyka": "music"
     },
     "home": [
       "Ehre und Treue: philosophy, European history, antiquity and news",
@@ -206,6 +222,10 @@
       "Gallery: classical sculpture, engravings and painting",
       "The images of Ehre und Treue: ancient statues, reliefs, engravings, vanitas and landscapes. {n} captioned pictures."
     ],
+    "muzyka": [
+      "Music of Europe: antiquity, baroque and classics online",
+      "The Delphic Hymn to Apollo, the Seikilos epitaph, Gregorian chant, Bach, Vivaldi, Mozart, Beethoven, Wagner, Grieg, Debussy. {n} recordings, free to listen."
+    ],
     "kanaly": [
       "Telegram channels on philosophy, history and European news",
       "A network of Telegram channels: Ehre und Treue (philosophy and history), New Europe News (news), Extrema dies Europae (analysis), New Europe Meme (humour)."
@@ -232,7 +252,8 @@
       "galereya": "galerie",
       "kanaly": "kanaele",
       "kontakty": "kontakt",
-      "podderzhka": "unterstuetzen"
+      "podderzhka": "unterstuetzen",
+      "muzyka": "musik"
     },
     "home": [
       "Ehre und Treue: Philosophie, Geschichte Europas, Antike, Nachrichten",
@@ -262,6 +283,10 @@
       "Galerie: antike Skulptur, Stiche und Malerei",
       "Die Bildwelt von Ehre und Treue: antike Statuen, Reliefs, Stiche, Vanitas und Landschaften. {n} Bilder mit Bildunterschrift."
     ],
+    "muzyka": [
+      "Musik Europas: Antike, Barock und Klassik online hören",
+      "Die Delphische Hymne an Apollon, das Seikilos-Epitaph, Gregorianik, Bach, Vivaldi, Mozart, Beethoven, Wagner, Grieg, Debussy. {n} Aufnahmen, kostenlos."
+    ],
     "kanaly": [
       "Telegram-Kanäle über Philosophie, Geschichte und Europa",
       "Ein Netzwerk von Telegram-Kanälen: Ehre und Treue (Philosophie und Geschichte), New Europe News (Nachrichten), Extrema dies Europae (Analysen), New Europe Meme (Humor)."
@@ -288,7 +313,8 @@
       "galereya": "galerie",
       "kanaly": "chaines",
       "kontakty": "contact",
-      "podderzhka": "soutenir"
+      "podderzhka": "soutenir",
+      "muzyka": "musique"
     },
     "home": [
       "Ehre und Treue : philosophie, histoire de l’Europe et actualités",
@@ -318,6 +344,10 @@
       "Galerie : sculpture antique, gravures et peinture",
       "Les images d’Ehre und Treue : statues antiques, reliefs, gravures, vanités et paysages. {n} images légendées."
     ],
+    "muzyka": [
+      "Musique d’Europe : Antiquité, baroque et classiques en ligne",
+      "L’hymne delphique à Apollon, l’épitaphe de Seikilos, le chant grégorien, Bach, Vivaldi, Mozart, Beethoven, Wagner, Grieg, Debussy. {n} enregistrements gratuits."
+    ],
     "kanaly": [
       "Chaînes Telegram sur la philosophie, l’histoire et l’Europe",
       "Un réseau de chaînes Telegram : Ehre und Treue (philosophie et histoire), New Europe News (actualités), Extrema dies Europae (analyses), New Europe Meme (humour)."
@@ -344,7 +374,8 @@
       "galereya": "galleria",
       "kanaly": "canali",
       "kontakty": "contatti",
-      "podderzhka": "sostenere"
+      "podderzhka": "sostenere",
+      "muzyka": "musica"
     },
     "home": [
       "Ehre und Treue: filosofia, storia d’Europa, antichità e notizie",
@@ -373,6 +404,10 @@
     "galereya": [
       "Galleria: scultura antica, incisioni e pittura",
       "Le immagini di Ehre und Treue: statue antiche, rilievi, incisioni, vanitas e paesaggi. {n} immagini con didascalia."
+    ],
+    "muzyka": [
+      "Musica d’Europa: antichità, barocco e classici online",
+      "L’inno delfico ad Apollo, l’epitaffio di Sicilo, il canto gregoriano, Bach, Vivaldi, Mozart, Beethoven, Wagner, Grieg, Debussy. {n} registrazioni gratuite."
     ],
     "kanaly": [
       "Canali Telegram di filosofia, storia e notizie europee",

@@ -3,5 +3,6 @@ Allow: /
 Disallow: /automation/
 Disallow: /app/
 Disallow: /api/
+Disallow: /media/music/
 
 Sitemap: https://neweuropeworld.duckdns.org/sitemap.xml

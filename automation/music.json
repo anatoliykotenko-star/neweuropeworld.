@@ -1,376 +1,162 @@
 {
+ "about": "Музыка сайта. auto: тихо начинать после первого щелчка (false: только по кнопке); volume: громкость для новых посетителей, 0-100. tracks: id = имя файла media/music/<id>.mp3, set = эпоха, kind: g подлинная мелодия, c классики об античности, s наши дни; bold: не включать само под чтение; file/from/to: запись на Commons и вырезанный кусок (audioget). pages: какие эпохи звучат на страницах, words: по словам и темам (#) статьи, articles: для отдельных статей.",
+ "auto": true,
+ "volume": 30,
+ "pages": {
+  "": ["baroque", "classic"],
+  "stati": ["baroque", "classic"],
+  "kniga": ["romantic", "fin"],
+  "novosti": ["classic", "baroque"],
+  "citaty": ["greece", "renaissance", "baroque"],
+  "galereya": ["greece", "rome", "renaissance"],
+  "muzyka": ["greece", "rome", "middle", "renaissance", "baroque", "classic", "romantic", "fin"],
+  "kanaly": ["classic", "baroque"],
+  "kontakty": ["classic", "baroque"],
+  "podderzhka": ["classic", "baroque"],
+  "article": ["baroque", "classic", "romantic"]
+ },
+ "words": [["#greece|греци|греческ|эллин|афин|спарт|македонск|гомер|платон|аристотел|сократ|дельф|харон|стикс|античн", "greece"], ["#rome|древний рим|древнего рима|римск|в риме|пирамиды рима|цезар|помпе|легион|август|античн", "rome"], ["средневеков|рыцар|готическ|крестов|реконкист|викинг|доспех|лужич|вестгот|монастыр", "middle"], ["возрожден|ренессанс|леонардо|микеланджело|рафаэл|боттичелли|макиавелли", "renaissance"], ["#finearts|#beautytime|ницше|шопенгауэр|вагнер|гегел|романтик|романтизм|xix век|фрейд|юнг", "romantic fin"]],
+ "articles": {
+
+ },
+ "lic": {
+  "PD": ["PD", ""],
+  "CC0": ["CC0", "https://creativecommons.org/publicdomain/zero/1.0/"],
+  "BY 2.0": ["CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/"],
+  "BY 2.5": ["CC BY 2.5", "https://creativecommons.org/licenses/by/2.5/"],
+  "BY 3.0": ["CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"],
+  "BY 4.0": ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
+  "BY-SA 2.0": ["CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0/"],
+  "BY-SA 2.5": ["CC BY-SA 2.5", "https://creativecommons.org/licenses/by-sa/2.5/"],
+  "BY-SA 3.0": ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  "BY-SA 4.0": ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"]
+ },
+ "ui": {
+  "menu": {"ru": "Музыка", "uk": "Музика", "isv": "Muzyka", "en": "Music", "de": "Musik", "fr": "Musique", "it": "Musica"},
+  "h1": {"ru": "Музыка Европы", "uk": "Музика Європи", "isv": "Muzyka Evropy", "en": "Music of Europe", "de": "Musik Europas", "fr": "Musique d’Europe", "it": "Musica d’Europa"},
+  "sub": {"ru": "От дельфийского гимна Аполлону до Дебюсси и Респиги", "uk": "Від дельфійського гімну Аполлонові до Дебюссі та Респігі", "isv": "Od delfijskogo himna Apolonu do Debussy i Respighi", "en": "From the Delphic Hymn to Apollo to Debussy and Respighi", "de": "Von der delphischen Apollonhymne bis zu Debussy und Respighi", "fr": "De l’hymne delphique à Apollon à Debussy et Respighi", "it": "Dall’inno delfico ad Apollo a Debussy e Respighi"},
+  "n": {"ru": ["запись", "записи", "записей"], "uk": ["запис", "записи", "записів"], "isv": ["zapis", "zapisi", "zapisov"], "en": ["recording", "recordings", "recordings"], "de": ["Aufnahme", "Aufnahmen", "Aufnahmen"], "fr": ["enregistrement", "enregistrements", "enregistrements"], "it": ["registrazione", "registrazioni", "registrazioni"]},
+  "lede": {"ru": "На других страницах сайта музыка подбирается сама, под тему статьи. Здесь включайте что угодно: нажмите на запись, за ней пойдёт следующая из той же эпохи.", "uk": "На інших сторінках сайту музика добирається сама, під тему статті. Тут вмикайте будь-що: натисніть на запис, за ним піде наступний із тієї самої епохи.", "isv": "Na drugyh stranicah sajta muzyka izbira se sama, po temě članka. Tut vključajte čto hočete: nažmite na zapis, po njem pojde slědujuči iz tojže epohy.", "en": "Elsewhere on the site the music chooses itself to suit the article. Here you decide: press a recording and the next one from the same age will follow.", "de": "Auf den anderen Seiten wählt sich die Musik von selbst, passend zum Thema. Hier entscheiden Sie: Tippen Sie auf eine Aufnahme, danach folgt die nächste aus derselben Epoche.", "fr": "Sur les autres pages, la musique se choisit d’elle-même selon le sujet de l’article. Ici, c’est à vous : lancez un enregistrement, le suivant viendra de la même époque.", "it": "Nelle altre pagine la musica si sceglie da sola, secondo il tema dell’articolo. Qui decidete voi: avviate una registrazione, seguirà la successiva della stessa epoca."},
+  "era": {"ru": "Что играть", "uk": "Що грати", "isv": "Čto igrati", "en": "What to play", "de": "Was spielen", "fr": "Que jouer", "it": "Cosa suonare"},
+  "page": {"ru": "По теме страницы", "uk": "За темою сторінки", "isv": "Po temě stranice", "en": "To suit the page", "de": "Passend zur Seite", "fr": "Selon la page", "it": "Secondo la pagina"},
+  "all": {"ru": "Всё подряд", "uk": "Усе підряд", "isv": "Vse po redu", "en": "Everything", "de": "Alles", "fr": "Tout", "it": "Tutto"},
+  "vol": {"ru": "Громкость", "uk": "Гучність", "isv": "Glasnost", "en": "Volume", "de": "Lautstärke", "fr": "Volume", "it": "Volume"},
+  "now": {"ru": "Сейчас играет", "uk": "Зараз грає", "isv": "Sejčas igraje", "en": "Now playing", "de": "Es läuft", "fr": "En cours", "it": "In ascolto"},
+  "next": {"ru": "Другая запись", "uk": "Інший запис", "isv": "Drugy zapis", "en": "Another recording", "de": "Andere Aufnahme", "fr": "Un autre morceau", "it": "Un altro brano"},
+  "more": {"ru": "Вся музыка", "uk": "Уся музика", "isv": "Vsa muzyka", "en": "All the music", "de": "Alle Musik", "fr": "Toute la musique", "it": "Tutta la musica"},
+  "on": {"ru": "Играет музыка", "uk": "Грає музика", "isv": "Igraje muzyka", "en": "Music is playing", "de": "Musik läuft", "fr": "La musique joue", "it": "La musica suona"},
+  "off": {"ru": "Выключить", "uk": "Вимкнути", "isv": "Izključiti", "en": "Turn off", "de": "Ausschalten", "fr": "Couper", "it": "Spegni"},
+  "bad": {"ru": "Запись не загрузилась", "uk": "Запис не завантажився", "isv": "Zapis ne zagruzil se", "en": "The recording did not load", "de": "Die Aufnahme lädt nicht", "fr": "L’enregistrement ne se charge pas", "it": "La registrazione non si carica"},
+  "g": {"ru": "Подлинные мелодии", "uk": "Справжні мелодії", "isv": "Pravdive melodije", "en": "Original melodies", "de": "Überlieferte Melodien", "fr": "Mélodies authentiques", "it": "Melodie autentiche"},
+  "c": {"ru": "Классики об античности", "uk": "Класики про античність", "isv": "Klasiki ob antikě", "en": "Later masters on antiquity", "de": "Spätere Meister über die Antike", "fr": "L’Antiquité des maîtres", "it": "I maestri e l’antichità"},
+  "s": {"ru": "Наши дни, в духе эпохи", "uk": "Наші дні, у дусі епохи", "isv": "Naše dni, v duhu epohy", "en": "Our own day, in the spirit of the age", "de": "Heute komponiert, im Geist der Epoche", "fr": "De nos jours, dans l’esprit de l’époque", "it": "Dei nostri giorni, nello spirito dell’epoca"},
+  "src": {"ru": "Откуда записи", "uk": "Звідки записи", "isv": "Odkud zapisi", "en": "Where the recordings come from", "de": "Woher die Aufnahmen stammen", "fr": "D’où viennent les enregistrements", "it": "Da dove vengono le registrazioni"},
+  "srcText": {"ru": "Все записи свободны: общественное достояние или лицензии Creative Commons. Исполнитель назван под каждой вещью, ссылка справа ведёт к источнику. Мы выровняли громкость, а длинные вещи сократили. Дельфийский гимн, инструментальную эпитафию Сейкила, Арбо и Милана играет компьютер по старым нотам.", "uk": "Усі записи вільні: суспільне надбання або ліцензії Creative Commons. Виконавця названо під кожною річчю, посилання праворуч веде до джерела. Ми вирівняли гучність, а довгі речі скоротили. Дельфійський гімн, інструментальну епітафію Сейкіла, Арбо й Мілана грає комп’ютер за старими нотами.", "isv": "Vse zapisi sut svobodne: obče dobro ili licencije Creative Commons. Izpolnitelj jest nazvany pod každym dělom, link na pravo vede k izvoru. My izravnali glasnost, a dolge děla skratili. Delfijsky himn, instrumentalny epitaf Sejkila, Arbeau i Milána igraje komputer po staryh notah.", "en": "Every recording is free to use: public domain or a Creative Commons licence. The performer is named under each piece, and the link on the right leads to the source. We evened out the volume and shortened the long pieces. The Delphic hymn, the instrumental Seikilos epitaph, Arbeau and Milán are played by a computer from the old scores.", "de": "Alle Aufnahmen sind frei: gemeinfrei oder unter Creative Commons. Die Ausführenden stehen unter jedem Stück, der Link rechts führt zur Quelle. Wir haben die Lautstärke angeglichen und lange Stücke gekürzt. Die Delphische Hymne, das instrumentale Seikilos-Epitaph, Arbeau und Milán spielt ein Computer nach alten Noten.", "fr": "Tous les enregistrements sont libres : domaine public ou licences Creative Commons. L’interprète est indiqué sous chaque pièce, le lien de droite mène à la source. Nous avons égalisé le volume et raccourci les longues pièces. L’hymne delphique, l’épitaphe instrumentale de Seikilos, Arbeau et Milán sont joués par un ordinateur d’après les partitions anciennes.", "it": "Tutte le registrazioni sono libere: pubblico dominio o licenze Creative Commons. L’interprete è indicato sotto ogni brano, il link a destra porta alla fonte. Abbiamo uniformato il volume e accorciato i brani lunghi. L’inno delfico, l’epitaffio strumentale di Sicilo, Arbeau e Milán sono suonati da un computer sulle antiche note."},
+  "lic": {"ru": "Тексты лицензий", "uk": "Тексти ліцензій", "isv": "Teksty licencij", "en": "Licence texts", "de": "Lizenztexte", "fr": "Textes des licences", "it": "Testi delle licenze"},
+  "sa": {"ru": "Наши обработки записей под лицензиями BY-SA доступны на тех же условиях.", "uk": "Наші обробки записів під ліцензіями BY-SA доступні на тих самих умовах.", "isv": "Naše obrabotky zapisov pod licencijami BY-SA sut dostupne na tyhže uslovijah.", "en": "Our edits of the BY-SA recordings are available on the same terms.", "de": "Unsere Bearbeitungen der BY-SA-Aufnahmen stehen unter denselben Bedingungen.", "fr": "Nos adaptations des enregistrements BY-SA sont disponibles aux mêmes conditions.", "it": "Le nostre versioni delle registrazioni BY-SA sono disponibili alle stesse condizioni."},
+  "pic": {"ru": "На картине: Иоганн Петер Краффт, «Орфей у гробницы Эвридики». Вена, Бельведер.", "uk": "На картині: Йоганн Петер Краффт, «Орфей біля гробниці Еврідіки». Відень, Бельведер.", "isv": "Na obrazu: Johann Peter Krafft, „Orfej pri grobu Evridiky“. Vědenj, Belvedere.", "en": "The painting: Johann Peter Krafft, Orpheus at the Tomb of Eurydice. Belvedere, Vienna.", "de": "Das Gemälde: Johann Peter Krafft, „Orpheus am Grabe der Eurydike“. Belvedere, Wien.", "fr": "Le tableau : Johann Peter Krafft, « Orphée au tombeau d’Eurydice ». Belvédère, Vienne.", "it": "Il dipinto: Johann Peter Krafft, «Orfeo alla tomba di Euridice». Belvedere, Vienna."},
+  "pd": {"ru": "общественное достояние", "uk": "суспільне надбання", "isv": "obče dobro", "en": "public domain", "de": "gemeinfrei", "fr": "domaine public", "it": "pubblico dominio"}
+ },
+ "sets": [
+  {"id": "greece", "name": {"ru": "Древняя Греция", "uk": "Давня Греція", "isv": "Drěvnja Grecija", "en": "Ancient Greece", "de": "Antikes Griechenland", "fr": "Grèce antique", "it": "Grecia antica"}, "text": {"ru": "Античных мелодий с нотами сохранилось около шестидесяти, почти все в отрывках. Гимн Аполлону афиняне высекли на стене своей сокровищницы в Дельфах в 128 году до н. э. Эпитафия Сейкила вырезана на надгробной колонне в Траллах в I-II веке, это самая старая мелодия, которая дошла до нас целиком.", "uk": "Античних мелодій із нотами збереглося близько шістдесяти, майже всі в уривках. Гімн Аполлонові афіняни висікли на стіні своєї скарбниці в Дельфах у 128 році до н. е. Епітафія Сейкіла вирізьблена на надгробній колоні в Траллах у I-II столітті, це найдавніша мелодія, що дійшла до нас повністю.", "isv": "Antičnyh melodij s notami sohranilo se okolo šestdeset, skoro vse v odlomkah. Himn Apolonu Afinjane izsěkli na stěně svojej skarbnice v Delfah v 128 godu do n. e. Epitaf Sejkila jest izrězany na nadgrobnoj koloně v Trallah v I-II věku, to jest najstarša melodija, ktora došla do nas cěla.", "en": "About sixty pieces of ancient music survive in notation, nearly all of them fragments. The Athenians carved the hymn to Apollo into the wall of their treasury at Delphi in 128 BC. The Seikilos epitaph, cut into a tomb column at Tralles in the 1st or 2nd century, is the oldest melody to reach us complete.", "de": "Rund sechzig antike Melodien sind in Notenschrift erhalten, fast alle als Bruchstücke. Den Hymnus an Apollon meißelten die Athener 128 v. Chr. in die Wand ihres Schatzhauses in Delphi. Das Seikilos-Epitaph auf einer Grabsäule in Tralleis aus dem 1. oder 2. Jahrhundert ist die älteste vollständig überlieferte Melodie.", "fr": "Une soixantaine de mélodies antiques nous sont parvenues notées, presque toutes en fragments. Les Athéniens ont gravé l’hymne à Apollon sur le mur de leur trésor à Delphes en 128 av. J.-C. L’épitaphe de Seikilos, taillée sur une colonne funéraire à Tralles au Ier ou au IIe siècle, est la plus ancienne mélodie conservée en entier.", "it": "Di musica antica con notazione restano circa sessanta brani, quasi tutti frammentari. Gli Ateniesi incisero l’inno ad Apollo sul muro del loro tesoro a Delfi nel 128 a.C. L’epitaffio di Sicilo, scolpito su una colonna funeraria a Tralles nel I o II secolo, è la melodia più antica giunta a noi per intero."}},
+  {"id": "rome", "name": {"ru": "Рим", "uk": "Рим", "isv": "Rim", "en": "Rome", "de": "Rom", "fr": "Rome", "it": "Roma"}, "text": {"ru": "От римлян почти не осталось нот, но известны их инструменты: медные cornu и tuba легионов, двойные флейты tibiae в театре, водяной орган hydraulis на играх. Музыку Рима сочиняли заново. Бетховен в 1807 году написал увертюру о полководце Кориолане, Респиги в 1924-м вывел консульское войско на Аппиеву дорогу.", "uk": "Від римлян майже не лишилося нот, але відомі їхні інструменти: мідні cornu і tuba легіонів, подвійні флейти tibiae в театрі, водяний орган hydraulis на іграх. Музику Рима творили наново. Бетховен у 1807 році написав увертюру про полководця Коріолана, Респігі в 1924-му вивів консульське військо на Аппієву дорогу.", "isv": "Od Rimjanov skoro ne ostalo not, ale znajemo jih instrumenty: mědene cornu i tuba legionov, dvojne flejty tibiae v teatru, vodny organ hydraulis na igrah. Muzyku Rima tvorili iznova. Beethoven v 1807 godu napisal uvertjuru o vojvodě Koriolanu, Respighi v 1924 vyvedl konsulsku vojsku na Apijevu drogu.", "en": "The Romans left almost no notation, but we know their instruments: the bronze cornu and tuba of the legions, the double pipes of the theatre, the water organ of the games. The music of Rome had to be composed anew. In 1807 Beethoven wrote an overture on the general Coriolanus; in 1924 Respighi led a consular army along the Appian Way.", "de": "Noten haben die Römer kaum hinterlassen, ihre Instrumente aber kennen wir: Cornu und Tuba der Legionen, die Doppelflöten des Theaters, die Wasserorgel der Spiele. Die Musik Roms musste neu komponiert werden. Beethoven schrieb 1807 eine Ouvertüre über den Feldherrn Coriolan, Respighi führte 1924 ein konsularisches Heer über die Via Appia.", "fr": "Les Romains n’ont presque pas laissé de notation, mais nous connaissons leurs instruments : cornu et tuba des légions, doubles flûtes du théâtre, orgue hydraulique des jeux. La musique de Rome a dû être composée à neuf. Beethoven écrivit en 1807 une ouverture sur le général Coriolan, Respighi fit avancer en 1924 une armée consulaire sur la voie Appienne.", "it": "I Romani non lasciarono quasi nessuna notazione, ma conosciamo i loro strumenti: cornu e tuba delle legioni, le doppie tibiae del teatro, l’organo ad acqua dei giochi. La musica di Roma è stata composta da capo. Nel 1807 Beethoven scrisse un’ouverture sul condottiero Coriolano, nel 1924 Respighi condusse un esercito consolare sulla via Appia."}},
+  {"id": "middle", "name": {"ru": "Средневековье", "uk": "Середньовіччя", "isv": "Srědnjověčje", "en": "Middle Ages", "de": "Mittelalter", "fr": "Moyen Âge", "it": "Medioevo"}, "text": {"ru": "Григорианский хорал, одноголосное пение на латыни, складывается в VIII-IX веках. Около 1200 года в соборе Парижской Богоматери расцветает многоголосие Леонина и Перотина, в Провансе поют трубадуры. В XIII веке при дворе Альфонсо X собирают более 400 песен о Деве Марии.", "uk": "Григоріанський хорал, одноголосий спів латиною, складається у VIII-IX століттях. Близько 1200 року в соборі Паризької Богоматері розквітає багатоголосся Леоніна й Перотіна, у Провансі співають трубадури. У XIII столітті при дворі Альфонсо X збирають понад 400 пісень про Діву Марію.", "isv": "Gregoriansky horal, jednoglasno pěnje po latini, sklada se v VIII-IX věkah. Okolo 1200 goda v soboru Notre-Dame cvěte mnogoglasje Léonina i Pérotina, v Provansě pějut trubadury. V XIII věku pri dvoru Alfonsa X sbirajut več než 400 pěsnij o Děvě Mariji.", "en": "Gregorian chant, a single line sung in Latin, took shape in the 8th and 9th centuries. Around 1200 the polyphony of Léonin and Pérotin flourished at Notre-Dame in Paris while the troubadours sang in Provence. In the 13th century the court of Alfonso X gathered more than 400 songs to the Virgin Mary.", "de": "Der gregorianische Choral, einstimmiger lateinischer Gesang, entsteht im 8. und 9. Jahrhundert. Um 1200 blüht an Notre-Dame in Paris die Mehrstimmigkeit von Léonin und Pérotin, in der Provence singen die Troubadoure. Im 13. Jahrhundert sammelt der Hof Alfons’ X. mehr als 400 Marienlieder.", "fr": "Le chant grégorien, monodie latine, prend forme aux VIIIe et IXe siècles. Vers 1200, la polyphonie de Léonin et Pérotin fleurit à Notre-Dame de Paris, les troubadours chantent en Provence. Au XIIIe siècle, la cour d’Alphonse X réunit plus de 400 chants à la Vierge.", "it": "Il canto gregoriano, a una sola voce e in latino, prende forma tra VIII e IX secolo. Intorno al 1200 a Notre-Dame di Parigi fiorisce la polifonia di Léonin e Pérotin, in Provenza cantano i trovatori. Nel XIII secolo la corte di Alfonso X raccoglie più di 400 canti alla Vergine."}},
+  {"id": "renaissance", "name": {"ru": "Возрождение", "uk": "Відродження", "isv": "Renesans", "en": "Renaissance", "de": "Renaissance", "fr": "Renaissance", "it": "Rinascimento"}, "text": {"ru": "Век хоровой полифонии: Жоскен Депре, Палестрина, Таллис, Бёрд. «Miserere» Аллегри пели в Сикстинской капелле, в 1770 году четырнадцатилетний Моцарт записал его по памяти. Рядом светская музыка: песни Доуленда под лютню, танцы Арбо и Преториуса.", "uk": "Вік хорової поліфонії: Жоскен Депре, Палестрина, Талліс, Берд. «Miserere» Аллегрі співали в Сікстинській капелі, у 1770 році чотирнадцятирічний Моцарт записав його з пам’яті. Поруч світська музика: пісні Доуленда під лютню, танці Арбо й Преторіуса.", "isv": "Věk horovoj polifonije: Josquin, Palestrina, Tallis, Byrd. „Miserere“ Allegrija pěli v Sikstinskoj kapele, v 1770 godu četyrnadsetlětny Mozart zapisal jego iz pameti. Rjadom světska muzyka: pěsni Dowlanda s lutnjeju, tance Arbeau i Praetoriusa.", "en": "The great age of choral polyphony: Josquin, Palestrina, Tallis, Byrd. Allegri’s Miserere was sung in the Sistine Chapel, and in 1770 the fourteen-year-old Mozart wrote it down from memory. Beside it stands secular music: Dowland’s lute songs, the dances of Arbeau and Praetorius.", "de": "Die große Zeit der Chorpolyphonie: Josquin, Palestrina, Tallis, Byrd. Allegris Miserere sang man in der Sixtinischen Kapelle, 1770 schrieb es der vierzehnjährige Mozart aus dem Gedächtnis nieder. Daneben steht weltliche Musik: Dowlands Lautenlieder, die Tänze von Arbeau und Praetorius.", "fr": "Le grand siècle de la polyphonie chorale : Josquin, Palestrina, Tallis, Byrd. Le Miserere d’Allegri se chantait à la chapelle Sixtine ; en 1770, Mozart, âgé de quatorze ans, le nota de mémoire. À côté, la musique profane : les chansons au luth de Dowland, les danses d’Arbeau et de Praetorius.", "it": "L’età d’oro della polifonia corale: Josquin, Palestrina, Tallis, Byrd. Il Miserere di Allegri si cantava nella Cappella Sistina, e nel 1770 Mozart quattordicenne lo trascrisse a memoria. Accanto c’è la musica profana: le canzoni per liuto di Dowland, le danze di Arbeau e Praetorius."}},
+  {"id": "baroque", "name": {"ru": "Барокко", "uk": "Бароко", "isv": "Barok", "en": "Baroque", "de": "Barock", "fr": "Baroque", "it": "Barocco"}, "text": {"ru": "Бранденбургские концерты Бах посвятил маркграфу в 1721 году, «Времена года» Вивальди вышли в Амстердаме в 1725-м, ораторию «Соломон» Гендель показал Лондону в 1749-м. Прелюдию к «Te Deum» Шарпантье вся Европа знает как позывные Евровидения.", "uk": "Бранденбурзькі концерти Бах присвятив маркграфові в 1721 році, «Пори року» Вівальді вийшли в Амстердамі в 1725-му, ораторію «Соломон» Гендель показав Лондону в 1749-му. Прелюдію до «Te Deum» Шарпантьє вся Європа знає як позивні Євробачення.", "isv": "Brandenburgske koncerty Bach posvetil markgrafu v 1721 godu, „Pory roka“ Vivaldija vyšli v Amsterdamě v 1725, oratoriju „Solomon“ Händel pokazal Londonu v 1749. Preludiju k „Te Deum“ Charpentiera cěla Evropa znaje kako signal Evrovizije.", "en": "Bach dedicated the Brandenburg Concertos to a margrave in 1721, Vivaldi’s Four Seasons came out in Amsterdam in 1725, and Handel gave London his Solomon in 1749. All Europe knows the prelude to Charpentier’s Te Deum as the Eurovision fanfare.", "de": "Die Brandenburgischen Konzerte widmete Bach 1721 einem Markgrafen, Vivaldis Vier Jahreszeiten erschienen 1725 in Amsterdam, Händel führte 1749 in London seinen Solomon auf. Das Prélude zu Charpentiers Te Deum kennt ganz Europa als Eurovisionsmelodie.", "fr": "Bach dédia les Concertos brandebourgeois à un margrave en 1721, Les Quatre Saisons de Vivaldi parurent à Amsterdam en 1725, Haendel donna son Solomon à Londres en 1749. Toute l’Europe connaît le prélude du Te Deum de Charpentier : c’est l’indicatif de l’Eurovision.", "it": "Bach dedicò i Concerti brandeburghesi a un margravio nel 1721, Le quattro stagioni di Vivaldi uscirono ad Amsterdam nel 1725, Händel presentò il Solomon a Londra nel 1749. Tutta l’Europa conosce il preludio del Te Deum di Charpentier come sigla dell’Eurovisione."}},
+  {"id": "classic", "name": {"ru": "Венская классика", "uk": "Віденська класика", "isv": "Vědenska klasika", "en": "Viennese Classics", "de": "Wiener Klassik", "fr": "Classicisme viennois", "it": "Classicismo viennese"}, "text": {"ru": "Вена Гайдна, Моцарта и Бетховена: ясная форма сонаты и симфонии, оркестр, который мы знаем и сегодня. «Героическую» Бетховен назвал в честь Бонапарта и в 1804 году стёр его имя, когда тот стал императором. «Оду к радости» из Девятой симфонии Совет Европы в 1972 году сделал европейским гимном.", "uk": "Відень Гайдна, Моцарта й Бетховена: ясна форма сонати й симфонії, оркестр, який ми знаємо й сьогодні. «Героїчну» Бетховен назвав на честь Бонапарта й у 1804 році стер його ім’я, коли той став імператором. «Оду до радості» з Дев’ятої симфонії Рада Європи в 1972 році зробила європейським гімном.", "isv": "Vědenj Haydna, Mozarta i Beethovena: jasna forma sonaty i simfonije, orkestr, ktory znajemo i dnes. „Eroiku“ Beethoven nazval v čest Bonaparta i v 1804 godu izbrisal jego ime, kogda toj stal imperatorom. „Odu k radosti“ iz Devetoj simfonije Sovět Evropy v 1972 godu učinil evropskym himnom.", "en": "The Vienna of Haydn, Mozart and Beethoven: the clear form of sonata and symphony, and the orchestra we still know. Beethoven named the Eroica after Bonaparte and scratched the name out in 1804, when Bonaparte became emperor. In 1972 the Council of Europe made the Ode to Joy from the Ninth Symphony the European anthem.", "de": "Das Wien von Haydn, Mozart und Beethoven: die klare Form von Sonate und Sinfonie, das Orchester, wie wir es bis heute kennen. Die „Eroica“ benannte Beethoven nach Bonaparte und tilgte den Namen 1804, als dieser Kaiser wurde. Die „Ode an die Freude“ aus der Neunten machte der Europarat 1972 zur Europahymne.", "fr": "La Vienne de Haydn, Mozart et Beethoven : la forme claire de la sonate et de la symphonie, l’orchestre que nous connaissons encore. Beethoven donna à l’Héroïque le nom de Bonaparte et l’effaça en 1804, quand celui-ci devint empereur. En 1972, le Conseil de l’Europe fit de l’Ode à la joie de la Neuvième l’hymne européen.", "it": "La Vienna di Haydn, Mozart e Beethoven: la forma chiara della sonata e della sinfonia, l’orchestra che conosciamo ancora oggi. Beethoven intitolò l’Eroica a Bonaparte e ne cancellò il nome nel 1804, quando questi divenne imperatore. Nel 1972 il Consiglio d’Europa fece dell’Inno alla gioia della Nona l’inno europeo."}},
+  {"id": "romantic", "name": {"ru": "Романтизм", "uk": "Романтизм", "isv": "Romantizm", "en": "Romanticism", "de": "Romantik", "fr": "Romantisme", "it": "Romanticismo"}, "text": {"ru": "XIX век, когда у каждого народа появляется свой музыкальный голос: Шопен и Лист, Вагнер и Брамс, Сметана и Дворжак, Григ. Вальс «На прекрасном голубом Дунае» впервые прозвучал в Вене 15 февраля 1867 года.", "uk": "XIX століття, коли кожен народ знаходить свій музичний голос: Шопен і Ліст, Вагнер і Брамс, Сметана й Дворжак, Гріг. Вальс «На прекрасному блакитному Дунаї» вперше пролунав у Відні 15 лютого 1867 року.", "isv": "XIX věk, kogda každy narod nahodi svoj muzyčny glas: Chopin i Liszt, Wagner i Brahms, Smetana i Dvořák, Grieg. Vals „Na krasnom modrom Dunaju“ prvy raz prozvučal v Vědnju 15 februara 1867 goda.", "en": "The nineteenth century, when each nation found a musical voice of its own: Chopin and Liszt, Wagner and Brahms, Smetana and Dvořák, Grieg. The Blue Danube was first heard in Vienna on 15 February 1867.", "de": "Das 19. Jahrhundert, in dem jedes Volk seine eigene musikalische Stimme findet: Chopin und Liszt, Wagner und Brahms, Smetana und Dvořák, Grieg. Der Walzer „An der schönen blauen Donau“ erklang zum ersten Mal am 15. Februar 1867 in Wien.", "fr": "Le XIXe siècle, où chaque peuple trouve sa voix musicale : Chopin et Liszt, Wagner et Brahms, Smetana et Dvořák, Grieg. La valse « Le Beau Danube bleu » fut entendue pour la première fois à Vienne le 15 février 1867.", "it": "L’Ottocento, quando ogni popolo trova la propria voce musicale: Chopin e Liszt, Wagner e Brahms, Smetana e Dvořák, Grieg. Il valzer «Sul bel Danubio blu» risuonò per la prima volta a Vienna il 15 febbraio 1867."}},
+  {"id": "fin", "name": {"ru": "Рубеж веков", "uk": "Межа століть", "isv": "Prělom věkov", "en": "Fin de siècle", "de": "Jahrhundertwende", "fr": "Fin de siècle", "it": "Fin de siècle"}, "text": {"ru": "Последние десятилетия перед Первой мировой войной: Дебюсси и Сати в Париже, Рихард Штраус с поэмой по книге Ницше, Сук в Праге. «Щедрик» Леонтовича студенческий хор впервые спел в Киеве в 1916 году, в Америке его знают как Carol of the Bells.", "uk": "Останні десятиліття перед Першою світовою війною: Дебюссі й Саті в Парижі, Ріхард Штраус із поемою за книгою Ніцше, Сук у Празі. «Щедрик» Леонтовича студентський хор уперше заспівав у Києві 1916 року, в Америці його знають як Carol of the Bells.", "isv": "Poslědnje desetilětja prěd Prvoju světovoju vojnoju: Debussy i Satie v Parižu, Richard Strauss s poemoju po knigě Nietzschego, Suk v Pragě. „Ščedryk“ Leontovyča studentsky hor prvy raz spěl v Kyjevě v 1916 godu, v Amerikě jego znajut kako Carol of the Bells.", "en": "The last decades before the First World War: Debussy and Satie in Paris, Richard Strauss with a tone poem after Nietzsche’s book, Suk in Prague. A student choir in Kyiv first sang Leontovych’s Shchedryk in 1916; America knows it as Carol of the Bells.", "de": "Die letzten Jahrzehnte vor dem Ersten Weltkrieg: Debussy und Satie in Paris, Richard Strauss mit einer Tondichtung nach Nietzsches Buch, Suk in Prag. Leontowytschs „Schtschedryk“ sang 1916 zuerst ein Studentenchor in Kyjiw, in Amerika kennt man ihn als Carol of the Bells.", "fr": "Les dernières décennies avant la Première Guerre mondiale : Debussy et Satie à Paris, Richard Strauss et son poème d’après le livre de Nietzsche, Suk à Prague. Un chœur d’étudiants chanta pour la première fois le Chtchedryk de Leontovytch à Kyïv en 1916 ; l’Amérique le connaît sous le nom de Carol of the Bells.", "it": "Gli ultimi decenni prima della Grande Guerra: Debussy e Satie a Parigi, Richard Strauss con un poema sul libro di Nietzsche, Suk a Praga. Un coro di studenti cantò per la prima volta lo Ščedryk di Leontovyč a Kyiv nel 1916; in America è noto come Carol of the Bells."}}
+ ],
  "tracks": [
-  {
-   "id": "seikilos-voice",
-   "set": "greece",
-   "file": "Ο Επιτάφιος του Σεῖκιλου - Epitaph of Seikilos.ogg"
-  },
-  {
-   "id": "orfeo",
-   "set": "greece",
-   "file": "Orfeo - Toccata.ogg"
-  },
-  {
-   "id": "prometheus",
-   "set": "greece",
-   "file": "Beethoven Prometheus Creatures Op. 43 No. 14 - Solo della signora Cassentini.oga"
-  },
-  {
-   "id": "syrinx",
-   "set": "greece",
-   "file": "Debussy - Syrinx.ogg"
-  },
-  {
-   "id": "delphes",
-   "set": "greece",
-   "file": "Claude Debussy - I Livre Prelude I... (...Danseuses de Delphes) - Patrizia Prati.ogg"
-  },
-  {
-   "id": "gymnopedie",
-   "set": "greece",
-   "file": "Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg"
-  },
-  {
-   "id": "appian",
-   "set": "rome",
-   "file": "Respighi Pines of the Appian way.oga",
-   "squeeze": "-44dB:ratio=5"
-  },
-  {
-   "id": "coriolan",
-   "set": "rome",
-   "file": "Ouvertüre \"Coriolan\" (c-moll, op. 62).ogg"
-  },
-  {
-   "id": "carnival",
-   "set": "rome",
-   "file": "Hector Berlioz - roman carnival overture, op. 9.ogg"
-  },
-  {
-   "id": "mars",
-   "set": "rome",
-   "file": "Holst- mars.ogg",
-   "to": 207.5,
-   "fade": 3
-  },
-  {
-   "id": "magnificat",
-   "set": "middle",
-   "file": "Schola Gregoriana-Antiphona et Magnificat.ogg"
-  },
-  {
-   "id": "resurrexi",
-   "set": "middle",
-   "file": "The Tudor Consort - 02 - Introit - Resurrexi et Adhuc Tecum Sum.ogg"
-  },
-  {
-   "id": "salve",
-   "set": "middle",
-   "file": "Petits Chanteurs de Passy - Salve Regina de Hermann Contract.ogg"
-  },
-  {
-   "id": "veni",
-   "set": "middle",
-   "file": "Veni.sancte.spiritus.ogg"
-  },
-  {
-   "id": "dies-irae",
-   "set": "middle",
-   "file": "Dies.irae.ogg"
-  },
-  {
-   "id": "hildegard",
-   "set": "middle",
-   "file": "O frondens.ogg",
-   "to": 91.2
-  },
-  {
-   "id": "breves",
-   "set": "middle",
-   "file": "Breves dies hominis.ogg",
-   "to": 175.2
-  },
-  {
-   "id": "strela",
-   "set": "middle",
-   "file": "Santa Maria.ogg",
-   "to": 136.3
-  },
-  {
-   "id": "chantar",
-   "set": "middle",
-   "file": "A Chantar.ogg"
-  },
-  {
-   "id": "josquin",
-   "set": "renaissance",
-   "file": "Josquin Desprez -- Mille regretz.opus"
-  },
-  {
-   "id": "palestrina",
-   "set": "renaissance",
-   "file": "The Tudor Consort - 02 - Palestrina - Kyrie - Missa Sicut lilium inter spinas.ogg"
-  },
-  {
-   "id": "tallis",
-   "set": "renaissance",
-   "file": "The Tudor Consort - Thomas Tallis - Loquebantur variis linguis.ogg"
-  },
-  {
-   "id": "byrd",
-   "set": "renaissance",
-   "file": "Byrd 4-Part Mass - Agnus Dei.ogg"
-  },
-  {
-   "id": "allegri",
-   "set": "renaissance",
-   "file": "Allegri - Miserere Mei, Deus - Ensamble Escénico Vocal (audio).ogg"
-  },
-  {
-   "id": "dowland",
-   "set": "renaissance",
-   "file": "Flow, my tears.ogg",
-   "to": 197.8
-  },
-  {
-   "id": "praetorius",
-   "set": "renaissance",
-   "file": "Volte - Stellar Brass - United States Air Force Band of the Rockies.mp3"
-  },
-  {
-   "id": "gesualdo",
-   "set": "renaissance",
-   "file": "Gesualdo-moro lasso al mio duolo.ogg"
-  },
-  {
-   "id": "winter",
-   "set": "baroque",
-   "file": "Vivaldi - Four Seasons 4 Winter mvt 1 Allegro non molto - John Harrison violin.oga"
-  },
-  {
-   "id": "summer",
-   "set": "baroque",
-   "file": "Vivaldi - Four Seasons 2 Summer mvt 3 Presto - John Harrison violin.oga"
-  },
-  {
-   "id": "spring",
-   "set": "baroque",
-   "file": "Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga"
-  },
-  {
-   "id": "toccata",
-   "set": "baroque",
-   "file": "Bach, Toccata und Fuge d-moll BWV 565, Norbert Schenk.mp3"
-  },
-  {
-   "id": "air",
-   "set": "baroque",
-   "file": "Air - Air Force Strings - United States Air Force Band.mp3"
-  },
-  {
-   "id": "brandenburg",
-   "set": "baroque",
-   "file": "Bach - Brandenburg Concerto No. 3 - 1. Allegro.ogg"
-  },
-  {
-   "id": "jesus",
-   "set": "baroque",
-   "file": "Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg",
-   "to": 192.6
-  },
-  {
-   "id": "cello",
-   "set": "baroque",
-   "file": "JOHN MICHEL CELLO-J S BACH CELLO SUITE 1 in G Prelude.ogg"
-  },
-  {
-   "id": "sheba",
-   "set": "baroque",
-   "file": "Handel - Arrival of the Queen of Sheba.ogg"
-  },
-  {
-   "id": "corelli",
-   "set": "baroque",
-   "file": "Corelli - Concerto Grosso in G minor - Christmas Concerto - part 1.ogg"
-  },
-  {
-   "id": "tedeum",
-   "set": "baroque",
-   "file": "Charpentier, Te Deum (Prelude).ogg"
-  },
-  {
-   "id": "pachelbel",
-   "set": "baroque",
-   "file": "Canon (2004) - Strolling Strings - United States Air Force Band.mp3"
-  },
-  {
-   "id": "mozart-40",
-   "set": "classic",
-   "file": "Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac"
-  },
-  {
-   "id": "figaro",
-   "set": "classic",
-   "file": "Mozart - Le nozze di Figaro, K492 - Overture (Musopen Symphony).flac"
-  },
-  {
-   "id": "nachtmusik",
-   "set": "classic",
-   "file": "Mozart - Eine kleine Nachtmusik - 1. Allegro.ogg"
-  },
-  {
-   "id": "laudate",
-   "set": "classic",
-   "file": "Mozart - Vesperae Solemmes de Confessore - Laudate Dominum.ogg"
-  },
-  {
-   "id": "lark",
-   "set": "classic",
-   "file": "Haydn - String Quartet, Op. 64 No. 5 in D major 'The Lark' - I. Allegro moderato (Musopen String Quartet).flac"
-  },
-  {
-   "id": "beethoven-5",
-   "set": "classic",
-   "file": "Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg"
-  },
-  {
-   "id": "pathetique",
-   "set": "classic",
-   "file": "Daniel Veesey - 02 - Sonata 8 Pathetique - II Adagio cantabile.ogg"
-  },
-  {
-   "id": "moonlight",
-   "set": "classic",
-   "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"
-  },
-  {
-   "id": "eroica",
-   "set": "classic",
-   "file": "Beethoven - Symphony No. 3 in E flat major, Op. 55 'Eroica' - I. Allegro con brio (Musopen Symphony).flac"
-  },
-  {
-   "id": "europe",
-   "set": "classic",
-   "file": "Anthem of Europe (US Navy instrumental long version).ogg"
-  },
-  {
-   "id": "schubert",
-   "set": "romantic",
-   "file": "Schubert's Impromptu no. 3 in G-flat major, D.899 - Chiara Bertoglio.ogg",
-   "max": 365
-  },
-  {
-   "id": "saltarello",
-   "set": "romantic",
-   "file": "Mendelssohn - Symphony No. 4 in A major, Op. 90 'Italian' - IV. Saltarello. Presto (Musopen Symphony).flac"
-  },
-  {
-   "id": "polonaise",
-   "set": "romantic",
-   "file": "Chopin - Polonaise op. 40 no 1.ogg"
-  },
-  {
-   "id": "liebestraum",
-   "set": "romantic",
-   "file": "Franz Liszt - Liebestraum, Ab Major.ogg"
-  },
-  {
-   "id": "valkyries",
-   "set": "romantic",
-   "file": "Ride of the Valkyries.ogg"
-  },
-  {
-   "id": "tannhauser",
-   "set": "romantic",
-   "file": "Overture to Tannhauser - U.S. Marine Band.ogg"
-  },
-  {
-   "id": "brahms-3",
-   "set": "romantic",
-   "file": "Brahms, Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto.ogg"
-  },
-  {
-   "id": "morning",
-   "set": "romantic",
-   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - I. Morning Mood (Musopen Symphony).flac"
-  },
-  {
-   "id": "mountain-king",
-   "set": "romantic",
-   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - IV. In the Hall of the Mountain King (Musopen Symphony).flac"
-  },
-  {
-   "id": "holberg",
-   "set": "romantic",
-   "file": "Grieg's Suite for Strings, Op. 40, \"From Holberg’s Time\" - I. Praeludium - Chamber Orchestra - United States Marine Band.mp3",
-   "to": 152.6
-  },
-  {
-   "id": "vltava",
-   "set": "romantic",
-   "file": "Smetana - Má Vlast - Vltava (Musopen Symphony).flac"
-  },
-  {
-   "id": "larghetto",
-   "set": "romantic",
-   "file": "Dvorak - Serenade for Strings Op. 22 - Larghetto.ogg"
-  },
-  {
-   "id": "donau",
-   "set": "romantic",
-   "file": "\"An der schönen, blauen Donau\" performed by the US Marine Band.mp3"
-  },
-  {
-   "id": "rakoczi",
-   "set": "romantic",
-   "file": "Marche Hongroise - U.S. Marine Band.ogg"
-  },
-  {
-   "id": "carmen",
-   "set": "romantic",
-   "file": "Carmen - Prelude to Act 1.ogg"
-  },
-  {
-   "id": "locus",
-   "set": "romantic",
-   "file": "Harmonica - Locus iste - live.ogg"
-  },
-  {
-   "id": "swan",
-   "set": "fin",
-   "file": "Camille Saint-Saëns - Le Cygne (No. 13) - Matilda Colliard and Stefano Ligoratti.ogg"
-  },
-  {
-   "id": "clair",
-   "set": "fin",
-   "file": "Clair de lune (Claude Debussy) Suite bergamasque.ogg"
-  },
-  {
-   "id": "gnossienne",
-   "set": "fin",
-   "file": "Satie - Gnossienne 1.ogg"
-  },
-  {
-   "id": "suk",
-   "set": "fin",
-   "file": "Suk - Meditation on the Old Czech Chorale Saint Wenceslas, Op. 35a (Musopen String Quartet).flac"
-  },
-  {
-   "id": "zarathustra",
-   "set": "fin",
-   "file": "Also Sprach Zarathustra - Einleitung.ogg"
-  },
-  {
-   "id": "asturias",
-   "set": "fin",
-   "file": "Legend (Leyenda) performed by Michael Laucke.flac"
-  },
-  {
-   "id": "shchedryk",
-   "set": "fin",
-   "file": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3",
-   "to": 138.5,
-   "fade": 1.5
-  }
+  {"id": "delphic", "set": "greece", "title": {"ru": "Первый дельфийский гимн Аполлону", "uk": "Перший дельфійський гімн Аполлонові", "isv": "Prvy delfijsky himn Apolonu", "en": "First Delphic Hymn to Apollo", "de": "Erste Delphische Hymne an Apollon", "fr": "Premier hymne delphique à Apollon", "it": "Primo inno delfico ad Apollo"}, "by": {"ru": "компьютер по старым нотам", "uk": "комп’ютер за старими нотами", "isv": "komputer po staryh notah", "en": "computer, from the old score", "de": "Computer nach alten Noten", "fr": "ordinateur, d’après la partition ancienne", "it": "computer, dalle antiche note"}, "lic": "CC0", "kind": "g", "composer": {"ru": "Афиней, сын Афинея", "uk": "Афіней, син Афінея", "isv": "Atenej, syn Ateneja", "en": "Athenaeus, son of Athenaeus", "de": "Athenaios, Sohn des Athenaios", "fr": "Athénaios, fils d’Athénaios", "it": "Ateneo, figlio di Ateneo"}, "year": {"ru": "128 год до н. э.", "uk": "128 рік до н. е.", "isv": "128 g. do n. e.", "en": "128 BC", "de": "128 v. Chr.", "fr": "128 av. J.-C.", "it": "128 a.C."}, "sec": 165, "src": "https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid"},
+  {"id": "seikilos-voice", "set": "greece", "title": {"ru": "Эпитафия Сейкила, пение", "uk": "Епітафія Сейкіла, спів", "isv": "Epitaf Sejkila, spěv", "en": "Seikilos Epitaph, sung", "de": "Seikilos-Epitaph, gesungen", "fr": "Épitaphe de Seikilos, chantée", "it": "Epitaffio di Sicilo, cantato"}, "by": "Marcus Harvey", "lic": "BY-SA 2.5", "kind": "g", "year": {"ru": "I-II век", "uk": "I-II століття", "isv": "I-II věk", "en": "1st-2nd century", "de": "1.-2. Jahrhundert", "fr": "Ier-IIe siècle", "it": "I-II secolo"}, "sec": 46, "file": "Ο Επιτάφιος του Σεῖκιλου - Epitaph of Seikilos.ogg"},
+  {"id": "seikilos", "set": "greece", "title": {"ru": "Эпитафия Сейкила, инструменты", "uk": "Епітафія Сейкіла, інструменти", "isv": "Epitaf Sejkila, instrumenty", "en": "Seikilos Epitaph, instrumental", "de": "Seikilos-Epitaph, instrumental", "fr": "Épitaphe de Seikilos, instrumentale", "it": "Epitaffio di Sicilo, strumentale"}, "by": {"ru": "компьютер по старым нотам", "uk": "комп’ютер за старими нотами", "isv": "komputer po staryh notah", "en": "computer, from the old score", "de": "Computer nach alten Noten", "fr": "ordinateur, d’après la partition ancienne", "it": "computer, dalle antiche note"}, "lic": "CC0", "kind": "g", "year": {"ru": "I-II век", "uk": "I-II століття", "isv": "I-II věk", "en": "1st-2nd century", "de": "1.-2. Jahrhundert", "fr": "Ier-IIe siècle", "it": "I-II secolo"}, "sec": 127, "src": "https://commons.wikimedia.org/wiki/Category:Seikilos_epitaph"},
+  {"id": "syrinx", "set": "greece", "title": {"ru": "«Сиринкс» для флейты", "uk": "«Сирінкс» для флейти", "isv": "„Syrinx“ za flejtu", "en": "Syrinx for flute", "de": "„Syrinx“ für Flöte", "fr": "« Syrinx » pour flûte", "it": "«Syrinx» per flauto"}, "by": "Sarah Bassingthwaighte", "lic": "PD", "kind": "c", "composer": {"ru": "Клод Дебюсси", "uk": "Клод Дебюссі", "isv": "Claude Debussy", "en": "Claude Debussy", "de": "Claude Debussy", "fr": "Claude Debussy", "it": "Claude Debussy"}, "year": "1913", "sec": 144, "file": "Debussy - Syrinx.ogg"},
+  {"id": "orfeo", "set": "greece", "title": {"ru": "«Орфей», токката", "uk": "«Орфей», токата", "isv": "„Orfej“, tokata", "en": "L’Orfeo, Toccata", "de": "„L’Orfeo“, Toccata", "fr": "« L’Orfeo », toccata", "it": "«L’Orfeo», toccata"}, "by": "Bangkok Baroque Ensemble", "lic": "PD", "kind": "c", "composer": {"ru": "Клаудио Монтеверди", "uk": "Клаудіо Монтеверді", "isv": "Claudio Monteverdi", "en": "Claudio Monteverdi", "de": "Claudio Monteverdi", "fr": "Claudio Monteverdi", "it": "Claudio Monteverdi"}, "year": "1607", "sec": 90, "file": "Orfeo - Toccata.ogg"},
+  {"id": "prometheus", "set": "greece", "title": {"ru": "«Творения Прометея», соло синьоры Казентини", "uk": "«Творіння Прометея», соло синьйори Казентіні", "isv": "„Tvorenja Prometeja“, solo sinjory Casentini", "en": "The Creatures of Prometheus, Solo della Signora Casentini", "de": "„Die Geschöpfe des Prometheus“, Solo della Signora Casentini", "fr": "« Les Créatures de Prométhée », solo de la signora Casentini", "it": "«Le creature di Prometeo», solo della signora Casentini"}, "by": "Soni Ventorum", "lic": "BY-SA 2.0", "kind": "c", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1801", "sec": 292, "file": "Beethoven Prometheus Creatures Op. 43 No. 14 - Solo della signora Cassentini.oga"},
+  {"id": "delphes", "set": "greece", "title": {"ru": "«Дельфийские танцовщицы»", "uk": "«Дельфійські танцівниці»", "isv": "„Delfijske tancovnice“", "en": "Dancers of Delphi", "de": "„Tänzerinnen von Delphi“", "fr": "« Danseuses de Delphes »", "it": "«Danzatrici di Delfi»"}, "by": "Patrizia Prati", "lic": "BY-SA 4.0", "kind": "c", "composer": {"ru": "Клод Дебюсси", "uk": "Клод Дебюссі", "isv": "Claude Debussy", "en": "Claude Debussy", "de": "Claude Debussy", "fr": "Claude Debussy", "it": "Claude Debussy"}, "year": "1910", "sec": 244, "file": "Claude Debussy - I Livre Prelude I... (...Danseuses de Delphes) - Patrizia Prati.ogg"},
+  {"id": "gymnopedie", "set": "greece", "title": {"ru": "Гимнопедия № 1", "uk": "Гімнопедія № 1", "isv": "Gimnopedija č. 1", "en": "Gymnopédie No. 1", "de": "Gymnopédie Nr. 1", "fr": "Gymnopédie nᵒ 1", "it": "Gymnopédie n. 1"}, "by": "Robin Alciatore", "lic": "PD", "kind": "c", "composer": {"ru": "Эрик Сати", "uk": "Ерік Саті", "isv": "Erik Satie", "en": "Erik Satie", "de": "Erik Satie", "fr": "Erik Satie", "it": "Erik Satie"}, "year": "1888", "sec": 180, "file": "Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg"},
+  {"id": "harvest", "set": "greece", "title": "Harvest Festival", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "olympus", "set": "greece", "title": "In the Shadow of Olympus", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "helen", "set": "greece", "title": "Helen Leaves Sparta", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "city-state", "set": "greece", "title": "Forging a City-State", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 212, "src": "https://play0ad.com/"},
+  {"id": "hellespont", "set": "greece", "title": "The Hellespont", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 128, "src": "https://play0ad.com/"},
+  {"id": "appian", "set": "rome", "title": {"ru": "«Пинии Рима», пинии Аппиевой дороги", "uk": "«Пінії Рима», пінії Аппієвої дороги", "isv": "„Pinije Rima“, pinije Apijevoj drogy", "en": "Pines of Rome, The Pines of the Appian Way", "de": "„Pini di Roma“, Die Pinien der Via Appia", "fr": "« Les Pins de Rome », les pins de la voie Appienne", "it": "«Pini di Roma», I pini della Via Appia"}, "by": "United States Marine Band", "lic": "PD", "kind": "c", "composer": {"ru": "Отторино Респиги", "uk": "Отторіно Респігі", "isv": "Ottorino Respighi", "en": "Ottorino Respighi", "de": "Ottorino Respighi", "fr": "Ottorino Respighi", "it": "Ottorino Respighi"}, "year": "1924", "sec": 318, "file": "Respighi Pines of the Appian way.oga", "squeeze": "-44dB:ratio=5"},
+  {"id": "coriolan", "set": "rome", "title": {"ru": "«Кориолан», увертюра", "uk": "«Коріолан», увертюра", "isv": "„Koriolan“, uvertura", "en": "Coriolan Overture", "de": "„Coriolan“, Ouvertüre", "fr": "« Coriolan », ouverture", "it": "«Coriolano», ouverture"}, "by": "Czech National Symphony Orchestra, Musopen", "lic": "CC0", "kind": "c", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1807", "sec": 251, "bold": true, "file": "Ouvertüre \"Coriolan\" (c-moll, op. 62).ogg"},
+  {"id": "carnival", "set": "rome", "title": {"ru": "«Римский карнавал», увертюра", "uk": "«Римський карнавал», увертюра", "isv": "„Rimsky karnaval“, uvertura", "en": "Roman Carnival Overture", "de": "„Römischer Karneval“, Ouvertüre", "fr": "« Le Carnaval romain », ouverture", "it": "«Il carnevale romano», ouverture"}, "by": "Musopen", "lic": "PD", "kind": "c", "composer": {"ru": "Гектор Берлиоз", "uk": "Гектор Берліоз", "isv": "Hector Berlioz", "en": "Hector Berlioz", "de": "Hector Berlioz", "fr": "Hector Berlioz", "it": "Hector Berlioz"}, "year": "1844", "sec": 245, "bold": true, "file": "Hector Berlioz - roman carnival overture, op. 9.ogg"},
+  {"id": "mars", "set": "rome", "title": {"ru": "«Планеты», Марс, несущий войну", "uk": "«Планети», Марс, що несе війну", "isv": "„Planety“, Mars, nositelj vojny", "en": "The Planets, Mars, the Bringer of War", "de": "„Die Planeten“, Mars, der Kriegsbringer", "fr": "« Les Planètes », Mars, celui qui apporte la guerre", "it": "«I pianeti», Marte, il portatore di guerra"}, "by": "United States Air Force Band", "lic": "PD", "kind": "c", "composer": {"ru": "Густав Холст", "uk": "Густав Голст", "isv": "Gustav Holst", "en": "Gustav Holst", "de": "Gustav Holst", "fr": "Gustav Holst", "it": "Gustav Holst"}, "year": "1914", "sec": 207, "bold": true, "file": "Holst- mars.ogg", "to": 207.5, "fade": 3},
+  {"id": "juno", "set": "rome", "title": "Juno Protect You", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "mediterranean", "set": "rome", "title": "Mediterranean Waves", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "elysian", "set": "rome", "title": "Elysian Fields", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 215, "src": "https://play0ad.com/"},
+  {"id": "governor", "set": "rome", "title": "The Governor", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 97, "src": "https://play0ad.com/"},
+  {"id": "ingenuity", "set": "rome", "title": "Roman Ingenuity", "by": "Wildfire Games, 0 A.D.", "lic": "BY-SA 3.0", "kind": "s", "sec": 99, "src": "https://play0ad.com/"},
+  {"id": "resurrexi", "set": "middle", "title": "Resurrexi", "by": "The Tudor Consort", "lic": "BY 3.0", "kind": "g", "composer": {"ru": "Григорианский хорал", "uk": "Григоріанський хорал", "isv": "Gregoriansky horal", "en": "Gregorian chant", "de": "Gregorianischer Choral", "fr": "Chant grégorien", "it": "Canto gregoriano"}, "sec": 300, "file": "The Tudor Consort - 02 - Introit - Resurrexi et Adhuc Tecum Sum.ogg"},
+  {"id": "magnificat", "set": "middle", "title": "Magnificat", "by": "Schola Gregoriana, Ołtarzew", "lic": "BY-SA 3.0", "kind": "g", "composer": {"ru": "Григорианский хорал", "uk": "Григоріанський хорал", "isv": "Gregoriansky horal", "en": "Gregorian chant", "de": "Gregorianischer Choral", "fr": "Chant grégorien", "it": "Canto gregoriano"}, "sec": 209, "file": "Schola Gregoriana-Antiphona et Magnificat.ogg"},
+  {"id": "salve", "set": "middle", "title": "Salve Regina", "by": "Les Petits Chanteurs de Passy", "lic": "BY-SA 3.0", "kind": "g", "composer": {"ru": "Герман из Райхенау", "uk": "Герман із Райхенау", "isv": "Herman iz Reichenau", "en": "Hermann of Reichenau", "de": "Hermann von Reichenau", "fr": "Hermann de Reichenau", "it": "Ermanno di Reichenau"}, "year": {"ru": "XI век", "uk": "XI століття", "isv": "XI věk", "en": "11th century", "de": "11. Jahrhundert", "fr": "XIe siècle", "it": "XI secolo"}, "sec": 183, "file": "Petits Chanteurs de Passy - Salve Regina de Hermann Contract.ogg"},
+  {"id": "hildegard", "set": "middle", "title": "O frondens virga", "by": "Makemi", "lic": "BY-SA 3.0", "kind": "g", "composer": {"ru": "Хильдегарда Бингенская", "uk": "Гільдегарда Бінгенська", "isv": "Hildegarda iz Bingen", "en": "Hildegard of Bingen", "de": "Hildegard von Bingen", "fr": "Hildegarde de Bingen", "it": "Ildegarda di Bingen"}, "year": {"ru": "ок. 1151", "uk": "бл. 1151", "isv": "okolo 1151", "en": "c. 1151", "de": "um 1151", "fr": "vers 1151", "it": "c. 1151"}, "sec": 90, "file": "O frondens.ogg", "to": 91.2},
+  {"id": "breves", "set": "middle", "title": "Breves dies hominis", "by": "Makemi", "lic": "PD", "kind": "g", "composer": {"ru": "Школа Нотр-Дам", "uk": "Школа Нотр-Дам", "isv": "Škola Notre-Dame", "en": "Notre-Dame school", "de": "Notre-Dame-Schule", "fr": "École de Notre-Dame", "it": "Scuola di Notre-Dame"}, "year": {"ru": "ок. 1200", "uk": "бл. 1200", "isv": "okolo 1200", "en": "c. 1200", "de": "um 1200", "fr": "vers 1200", "it": "c. 1200"}, "sec": 174, "file": "Breves dies hominis.ogg", "to": 175.2},
+  {"id": "veni", "set": "middle", "title": "Veni, Sancte Spiritus", "by": "Membeth", "lic": "PD", "kind": "g", "composer": {"ru": "Григорианский хорал", "uk": "Григоріанський хорал", "isv": "Gregoriansky horal", "en": "Gregorian chant", "de": "Gregorianischer Choral", "fr": "Chant grégorien", "it": "Canto gregoriano"}, "year": {"ru": "ок. 1200", "uk": "бл. 1200", "isv": "okolo 1200", "en": "c. 1200", "de": "um 1200", "fr": "vers 1200", "it": "c. 1200"}, "sec": 154, "file": "Veni.sancte.spiritus.ogg"},
+  {"id": "chantar", "set": "middle", "title": "A chantar m’er", "by": "Makemi", "lic": "BY-SA 3.0", "kind": "g", "composer": {"ru": "Графиня де Диа", "uk": "Графиня де Діа", "isv": "Grafinja de Dia", "en": "Comtessa de Dia", "de": "Comtessa de Dia", "fr": "Comtesse de Die", "it": "Contessa de Dia"}, "year": {"ru": "ок. 1200", "uk": "бл. 1200", "isv": "okolo 1200", "en": "c. 1200", "de": "um 1200", "fr": "vers 1200", "it": "c. 1200"}, "sec": 68, "file": "A Chantar.ogg"},
+  {"id": "strela", "set": "middle", "title": "Santa Maria, strela do dia", "by": "Makemi", "lic": "PD", "kind": "g", "composer": {"ru": "Двор Альфонсо X Кастильского", "uk": "Двір Альфонсо X Кастильського", "isv": "Dvor Alfonsa X Kastiljskogo", "en": "Court of Alfonso X of Castile", "de": "Hof Alfons’ X. von Kastilien", "fr": "Cour d’Alphonse X de Castille", "it": "Corte di Alfonso X di Castiglia"}, "year": {"ru": "XIII век", "uk": "XIII століття", "isv": "XIII věk", "en": "13th century", "de": "13. Jahrhundert", "fr": "XIIIe siècle", "it": "XIII secolo"}, "sec": 136, "file": "Santa Maria.ogg", "to": 136.3},
+  {"id": "dies-irae", "set": "middle", "title": "Dies irae", "by": "Membeth", "lic": "PD", "kind": "g", "composer": {"ru": "Григорианский хорал", "uk": "Григоріанський хорал", "isv": "Gregoriansky horal", "en": "Gregorian chant", "de": "Gregorianischer Choral", "fr": "Chant grégorien", "it": "Canto gregoriano"}, "year": {"ru": "XIII век", "uk": "XIII століття", "isv": "XIII věk", "en": "13th century", "de": "13. Jahrhundert", "fr": "XIIIe siècle", "it": "XIII secolo"}, "sec": 214, "file": "Dies.irae.ogg"},
+  {"id": "angevin", "set": "middle", "title": "Angevin", "by": "Kevin MacLeod", "lic": "BY 4.0", "kind": "s", "sec": 215, "src": "https://incompetech.com/"},
+  {"id": "procession", "set": "middle", "title": "Procession of the King", "by": "Kevin MacLeod", "lic": "BY 4.0", "kind": "s", "sec": 181, "src": "https://incompetech.com/"},
+  {"id": "lord-land", "set": "middle", "title": "Lord of the Land", "by": "Kevin MacLeod", "lic": "BY 4.0", "kind": "s", "sec": 187, "src": "https://incompetech.com/"},
+  {"id": "josquin", "set": "renaissance", "title": "Mille regretz", "by": "Collegium Vocale", "lic": "BY 3.0", "composer": {"ru": "Жоскен Депре", "uk": "Жоскен Депре", "isv": "Josquin Desprez", "en": "Josquin Desprez", "de": "Josquin Desprez", "fr": "Josquin Desprez", "it": "Josquin Desprez"}, "year": {"ru": "ок. 1520", "uk": "бл. 1520", "isv": "okolo 1520", "en": "c. 1520", "de": "um 1520", "fr": "vers 1520", "it": "c. 1520"}, "sec": 107, "file": "Josquin Desprez -- Mille regretz.opus"},
+  {"id": "palestrina", "set": "renaissance", "title": {"ru": "Месса «Sicut lilium inter spinas», Kyrie", "uk": "Меса «Sicut lilium inter spinas», Kyrie", "isv": "Misa „Sicut lilium inter spinas“, Kyrie", "en": "Missa Sicut lilium inter spinas, Kyrie", "de": "Messe „Sicut lilium inter spinas“, Kyrie", "fr": "Messe « Sicut lilium inter spinas », Kyrie", "it": "Messa «Sicut lilium inter spinas», Kyrie"}, "by": "The Tudor Consort", "lic": "BY 3.0", "composer": {"ru": "Джованни Пьерлуиджи да Палестрина", "uk": "Джованні П’єрлуїджі да Палестрина", "isv": "Giovanni Pierluigi da Palestrina", "en": "Giovanni Pierluigi da Palestrina", "de": "Giovanni Pierluigi da Palestrina", "fr": "Giovanni Pierluigi da Palestrina", "it": "Giovanni Pierluigi da Palestrina"}, "year": "1590", "sec": 219, "file": "The Tudor Consort - 02 - Palestrina - Kyrie - Missa Sicut lilium inter spinas.ogg"},
+  {"id": "tallis", "set": "renaissance", "title": "Loquebantur variis linguis", "by": "The Tudor Consort", "lic": "BY-SA 3.0", "composer": {"ru": "Томас Таллис", "uk": "Томас Талліс", "isv": "Thomas Tallis", "en": "Thomas Tallis", "de": "Thomas Tallis", "fr": "Thomas Tallis", "it": "Thomas Tallis"}, "year": {"ru": "XVI век", "uk": "XVI століття", "isv": "XVI věk", "en": "16th century", "de": "16. Jahrhundert", "fr": "XVIe siècle", "it": "XVI secolo"}, "sec": 223, "file": "The Tudor Consort - Thomas Tallis - Loquebantur variis linguis.ogg"},
+  {"id": "byrd", "set": "renaissance", "title": {"ru": "Месса для четырёх голосов, Agnus Dei", "uk": "Меса для чотирьох голосів, Agnus Dei", "isv": "Misa za četyri glasy, Agnus Dei", "en": "Mass for Four Voices, Agnus Dei", "de": "Messe für vier Stimmen, Agnus Dei", "fr": "Messe à quatre voix, Agnus Dei", "it": "Messa a quattro voci, Agnus Dei"}, "by": "Ensemble Morales", "lic": "BY 3.0", "composer": {"ru": "Уильям Бёрд", "uk": "Вільям Берд", "isv": "William Byrd", "en": "William Byrd", "de": "William Byrd", "fr": "William Byrd", "it": "William Byrd"}, "year": {"ru": "ок. 1592", "uk": "бл. 1592", "isv": "okolo 1592", "en": "c. 1592", "de": "um 1592", "fr": "vers 1592", "it": "c. 1592"}, "sec": 199, "file": "Byrd 4-Part Mass - Agnus Dei.ogg"},
+  {"id": "allegri", "set": "renaissance", "title": "Miserere mei, Deus", "by": "Ensamble Escénico Vocal", "lic": "BY 3.0", "composer": {"ru": "Грегорио Аллегри", "uk": "Грегоріо Аллегрі", "isv": "Gregorio Allegri", "en": "Gregorio Allegri", "de": "Gregorio Allegri", "fr": "Gregorio Allegri", "it": "Gregorio Allegri"}, "year": {"ru": "ок. 1638", "uk": "бл. 1638", "isv": "okolo 1638", "en": "c. 1638", "de": "um 1638", "fr": "vers 1638", "it": "c. 1638"}, "sec": 316, "file": "Allegri - Miserere Mei, Deus - Ensamble Escénico Vocal (audio).ogg"},
+  {"id": "gesualdo", "set": "renaissance", "title": "Moro, lasso, al mio duolo", "by": "MIT Chamber Chorus", "lic": "BY-SA 2.0", "composer": {"ru": "Карло Джезуальдо", "uk": "Карло Джезуальдо", "isv": "Carlo Gesualdo", "en": "Carlo Gesualdo", "de": "Carlo Gesualdo", "fr": "Carlo Gesualdo", "it": "Carlo Gesualdo"}, "year": "1611", "sec": 154, "file": "Gesualdo-moro lasso al mio duolo.ogg"},
+  {"id": "dowland", "set": "renaissance", "title": "Flow, my tears", "by": "Makemi", "lic": "BY 2.5", "composer": {"ru": "Джон Доуленд", "uk": "Джон Доуленд", "isv": "John Dowland", "en": "John Dowland", "de": "John Dowland", "fr": "John Dowland", "it": "John Dowland"}, "year": "1600", "sec": 197, "file": "Flow, my tears.ogg", "to": 197.8},
+  {"id": "milan", "set": "renaissance", "title": {"ru": "Павана для виуэлы", "uk": "Павана для віуели", "isv": "Pavana za vihuelu", "en": "Pavane for vihuela", "de": "Pavane für Vihuela", "fr": "Pavane pour vihuela", "it": "Pavana per vihuela"}, "by": {"ru": "компьютер по старым нотам", "uk": "комп’ютер за старими нотами", "isv": "komputer po staryh notah", "en": "computer, from the old score", "de": "Computer nach alten Noten", "fr": "ordinateur, d’après la partition ancienne", "it": "computer, dalle antiche note"}, "lic": "CC0", "composer": {"ru": "Луис де Милан", "uk": "Луїс де Мілан", "isv": "Luis de Milán", "en": "Luis de Milán", "de": "Luis de Milán", "fr": "Luis de Milán", "it": "Luis de Milán"}, "year": "1536", "sec": 136, "src": "https://www.mutopiaproject.org/"},
+  {"id": "belle", "set": "renaissance", "title": "Belle qui tiens ma vie", "by": {"ru": "компьютер по старым нотам", "uk": "комп’ютер за старими нотами", "isv": "komputer po staryh notah", "en": "computer, from the old score", "de": "Computer nach alten Noten", "fr": "ordinateur, d’après la partition ancienne", "it": "computer, dalle antiche note"}, "lic": "CC0", "composer": {"ru": "Туано Арбо", "uk": "Туано Арбо", "isv": "Thoinot Arbeau", "en": "Thoinot Arbeau", "de": "Thoinot Arbeau", "fr": "Thoinot Arbeau", "it": "Thoinot Arbeau"}, "year": "1589", "sec": 142, "src": "https://www.mutopiaproject.org/"},
+  {"id": "praetorius", "set": "renaissance", "title": {"ru": "«Терпсихора», вольта", "uk": "«Терпсіхора», вольта", "isv": "„Terpsihora“, volta", "en": "Terpsichore, Volte", "de": "„Terpsichore“, Volte", "fr": "« Terpsichore », volte", "it": "«Terpsichore», volta"}, "by": "United States Air Force Band of the Rockies", "lic": "PD", "composer": {"ru": "Михаэль Преториус", "uk": "Міхаель Преторіус", "isv": "Michael Praetorius", "en": "Michael Praetorius", "de": "Michael Praetorius", "fr": "Michael Praetorius", "it": "Michael Praetorius"}, "year": "1612", "sec": 140, "file": "Volte - Stellar Brass - United States Air Force Band of the Rockies.mp3"},
+  {"id": "air", "set": "baroque", "title": {"ru": "Ария из Сюиты № 3", "uk": "Арія із Сюїти № 3", "isv": "Arija iz Suity č. 3", "en": "Air from Suite No. 3", "de": "Air aus der Suite Nr. 3", "fr": "Air de la Suite nᵒ 3", "it": "Aria dalla Suite n. 3"}, "by": "United States Air Force Strings", "lic": "PD", "composer": {"ru": "Иоганн Себастьян Бах", "uk": "Йоганн Себастьян Бах", "isv": "Johann Sebastian Bach", "en": "Johann Sebastian Bach", "de": "Johann Sebastian Bach", "fr": "Johann Sebastian Bach", "it": "Johann Sebastian Bach"}, "year": {"ru": "ок. 1730", "uk": "бл. 1730", "isv": "okolo 1730", "en": "c. 1730", "de": "um 1730", "fr": "vers 1730", "it": "c. 1730"}, "sec": 175, "file": "Air - Air Force Strings - United States Air Force Band.mp3"},
+  {"id": "cello", "set": "baroque", "title": {"ru": "Сюита для виолончели № 1, прелюдия", "uk": "Сюїта для віолончелі № 1, прелюдія", "isv": "Suita za violončelo č. 1, preludija", "en": "Cello Suite No. 1, Prelude", "de": "Cellosuite Nr. 1, Prélude", "fr": "Suite pour violoncelle nᵒ 1, prélude", "it": "Suite per violoncello n. 1, preludio"}, "by": "John Michel", "lic": "BY-SA 3.0", "composer": {"ru": "Иоганн Себастьян Бах", "uk": "Йоганн Себастьян Бах", "isv": "Johann Sebastian Bach", "en": "Johann Sebastian Bach", "de": "Johann Sebastian Bach", "fr": "Johann Sebastian Bach", "it": "Johann Sebastian Bach"}, "year": {"ru": "ок. 1720", "uk": "бл. 1720", "isv": "okolo 1720", "en": "c. 1720", "de": "um 1720", "fr": "vers 1720", "it": "c. 1720"}, "sec": 127, "file": "JOHN MICHEL CELLO-J S BACH CELLO SUITE 1 in G Prelude.ogg"},
+  {"id": "jesus", "set": "baroque", "title": {"ru": "Хорал «Jesus bleibet meine Freude»", "uk": "Хорал «Jesus bleibet meine Freude»", "isv": "Horal „Jesus bleibet meine Freude“", "en": "Jesu, Joy of Man’s Desiring", "de": "Choral „Jesus bleibet meine Freude“", "fr": "Choral « Jésus, que ma joie demeure »", "it": "Corale «Jesus bleibet meine Freude»"}, "by": "Orchestra Gli Armonici", "lic": "CC0", "composer": {"ru": "Иоганн Себастьян Бах", "uk": "Йоганн Себастьян Бах", "isv": "Johann Sebastian Bach", "en": "Johann Sebastian Bach", "de": "Johann Sebastian Bach", "fr": "Johann Sebastian Bach", "it": "Johann Sebastian Bach"}, "year": "1723", "sec": 192, "file": "Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg", "to": 192.6},
+  {"id": "brandenburg", "set": "baroque", "title": {"ru": "Бранденбургский концерт № 3", "uk": "Бранденбурзький концерт № 3", "isv": "Brandenburgsky koncert č. 3", "en": "Brandenburg Concerto No. 3", "de": "Brandenburgisches Konzert Nr. 3", "fr": "Concerto brandebourgeois nᵒ 3", "it": "Concerto brandeburghese n. 3"}, "by": "Advent Chamber Orchestra", "lic": "BY-SA 2.0", "composer": {"ru": "Иоганн Себастьян Бах", "uk": "Йоганн Себастьян Бах", "isv": "Johann Sebastian Bach", "en": "Johann Sebastian Bach", "de": "Johann Sebastian Bach", "fr": "Johann Sebastian Bach", "it": "Johann Sebastian Bach"}, "year": "1721", "sec": 316, "file": "Bach - Brandenburg Concerto No. 3 - 1. Allegro.ogg"},
+  {"id": "toccata", "set": "baroque", "title": {"ru": "Токката и фуга ре минор", "uk": "Токата і фуга ре мінор", "isv": "Tokata i fuga d-moll", "en": "Toccata and Fugue in D minor", "de": "Toccata und Fuge d-Moll", "fr": "Toccata et fugue en ré mineur", "it": "Toccata e fuga in re minore"}, "by": "Norbert Schenk", "lic": "BY 4.0", "composer": {"ru": "Иоганн Себастьян Бах", "uk": "Йоганн Себастьян Бах", "isv": "Johann Sebastian Bach", "en": "Johann Sebastian Bach", "de": "Johann Sebastian Bach", "fr": "Johann Sebastian Bach", "it": "Johann Sebastian Bach"}, "year": {"ru": "XVIII век", "uk": "XVIII століття", "isv": "XVIII věk", "en": "18th century", "de": "18. Jahrhundert", "fr": "XVIIIe siècle", "it": "XVIII secolo"}, "sec": 242, "bold": true, "file": "Bach, Toccata und Fuge d-moll BWV 565, Norbert Schenk.mp3"},
+  {"id": "spring", "set": "baroque", "title": {"ru": "«Времена года», Весна", "uk": "«Пори року», Весна", "isv": "„Pory roka“, Vesna", "en": "The Four Seasons, Spring", "de": "„Die vier Jahreszeiten“, Frühling", "fr": "« Les Quatre Saisons », le Printemps", "it": "«Le quattro stagioni», La primavera"}, "by": "John Harrison, Wichita State University Chamber Players", "lic": "BY-SA 4.0", "composer": {"ru": "Антонио Вивальди", "uk": "Антоніо Вівальді", "isv": "Antonio Vivaldi", "en": "Antonio Vivaldi", "de": "Antonio Vivaldi", "fr": "Antonio Vivaldi", "it": "Antonio Vivaldi"}, "year": "1725", "sec": 215, "file": "Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga"},
+  {"id": "summer", "set": "baroque", "title": {"ru": "«Времена года», Лето, гроза", "uk": "«Пори року», Літо, гроза", "isv": "„Pory roka“, Lěto, burja", "en": "The Four Seasons, Summer, storm", "de": "„Die vier Jahreszeiten“, Sommer, Gewitter", "fr": "« Les Quatre Saisons », l’Été, l’orage", "it": "«Le quattro stagioni», L’estate, il temporale"}, "by": "John Harrison, Wichita State University Chamber Players", "lic": "BY-SA 4.0", "composer": {"ru": "Антонио Вивальди", "uk": "Антоніо Вівальді", "isv": "Antonio Vivaldi", "en": "Antonio Vivaldi", "de": "Antonio Vivaldi", "fr": "Antonio Vivaldi", "it": "Antonio Vivaldi"}, "year": "1725", "sec": 159, "bold": true, "file": "Vivaldi - Four Seasons 2 Summer mvt 3 Presto - John Harrison violin.oga"},
+  {"id": "winter", "set": "baroque", "title": {"ru": "«Времена года», Зима", "uk": "«Пори року», Зима", "isv": "„Pory roka“, Zima", "en": "The Four Seasons, Winter", "de": "„Die vier Jahreszeiten“, Winter", "fr": "« Les Quatre Saisons », l’Hiver", "it": "«Le quattro stagioni», L’inverno"}, "by": "John Harrison, Wichita State University Chamber Players", "lic": "BY-SA 4.0", "composer": {"ru": "Антонио Вивальди", "uk": "Антоніо Вівальді", "isv": "Antonio Vivaldi", "en": "Antonio Vivaldi", "de": "Antonio Vivaldi", "fr": "Antonio Vivaldi", "it": "Antonio Vivaldi"}, "year": "1725", "sec": 208, "file": "Vivaldi - Four Seasons 4 Winter mvt 1 Allegro non molto - John Harrison violin.oga"},
+  {"id": "pachelbel", "set": "baroque", "title": {"ru": "Канон ре мажор", "uk": "Канон ре мажор", "isv": "Kanon D-dur", "en": "Canon in D", "de": "Kanon D-Dur", "fr": "Canon en ré majeur", "it": "Canone in re maggiore"}, "by": "United States Air Force Strolling Strings", "lic": "PD", "composer": {"ru": "Иоганн Пахельбель", "uk": "Йоганн Пахельбель", "isv": "Johann Pachelbel", "en": "Johann Pachelbel", "de": "Johann Pachelbel", "fr": "Johann Pachelbel", "it": "Johann Pachelbel"}, "year": {"ru": "ок. 1690", "uk": "бл. 1690", "isv": "okolo 1690", "en": "c. 1690", "de": "um 1690", "fr": "vers 1690", "it": "c. 1690"}, "sec": 225, "file": "Canon (2004) - Strolling Strings - United States Air Force Band.mp3"},
+  {"id": "sheba", "set": "baroque", "title": {"ru": "«Соломон», прибытие царицы Савской", "uk": "«Соломон», прибуття цариці Савської", "isv": "„Solomon“, prihod caricy Savskoj", "en": "Solomon, Arrival of the Queen of Sheba", "de": "„Solomon“, Ankunft der Königin von Saba", "fr": "« Solomon », l’arrivée de la reine de Saba", "it": "«Solomon», arrivo della regina di Saba"}, "by": "Advent Chamber Orchestra", "lic": "BY-SA 2.0", "composer": {"ru": "Георг Фридрих Гендель", "uk": "Георг Фрідріх Гендель", "isv": "Georg Friedrich Händel", "en": "George Frideric Handel", "de": "Georg Friedrich Händel", "fr": "Georg Friedrich Haendel", "it": "Georg Friedrich Händel"}, "year": "1749", "sec": 200, "file": "Handel - Arrival of the Queen of Sheba.ogg"},
+  {"id": "corelli", "set": "baroque", "title": {"ru": "Рождественский концерт", "uk": "Різдвяний концерт", "isv": "Božičny koncert", "en": "Christmas Concerto", "de": "Weihnachtskonzert", "fr": "Concerto pour la nuit de Noël", "it": "Concerto per la notte di Natale"}, "by": "Advent Chamber Orchestra", "lic": "BY-SA 2.0", "composer": {"ru": "Арканджело Корелли", "uk": "Арканджело Кореллі", "isv": "Arcangelo Corelli", "en": "Arcangelo Corelli", "de": "Arcangelo Corelli", "fr": "Arcangelo Corelli", "it": "Arcangelo Corelli"}, "year": "1714", "sec": 201, "file": "Corelli - Concerto Grosso in G minor - Christmas Concerto - part 1.ogg"},
+  {"id": "tedeum", "set": "baroque", "title": {"ru": "Te Deum, прелюдия", "uk": "Te Deum, прелюдія", "isv": "Te Deum, preludija", "en": "Te Deum, Prelude", "de": "Te Deum, Prélude", "fr": "Te Deum, prélude", "it": "Te Deum, preludio"}, "by": "Ian Dollins", "lic": "CC0", "composer": {"ru": "Марк-Антуан Шарпантье", "uk": "Марк-Антуан Шарпантьє", "isv": "Marc-Antoine Charpentier", "en": "Marc-Antoine Charpentier", "de": "Marc-Antoine Charpentier", "fr": "Marc-Antoine Charpentier", "it": "Marc-Antoine Charpentier"}, "year": {"ru": "ок. 1692", "uk": "бл. 1692", "isv": "okolo 1692", "en": "c. 1692", "de": "um 1692", "fr": "vers 1692", "it": "c. 1692"}, "sec": 162, "file": "Charpentier, Te Deum (Prelude).ogg"},
+  {"id": "lark", "set": "classic", "title": {"ru": "Квартет «Жаворонок», первая часть", "uk": "Квартет «Жайворонок», перша частина", "isv": "Kvartet „Žavoronok“, prva čast", "en": "The Lark Quartet, first movement", "de": "„Lerchenquartett“, erster Satz", "fr": "Quatuor « L’Alouette », premier mouvement", "it": "Quartetto «L’allodola», primo movimento"}, "by": "Musopen String Quartet", "lic": "PD", "composer": {"ru": "Йозеф Гайдн", "uk": "Йозеф Гайдн", "isv": "Joseph Haydn", "en": "Joseph Haydn", "de": "Joseph Haydn", "fr": "Joseph Haydn", "it": "Joseph Haydn"}, "year": "1790", "sec": 235, "file": "Haydn - String Quartet, Op. 64 No. 5 in D major 'The Lark' - I. Allegro moderato (Musopen String Quartet).flac"},
+  {"id": "laudate", "set": "classic", "title": "Laudate Dominum", "by": "Advent Chamber Orchestra", "lic": "BY-SA 2.0", "composer": {"ru": "Вольфганг Амадей Моцарт", "uk": "Вольфганг Амадей Моцарт", "isv": "Wolfgang Amadeus Mozart", "en": "Wolfgang Amadeus Mozart", "de": "Wolfgang Amadeus Mozart", "fr": "Wolfgang Amadeus Mozart", "it": "Wolfgang Amadeus Mozart"}, "year": "1780", "sec": 240, "file": "Mozart - Vesperae Solemmes de Confessore - Laudate Dominum.ogg"},
+  {"id": "figaro", "set": "classic", "title": {"ru": "«Свадьба Фигаро», увертюра", "uk": "«Весілля Фігаро», увертюра", "isv": "„Figarova svatba“, uvertura", "en": "The Marriage of Figaro, Overture", "de": "„Die Hochzeit des Figaro“, Ouvertüre", "fr": "« Les Noces de Figaro », ouverture", "it": "«Le nozze di Figaro», ouverture"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Вольфганг Амадей Моцарт", "uk": "Вольфганг Амадей Моцарт", "isv": "Wolfgang Amadeus Mozart", "en": "Wolfgang Amadeus Mozart", "de": "Wolfgang Amadeus Mozart", "fr": "Wolfgang Amadeus Mozart", "it": "Wolfgang Amadeus Mozart"}, "year": "1786", "sec": 240, "file": "Mozart - Le nozze di Figaro, K492 - Overture (Musopen Symphony).flac"},
+  {"id": "nachtmusik", "set": "classic", "title": {"ru": "Маленькая ночная серенада", "uk": "Маленька нічна серенада", "isv": "Mala nočna serenada", "en": "Eine kleine Nachtmusik", "de": "Eine kleine Nachtmusik", "fr": "Une petite musique de nuit", "it": "Piccola serenata notturna"}, "by": "Advent Chamber Orchestra", "lic": "BY-SA 2.0", "composer": {"ru": "Вольфганг Амадей Моцарт", "uk": "Вольфганг Амадей Моцарт", "isv": "Wolfgang Amadeus Mozart", "en": "Wolfgang Amadeus Mozart", "de": "Wolfgang Amadeus Mozart", "fr": "Wolfgang Amadeus Mozart", "it": "Wolfgang Amadeus Mozart"}, "year": "1787", "sec": 261, "file": "Mozart - Eine kleine Nachtmusik - 1. Allegro.ogg"},
+  {"id": "mozart-40", "set": "classic", "title": {"ru": "Симфония № 40, первая часть", "uk": "Симфонія № 40, перша частина", "isv": "Simfonija č. 40, prva čast", "en": "Symphony No. 40, first movement", "de": "Sinfonie Nr. 40, erster Satz", "fr": "Symphonie nᵒ 40, premier mouvement", "it": "Sinfonia n. 40, primo movimento"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Вольфганг Амадей Моцарт", "uk": "Вольфганг Амадей Моцарт", "isv": "Wolfgang Amadeus Mozart", "en": "Wolfgang Amadeus Mozart", "de": "Wolfgang Amadeus Mozart", "fr": "Wolfgang Amadeus Mozart", "it": "Wolfgang Amadeus Mozart"}, "year": "1788", "sec": 221, "file": "Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac"},
+  {"id": "pathetique", "set": "classic", "title": {"ru": "Патетическая соната, вторая часть", "uk": "Патетична соната, друга частина", "isv": "Patetična sonata, druga čast", "en": "Pathétique Sonata, second movement", "de": "Sonate „Pathétique“, zweiter Satz", "fr": "Sonate « Pathétique », deuxième mouvement", "it": "Sonata «Patetica», secondo movimento"}, "by": "Daniel Veesey", "lic": "CC0", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1798", "sec": 197, "file": "Daniel Veesey - 02 - Sonata 8 Pathetique - II Adagio cantabile.ogg"},
+  {"id": "moonlight", "set": "classic", "title": {"ru": "Лунная соната, первая часть", "uk": "Місячна соната, перша частина", "isv": "Lunna sonata, prva čast", "en": "Moonlight Sonata, first movement", "de": "Mondscheinsonate, erster Satz", "fr": "Sonate « Au clair de lune », premier mouvement", "it": "Sonata «Al chiaro di luna», primo movimento"}, "by": "Paul Pitman", "lic": "PD", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1801", "sec": 214, "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"},
+  {"id": "eroica", "set": "classic", "title": {"ru": "Героическая симфония, первая часть", "uk": "Героїчна симфонія, перша частина", "isv": "Eroika, prva čast", "en": "Eroica Symphony, first movement", "de": "„Eroica“, erster Satz", "fr": "Symphonie « Héroïque », premier mouvement", "it": "Sinfonia «Eroica», primo movimento"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1804", "sec": 208, "file": "Beethoven - Symphony No. 3 in E flat major, Op. 55 'Eroica' - I. Allegro con brio (Musopen Symphony).flac"},
+  {"id": "beethoven-5", "set": "classic", "title": {"ru": "Симфония № 5, первая часть", "uk": "Симфонія № 5, перша частина", "isv": "Simfonija č. 5, prva čast", "en": "Symphony No. 5, first movement", "de": "Sinfonie Nr. 5, erster Satz", "fr": "Symphonie nᵒ 5, premier mouvement", "it": "Sinfonia n. 5, primo movimento"}, "by": "Musopen", "lic": "PD", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1808", "sec": 203, "bold": true, "file": "Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg"},
+  {"id": "europe", "set": "classic", "title": {"ru": "Ода к радости", "uk": "Ода до радості", "isv": "Oda k radosti", "en": "Ode to Joy", "de": "Ode an die Freude", "fr": "Ode à la joie", "it": "Inno alla gioia"}, "by": "United States Navy Band", "lic": "PD", "composer": {"ru": "Людвиг ван Бетховен", "uk": "Людвіг ван Бетховен", "isv": "Ludwig van Beethoven", "en": "Ludwig van Beethoven", "de": "Ludwig van Beethoven", "fr": "Ludwig van Beethoven", "it": "Ludwig van Beethoven"}, "year": "1824", "sec": 116, "file": "Anthem of Europe (US Navy instrumental long version).ogg"},
+  {"id": "schubert", "set": "romantic", "title": {"ru": "Экспромт соль-бемоль мажор", "uk": "Експромт соль-бемоль мажор", "isv": "Ekspromt Ges-dur", "en": "Impromptu in G-flat major", "de": "Impromptu Ges-Dur", "fr": "Impromptu en sol bémol majeur", "it": "Improvviso in sol bemolle maggiore"}, "by": "Chiara Bertoglio", "lic": "BY 3.0", "composer": {"ru": "Франц Шуберт", "uk": "Франц Шуберт", "isv": "Franz Schubert", "en": "Franz Schubert", "de": "Franz Schubert", "fr": "Franz Schubert", "it": "Franz Schubert"}, "year": "1827", "sec": 358, "file": "Schubert's Impromptu no. 3 in G-flat major, D.899 - Chiara Bertoglio.ogg", "max": 365},
+  {"id": "chopin-9-2", "set": "romantic", "title": {"ru": "Ноктюрн ми-бемоль мажор", "uk": "Ноктюрн мі-бемоль мажор", "isv": "Nokturn Es-dur", "en": "Nocturne in E-flat major", "de": "Nocturne Es-Dur", "fr": "Nocturne en mi bémol majeur", "it": "Notturno in mi bemolle maggiore"}, "by": "Musopen", "lic": "CC0", "composer": {"ru": "Фредерик Шопен", "uk": "Фридерик Шопен", "isv": "Fryderyk Chopin", "en": "Frédéric Chopin", "de": "Frédéric Chopin", "fr": "Frédéric Chopin", "it": "Fryderyk Chopin"}, "year": "1832", "sec": 274, "src": "https://musopen.org/"},
+  {"id": "saltarello", "set": "romantic", "title": {"ru": "Итальянская симфония, сальтарелла", "uk": "Італійська симфонія, сальтарела", "isv": "Italijanska simfonija, saltarella", "en": "Italian Symphony, Saltarello", "de": "Italienische Sinfonie, Saltarello", "fr": "Symphonie italienne, saltarelle", "it": "Sinfonia Italiana, saltarello"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Феликс Мендельсон", "uk": "Фелікс Мендельсон", "isv": "Felix Mendelssohn", "en": "Felix Mendelssohn", "de": "Felix Mendelssohn", "fr": "Felix Mendelssohn", "it": "Felix Mendelssohn"}, "year": "1833", "sec": 218, "file": "Mendelssohn - Symphony No. 4 in A major, Op. 90 'Italian' - IV. Saltarello. Presto (Musopen Symphony).flac"},
+  {"id": "polonaise", "set": "romantic", "title": {"ru": "Военный полонез", "uk": "Військовий полонез", "isv": "Vojensky polonez", "en": "Military Polonaise", "de": "Militärpolonaise", "fr": "Polonaise « Militaire »", "it": "Polacca «Militare»"}, "by": "Musopen", "lic": "CC0", "composer": {"ru": "Фредерик Шопен", "uk": "Фридерик Шопен", "isv": "Fryderyk Chopin", "en": "Frédéric Chopin", "de": "Frédéric Chopin", "fr": "Frédéric Chopin", "it": "Fryderyk Chopin"}, "year": "1838", "sec": 226, "file": "Chopin - Polonaise op. 40 no 1.ogg"},
+  {"id": "tannhauser", "set": "romantic", "title": {"ru": "«Тангейзер», увертюра", "uk": "«Тангейзер», увертюра", "isv": "„Tannhäuser“, uvertura", "en": "Tannhäuser, Overture", "de": "„Tannhäuser“, Ouvertüre", "fr": "« Tannhäuser », ouverture", "it": "«Tannhäuser», ouverture"}, "by": "United States Marine Band", "lic": "PD", "composer": {"ru": "Рихард Вагнер", "uk": "Ріхард Вагнер", "isv": "Richard Wagner", "en": "Richard Wagner", "de": "Richard Wagner", "fr": "Richard Wagner", "it": "Richard Wagner"}, "year": "1845", "sec": 263, "file": "Overture to Tannhauser - U.S. Marine Band.ogg"},
+  {"id": "rakoczi", "set": "romantic", "title": {"ru": "«Осуждение Фауста», венгерский марш", "uk": "«Засудження Фауста», угорський марш", "isv": "„Osudženje Fausta“, ugrsky marš", "en": "The Damnation of Faust, Hungarian March", "de": "„Fausts Verdammnis“, Ungarischer Marsch", "fr": "« La Damnation de Faust », marche hongroise", "it": "«La dannazione di Faust», marcia ungherese"}, "by": "United States Marine Band", "lic": "PD", "composer": {"ru": "Гектор Берлиоз", "uk": "Гектор Берліоз", "isv": "Hector Berlioz", "en": "Hector Berlioz", "de": "Hector Berlioz", "fr": "Hector Berlioz", "it": "Hector Berlioz"}, "year": "1846", "sec": 288, "bold": true, "file": "Marche Hongroise - U.S. Marine Band.ogg"},
+  {"id": "liebestraum", "set": "romantic", "title": {"ru": "Грёзы любви № 3", "uk": "Мрії кохання № 3", "isv": "Sny ljubovi č. 3", "en": "Liebestraum No. 3", "de": "Liebestraum Nr. 3", "fr": "Rêve d’amour nᵒ 3", "it": "Sogno d’amore n. 3"}, "by": "Al Goldstein Collection", "lic": "BY-SA 2.0", "composer": {"ru": "Ференц Лист", "uk": "Ференц Ліст", "isv": "Ferenc Liszt", "en": "Franz Liszt", "de": "Franz Liszt", "fr": "Franz Liszt", "it": "Franz Liszt"}, "year": "1850", "sec": 265, "file": "Franz Liszt - Liebestraum, Ab Major.ogg"},
+  {"id": "donau", "set": "romantic", "title": {"ru": "«На прекрасном голубом Дунае»", "uk": "«На прекрасному блакитному Дунаї»", "isv": "„Na krasnom modrom Dunaju“", "en": "The Blue Danube", "de": "„An der schönen blauen Donau“", "fr": "« Le Beau Danube bleu »", "it": "«Sul bel Danubio blu»"}, "by": "United States Marine Band", "lic": "PD", "composer": {"ru": "Иоганн Штраус", "uk": "Йоганн Штраус", "isv": "Johann Strauss", "en": "Johann Strauss II", "de": "Johann Strauss (Sohn)", "fr": "Johann Strauss II", "it": "Johann Strauss (figlio)"}, "year": "1867", "sec": 229, "file": "\"An der schönen, blauen Donau\" performed by the US Marine Band.mp3"},
+  {"id": "locus", "set": "romantic", "title": "Locus iste", "by": "Harmonica", "lic": "BY-SA 4.0", "composer": {"ru": "Антон Брукнер", "uk": "Антон Брукнер", "isv": "Anton Bruckner", "en": "Anton Bruckner", "de": "Anton Bruckner", "fr": "Anton Bruckner", "it": "Anton Bruckner"}, "year": "1869", "sec": 164, "file": "Harmonica - Locus iste - live.ogg"},
+  {"id": "valkyries", "set": "romantic", "title": {"ru": "«Валькирия», полёт валькирий", "uk": "«Валькірія», політ валькірій", "isv": "„Valkirija“, polet valkirij", "en": "Die Walküre, Ride of the Valkyries", "de": "„Die Walküre“, Walkürenritt", "fr": "« La Walkyrie », chevauchée des Walkyries", "it": "«La Valchiria», cavalcata delle Valchirie"}, "by": "Philip Milman", "lic": "BY 3.0", "composer": {"ru": "Рихард Вагнер", "uk": "Ріхард Вагнер", "isv": "Richard Wagner", "en": "Richard Wagner", "de": "Richard Wagner", "fr": "Richard Wagner", "it": "Richard Wagner"}, "year": "1870", "sec": 137, "bold": true, "file": "Ride of the Valkyries.ogg"},
+  {"id": "vltava", "set": "romantic", "title": {"ru": "«Влтава»", "uk": "«Влтава»", "isv": "„Vltava“", "en": "Vltava (The Moldau)", "de": "„Die Moldau“", "fr": "« La Moldau »", "it": "«La Moldava»"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Бедржих Сметана", "uk": "Бедржих Сметана", "isv": "Bedřich Smetana", "en": "Bedřich Smetana", "de": "Bedřich Smetana", "fr": "Bedřich Smetana", "it": "Bedřich Smetana"}, "year": "1874", "sec": 229, "file": "Smetana - Má Vlast - Vltava (Musopen Symphony).flac"},
+  {"id": "morning", "set": "romantic", "title": {"ru": "«Пер Гюнт», Утро", "uk": "«Пер Гюнт», Ранок", "isv": "„Peer Gynt“, Jutro", "en": "Peer Gynt, Morning Mood", "de": "„Peer Gynt“, Morgenstimmung", "fr": "« Peer Gynt », Au matin", "it": "«Peer Gynt», Il mattino"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Эдвард Григ", "uk": "Едвард Гріг", "isv": "Edvard Grieg", "en": "Edvard Grieg", "de": "Edvard Grieg", "fr": "Edvard Grieg", "it": "Edvard Grieg"}, "year": "1875", "sec": 228, "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - I. Morning Mood (Musopen Symphony).flac"},
+  {"id": "mountain-king", "set": "romantic", "title": {"ru": "«Пер Гюнт», В пещере горного короля", "uk": "«Пер Гюнт», У печері гірського короля", "isv": "„Peer Gynt“, V pečerě gorskogo kralja", "en": "Peer Gynt, In the Hall of the Mountain King", "de": "„Peer Gynt“, In der Halle des Bergkönigs", "fr": "« Peer Gynt », Dans l’antre du roi de la montagne", "it": "«Peer Gynt», Nell’antro del re della montagna"}, "by": "Musopen Symphony Orchestra", "lic": "PD", "composer": {"ru": "Эдвард Григ", "uk": "Едвард Гріг", "isv": "Edvard Grieg", "en": "Edvard Grieg", "de": "Edvard Grieg", "fr": "Edvard Grieg", "it": "Edvard Grieg"}, "year": "1875", "sec": 153, "bold": true, "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - IV. In the Hall of the Mountain King (Musopen Symphony).flac"},
+  {"id": "larghetto", "set": "romantic", "title": {"ru": "Серенада для струнных, Larghetto", "uk": "Серенада для струнних, Larghetto", "isv": "Serenada za strunne, Larghetto", "en": "Serenade for Strings, Larghetto", "de": "Serenade für Streicher, Larghetto", "fr": "Sérénade pour cordes, Larghetto", "it": "Serenata per archi, Larghetto"}, "by": "Al Goldstein Collection", "lic": "BY-SA 2.0", "composer": {"ru": "Антонин Дворжак", "uk": "Антонін Дворжак", "isv": "Antonín Dvořák", "en": "Antonín Dvořák", "de": "Antonín Dvořák", "fr": "Antonín Dvořák", "it": "Antonín Dvořák"}, "year": "1875", "sec": 254, "file": "Dvorak - Serenade for Strings Op. 22 - Larghetto.ogg"},
+  {"id": "carmen", "set": "romantic", "title": {"ru": "«Кармен», вступление", "uk": "«Кармен», вступ", "isv": "„Carmen“, prědigra", "en": "Carmen, Prelude", "de": "„Carmen“, Vorspiel", "fr": "« Carmen », prélude", "it": "«Carmen», preludio"}, "by": "Musopen", "lic": "CC0", "composer": {"ru": "Жорж Бизе", "uk": "Жорж Бізе", "isv": "Georges Bizet", "en": "Georges Bizet", "de": "Georges Bizet", "fr": "Georges Bizet", "it": "Georges Bizet"}, "year": "1875", "sec": 125, "bold": true, "file": "Carmen - Prelude to Act 1.ogg"},
+  {"id": "brahms-3", "set": "romantic", "title": {"ru": "Симфония № 3, Poco allegretto", "uk": "Симфонія № 3, Poco allegretto", "isv": "Simfonija č. 3, Poco allegretto", "en": "Symphony No. 3, Poco allegretto", "de": "Sinfonie Nr. 3, Poco allegretto", "fr": "Symphonie nᵒ 3, Poco allegretto", "it": "Sinfonia n. 3, Poco allegretto"}, "by": "Musopen Symphony Orchestra", "lic": "CC0", "composer": {"ru": "Иоганнес Брамс", "uk": "Йоганнес Брамс", "isv": "Johannes Brahms", "en": "Johannes Brahms", "de": "Johannes Brahms", "fr": "Johannes Brahms", "it": "Johannes Brahms"}, "year": "1883", "sec": 215, "file": "Brahms, Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto.ogg"},
+  {"id": "holberg", "set": "romantic", "title": {"ru": "«Из времён Хольберга», прелюдия", "uk": "«Із часів Гольберга», прелюдія", "isv": "„Iz časov Holberga“, preludija", "en": "From Holberg’s Time, Praeludium", "de": "„Aus Holbergs Zeit“, Präludium", "fr": "« Du temps de Holberg », prélude", "it": "«Ai tempi di Holberg», preludio"}, "by": "Marine Chamber Orchestra", "lic": "PD", "composer": {"ru": "Эдвард Григ", "uk": "Едвард Гріг", "isv": "Edvard Grieg", "en": "Edvard Grieg", "de": "Edvard Grieg", "fr": "Edvard Grieg", "it": "Edvard Grieg"}, "year": "1884", "sec": 153, "file": "Grieg's Suite for Strings, Op. 40, \"From Holberg’s Time\" - I. Praeludium - Chamber Orchestra - United States Marine Band.mp3", "to": 152.6},
+  {"id": "swan", "set": "fin", "title": {"ru": "«Лебедь»", "uk": "«Лебідь»", "isv": "„Lebed“", "en": "The Swan", "de": "„Der Schwan“", "fr": "« Le Cygne »", "it": "«Il cigno»"}, "by": "Matilda Colliard, Stefano Ligoratti", "lic": "BY 4.0", "composer": {"ru": "Камиль Сен-Санс", "uk": "Каміль Сен-Санс", "isv": "Camille Saint-Saëns", "en": "Camille Saint-Saëns", "de": "Camille Saint-Saëns", "fr": "Camille Saint-Saëns", "it": "Camille Saint-Saëns"}, "year": "1886", "sec": 156, "file": "Camille Saint-Saëns - Le Cygne (No. 13) - Matilda Colliard and Stefano Ligoratti.ogg"},
+  {"id": "gnossienne", "set": "fin", "title": {"ru": "Гноссиенна № 1", "uk": "Гносієна № 1", "isv": "Gnosienna č. 1", "en": "Gnossienne No. 1", "de": "Gnossienne Nr. 1", "fr": "Gnossienne nᵒ 1", "it": "Gnossienne n. 1"}, "by": "La Pianista", "lic": "PD", "composer": {"ru": "Эрик Сати", "uk": "Ерік Саті", "isv": "Erik Satie", "en": "Erik Satie", "de": "Erik Satie", "fr": "Erik Satie", "it": "Erik Satie"}, "year": "1890", "sec": 218, "file": "Satie - Gnossienne 1.ogg"},
+  {"id": "asturias", "set": "fin", "title": {"ru": "Астурия, легенда", "uk": "Астурія, легенда", "isv": "Asturija, legenda", "en": "Asturias (Leyenda)", "de": "Asturias (Leyenda)", "fr": "Asturias (Leyenda)", "it": "Asturias (Leyenda)"}, "by": "Michael Laucke", "lic": "PD", "composer": {"ru": "Исаак Альбенис", "uk": "Ісаак Альбеніс", "isv": "Isaac Albéniz", "en": "Isaac Albéniz", "de": "Isaac Albéniz", "fr": "Isaac Albéniz", "it": "Isaac Albéniz"}, "year": "1892", "sec": 251, "file": "Legend (Leyenda) performed by Michael Laucke.flac"},
+  {"id": "zarathustra", "set": "fin", "title": {"ru": "«Так говорил Заратустра», вступление", "uk": "«Так казав Заратустра», вступ", "isv": "„Tako govoril Zaratustra“, vvod", "en": "Also sprach Zarathustra, Sunrise", "de": "„Also sprach Zarathustra“, Sonnenaufgang", "fr": "« Ainsi parlait Zarathoustra », lever du soleil", "it": "«Così parlò Zarathustra», l’alba"}, "by": "Kevin MacLeod", "lic": "BY 3.0", "composer": {"ru": "Рихард Штраус", "uk": "Ріхард Штраус", "isv": "Richard Strauss", "en": "Richard Strauss", "de": "Richard Strauss", "fr": "Richard Strauss", "it": "Richard Strauss"}, "year": "1896", "sec": 85, "bold": true, "file": "Also Sprach Zarathustra - Einleitung.ogg"},
+  {"id": "clair", "set": "fin", "title": {"ru": "«Лунный свет»", "uk": "«Місячне сяйво»", "isv": "„Lunny svět“", "en": "Clair de lune", "de": "„Clair de lune“", "fr": "« Clair de lune »", "it": "«Clair de lune»"}, "by": "Laurens Goedhart", "lic": "PD", "composer": {"ru": "Клод Дебюсси", "uk": "Клод Дебюссі", "isv": "Claude Debussy", "en": "Claude Debussy", "de": "Claude Debussy", "fr": "Claude Debussy", "it": "Claude Debussy"}, "year": "1905", "sec": 303, "file": "Clair de lune (Claude Debussy) Suite bergamasque.ogg"},
+  {"id": "suk", "set": "fin", "title": {"ru": "Медитация на хорал «Святой Вацлав»", "uk": "Медитація на хорал «Святий Вацлав»", "isv": "Meditacija na horal „Svety Václav“", "en": "Meditation on the Chorale Saint Wenceslas", "de": "Meditation über den Choral „Heiliger Wenzel“", "fr": "Méditation sur le choral « Saint Venceslas »", "it": "Meditazione sul corale «San Venceslao»"}, "by": "Musopen String Quartet", "lic": "PD", "composer": {"ru": "Йозеф Сук", "uk": "Йозеф Сук", "isv": "Josef Suk", "en": "Josef Suk", "de": "Josef Suk", "fr": "Josef Suk", "it": "Josef Suk"}, "year": "1914", "sec": 217, "file": "Suk - Meditation on the Old Czech Chorale Saint Wenceslas, Op. 35a (Musopen String Quartet).flac"},
+  {"id": "shchedryk", "set": "fin", "title": {"ru": "Щедрик", "uk": "Щедрик", "isv": "Ščedryk", "en": "Shchedryk (Carol of the Bells)", "de": "Schtschedryk", "fr": "Chtchedryk", "it": "Ščedryk"}, "by": "United States Air Force Heritage of America Band", "lic": "PD", "composer": {"ru": "Николай Леонтович", "uk": "Микола Леонтович", "isv": "Mykola Leontovyč", "en": "Mykola Leontovych", "de": "Mykola Leontowytsch", "fr": "Mykola Leontovytch", "it": "Mykola Leontovyč"}, "year": "1916", "sec": 139, "bold": true, "file": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3", "to": 138.5, "fade": 1.5}
  ]
 }

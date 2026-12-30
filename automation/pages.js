@@ -19,7 +19,7 @@ const HERE = path.join(__dirname, 'pages');
 const LANGS = ['ru', 'uk', 'isv', 'en', 'de', 'fr', 'it'];
 const HREFLANG = { ru: 'ru', uk: 'uk', en: 'en', de: 'de', fr: 'fr', it: 'it' };        /* Interslavic has no ISO 639-1 code, search engines reject it here */
 const OG_LOCALE = { ru: 'ru_RU', uk: 'uk_UA', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', it: 'it_IT' };
-const SECTIONS = ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'kanaly', 'podderzhka', 'kontakty'];
+const SECTIONS = ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'muzyka', 'kanaly', 'podderzhka', 'kontakty'];
 const NEWS_LATEST = 40;               /* items on the front news page; older ones live on the month pages */
 const NEWS_OWN_PAGE = 500;            /* characters a news item needs to get a page of its own */
 const BRAND = 'Ehre und Treue';
@@ -149,6 +149,43 @@ function tronOk(a) {
 const textHash = (title, desc, body) => sha(title + '\n' + desc + '\n' + body.replace(/<a class="chan-last"[\s\S]*?<\/a>/g, '').replace(/<p class="(?:count|phead-count)">[\s\S]*?<\/p>/g, '')
   .replace(/<section class="sec rel"[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).slice(0, 12);
 
+/* ---------------- music: automation/music.json ---------------- */
+const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="sl"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></g><g class="wv"><path d="M5 19V9"/><path d="M9.700 19V5"/><path d="M14.300 19V11"/><path d="M19 19V7"/></g></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.500v13l10.500-6.500z"/><path class="ps" d="M8 6v12M16 6v12"/></svg>';
+/* one, few, many: Slavic languages; one, many: the rest */
+const plural = (l, n, f) => /^(ru|uk|isv)$/.test(l) ? (n % 10 === 1 && n % 100 !== 11 ? f[0] : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? f[1] : f[2]) : (n === 1 || (l === 'fr' && n === 0) ? f[0] : f[1]);
+function musicLib(repo, log) {
+  const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'music.json'), 'utf8')), tr = (v, l) => v && typeof v === 'object' && !Array.isArray(v) ? v[l] : v || '';
+  const gone = M.tracks.filter(t => !fs.existsSync(path.join(repo, 'media', 'music', t.id + '.mp3')));          /* a lost recording must not hold back the pages */
+  if (gone.length) { log('music: no files for ' + gone.length + ' recordings: ' + gone.slice(0, 5).map(t => t.id).join(', ')); M.tracks = M.tracks.filter(t => !gone.includes(t)); M.sets = M.sets.filter(s => M.tracks.some(t => t.set === s.id)); }
+  const calm = sets => [].concat(...sets.map(s => M.tracks.filter(t => t.set === s && !t.bold).map(t => t.id)));
+  const lib = Object.assign({}, M, { tr, ui: (k, l) => tr(M.ui[k], l),
+    /* "Claude Debussy, 1913 · Sarah Bassingthwaighte" */
+    sub: (t, l) => [[tr(t.composer, l), tr(t.year, l)].filter(Boolean).join(', '), tr(t.by, l)].filter(Boolean).join(' · '),
+    source: t => t.src || 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(t.file.replace(/ /g, '_')).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/%2C/g, ','),
+    forSection: s => calm(M.pages[s || ''] || M.pages['']),
+    /* the age an article speaks of: words of the headline weigh more than words of the text */
+    forArticle: p => {
+      const own = M.articles[p.id];
+      if (own) return calm(own);
+      const head = plain([p.title, p.series].join(' ')).toLowerCase() + (p.tags || []).map(x => ' #' + x.toLowerCase()).join(''), text = plain((p.body || []).slice(0, 40).join(' ')).toLowerCase();
+      const found = M.words.map(([re, sets]) => ({ sets: sets.split(' '), w: (new RegExp(re).test(head) ? 6 : 0) + Math.min(9, (text.match(new RegExp(re, 'g')) || []).length) })).filter(x => x.w >= 5).sort((a, b) => b.w - a.w);
+      return calm(found.length ? found.filter(x => x.w >= found[0].w * 0.6).slice(0, 2).reduce((a, x) => a.concat(x.sets), []) : M.pages.article);
+    },
+    /* what the player loads when it is opened or when music begins */
+    player: l => ({ ui: Object.fromEntries(['menu', 'era', 'page', 'all', 'vol', 'now', 'next', 'more', 'on', 'off', 'bad'].map(k => [k, tr(M.ui[k], l)])),
+      sets: M.sets.map(s => [s.id, tr(s.name, l), M.tracks.filter(t => t.set === s.id).map(t => t.id)]),
+      t: Object.fromEntries(M.tracks.map(t => [t.id, [tr(t.title, l), [tr(t.composer, l), tr(t.by, l)].filter(Boolean).join(' · ')]])) }),
+    ld: (l, abs, pg) => ({ '@type': 'MusicPlaylist', name: pg.title, description: pg.desc, inLanguage: l, url: abs(pg.path), numTracks: M.tracks.length, track: M.tracks.map(t => {
+      const o = { '@type': 'MusicRecording', name: tr(t.title, l), duration: 'PT' + Math.floor(t.sec / 60) + 'M' + t.sec % 60 + 'S', url: abs(pg.path) + '#' + t.set, isAccessibleForFree: true };
+      if (typeof t.by === 'string') o.byArtist = { '@type': 'MusicGroup', name: t.by };
+      if (t.composer && !/chant|school|court/i.test(tr(t.composer, 'en'))) o.recordingOf = { '@type': 'MusicComposition', name: tr(t.title, l), composer: { '@type': 'Person', name: tr(t.composer, l) } };
+      if (M.lic[t.lic][1]) o.license = M.lic[t.lic][1];
+      return o;
+    }) }) });
+  return lib;
+}
+
 /* ---------------- build ---------------- */
 function build(opts) {
   const repo = opts.repo, base = String(opts.base).replace(/\/$/, ''), today = opts.today || new Date().toISOString().slice(0, 10), log = opts.log || (() => {});
@@ -177,8 +214,10 @@ function build(opts) {
   const css = fs.readFileSync(path.join(repo, 'assets', 'fonts.css'), 'utf8') + between(index, '<style id="css">', '</style>') + '\n' + vars + '\n' + fs.readFileSync(path.join(HERE, 'extra.css'), 'utf8');
   const js = fs.readFileSync(path.join(HERE, 'p.js'), 'utf8').replace('__GC__', () => ((raw.site || {}).stats || {}).goatcounter || '').replace('__BASE__', () => base);
   const homeJs = fs.readFileSync(path.join(HERE, 'home.js'), 'utf8');
-  out.file('assets/site.css', css); out.file('assets/p.js', js); out.file('assets/home.js', homeJs);
-  const V = { css: sha(css).slice(0, 8), js: sha(js).slice(0, 8), home: sha(homeJs).slice(0, 8) };
+  const music = musicLib(repo, log), mJs = fs.readFileSync(path.join(HERE, 'm.js'), 'utf8').replace("'__CONF__'", () => JSON.stringify({ auto: music.auto !== false, volume: music.volume }));
+  out.file('assets/site.css', css); out.file('assets/p.js', js); out.file('assets/home.js', homeJs); out.file('assets/m.js', mJs);
+  const V = { css: sha(css).slice(0, 8), js: sha(js).slice(0, 8), home: sha(homeJs).slice(0, 8), m: sha(mJs).slice(0, 8), mus: {} };
+  for (const l of LANGS) { const t = JSON.stringify(music.player(l)); out.file('assets/music/' + l + '.json', t); V.mus[l] = sha(t).slice(0, 8); }
 
   /* ---- addresses ---- */
   const pre = l => l === 'ru' ? '/' : '/' + l + '/';
@@ -254,7 +293,7 @@ function build(opts) {
   }
 
   /* ---- page parts ---- */
-  const L = k => app.L(k);
+  const L = k => k === 'muzyka' ? music.ui('menu', app.LANG) : app.L(k);
   const ORG = { '@type': 'Organization', '@id': base + '/#org', name: BRAND, alternateName: 'New Europe', url: base + '/', logo: { '@type': 'ImageObject', url: base + '/assets/icon-512.png', width: 512, height: 512 }, sameAs: app.chans().map(c => c.link).filter(x => /^https:\/\//.test(x || '')) };
   const crumbsLD = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: abs(x[1]) })) });
   const ogFor = cover => {
@@ -263,7 +302,7 @@ function build(opts) {
     if (/^\/media\/[\w\-/]+\.(?:jpe?g|png)$/.test(cover || '')) return cover;
     return '/media/og/hero.jpg';
   };
-  const navItems = () => ['stati', 'kniga', 'novosti', 'citaty', 'galereya', 'kanaly', 'podderzhka', 'kontakty'].filter(n => n !== 'podderzhka' || app.hasSupport());
+  const navItems = () => SECTIONS.filter(n => n !== 'podderzhka' || app.hasSupport());
   const navHref = (n, l) => U[l]['s:' + n];
   function shell(pg) {
     const l = pg.lang, cur = pg.section;
@@ -274,13 +313,14 @@ function build(opts) {
     return '<a class="skip" href="#view">' + esc(L('skip')) + '</a>' +
       '<header class="site-head" id="head"><div class="head-in"><a class="brand" href="' + U[l]['s:'] + '" aria-label="' + esc(L('brandHome')) + '">' + brand + '</a>' +
       '<nav class="nav" aria-label="' + esc(L('sections')) + '">' + nav + '</nav>' +
+      '<div class="mus" id="mus"><a class="mus-btn" id="musBtn" href="' + U[l]['s:muzyka'] + '" data-lib="/assets/music/' + l + '.json?v=' + V.mus[l] + '" aria-label="' + esc(L('muzyka')) + '" title="' + esc(L('muzyka')) + '">' + NOTE + '</a><div class="mus-p" id="musP" hidden></div></div>' +
       '<div class="lang" id="lang"><button type="button" class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langList" aria-label="' + esc(L('language')) + ': ' + app.LANG_NAME[l] + '"><span>' + l.toUpperCase() + '</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' +
       '<ul class="lang-list" id="langList" hidden>' + langs.map(x => '<li><a href="' + x.href + '" lang="' + x.l + '"' + (HREFLANG[x.l] ? ' hreflang="' + x.l + '"' : '') + (x.l === l ? ' aria-current="true"' : '') + '><b>' + x.l.toUpperCase() + '</b>' + app.LANG_NAME[x.l] + '</a></li>').join('') + '</ul></div>' +
       '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="' + esc(L('menu')) + '"><span></span><span></span><span></span></button></div>' + (/ class="r-body/.test(pg.body) ? '<div class="prog" aria-hidden="true"><i id="progBar"></i></div>' : '') + '</header>' +
       '<dialog class="menu" id="menu" aria-label="' + esc(L('menu')) + '"><div class="menu-top"><a class="brand" href="' + U[l]['s:'] + '">' + brand + '</a><button class="menu-x" type="button" id="menuX" aria-label="' + esc(L('closeMenu')) + '"><span></span><span></span></button></div>' +
       '<nav aria-label="' + esc(L('sections')) + '"><a href="' + U[l]['s:'] + '"' + (cur === '' ? ' aria-current="page"' : '') + '><span class="m-ru">' + esc(L('home')) + '</span></a>' + navItems().map(n => '<a href="' + navHref(n, l) + '"' + (n === cur ? ' aria-current="page"' : '') + '><span class="m-ru">' + esc(L(n)) + '</span></a>').join('') + '</nav>' +
       '<div class="m-langs" role="group" aria-label="' + esc(L('language')) + '">' + langs.map(x => '<a class="chip" href="' + x.href + '" lang="' + x.l + '"' + (x.l === l ? ' aria-current="true"' : '') + '>' + app.LANG_NAME[x.l] + '</a>').join('') + '</div></dialog>' +
-      '<main id="view" tabindex="-1">' + pg.body + '</main>' +
+      '<main id="view" tabindex="-1" data-mus="' + (pg.music || music.forSection(pg.section)).join(' ') + '">' + pg.body + '</main>' +
       '<footer class="foot" id="foot"><div class="meander" aria-hidden="true"></div><div class="foot-in"><div><p class="foot-brand" lang="de">Ehre und Treue</p><p class="foot-motto">' + esc(L('footMotto')) + '</p>' +
       (c.bot ? '<p class="foot-contact">' + esc(L('footContact')) + '<a href="' + esc(c.link) + '"' + EXT + '>@' + esc(c.bot) + '</a></p>' : '') + '</div>' +
       '<nav class="foot-nav" aria-label="' + esc(L('sections')) + '">' + navItems().map(n => '<a href="' + navHref(n, l) + '">' + esc(L(n)) + '</a>').join('') + '<a href="' + pre(l) + 'rss.xml">RSS</a></nav></div>' +
@@ -306,7 +346,7 @@ function build(opts) {
   const doc = pg => {
     const f = { ru: 'cyrillic', uk: 'cyrillic' }[pg.lang] || 'latin';
     return '<!doctype html>\n<html lang="' + pg.lang + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="referrer" content="no-referrer">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n' + head(pg) + (pg.path === '/' ? '<script src="/assets/home.js?v=' + V.home + '"></script>\n' : '') + (pg.key === 's:' ? '<link rel="preload" as="image" href="' + app.MEDIA.hero + '" fetchpriority="high">\n' : '') + (pg.key === 's:stati' ? '<noscript><style>#tools{display:none}</style></noscript>\n' : '') +
-      '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/eb-garamond-' + f + '-400-normal.woff2" crossorigin>\n<link rel="stylesheet" href="/assets/site.css?v=' + V.css + '">\n<script src="/assets/p.js?v=' + V.js + '" defer></script>\n</head>\n<body>\n' + shell(pg) + '\n<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>\n</body>\n</html>\n';
+      '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/eb-garamond-' + f + '-400-normal.woff2" crossorigin>\n<link rel="stylesheet" href="/assets/site.css?v=' + V.css + '">\n<script src="/assets/p.js?v=' + V.js + '" defer></script>\n<script src="/assets/m.js?v=' + V.m + '" defer></script>\n</head>\n<body>\n' + shell(pg) + '\n<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>\n</body>\n</html>\n';
   };
 
   /* ---- the pages ---- */
@@ -325,6 +365,21 @@ function build(opts) {
     return days.map(d => '<section class="day"><h2 class="day-h"><time datetime="' + esc(d) + '">' + esc(app.fmtDateL(d)) + '</time></h2><ol class="feed">' + by[d].map(n => newsItem(n, l)).join('') + '</ol></section>').join('');
   };
   const SEP = l => l === 'fr' ? ' ; ' : '; ';
+  /* the music: an era is a heading with a list of recordings. Without scripts every recording is a link to its file */
+  function musicPage(l) {
+    const t = (k) => esc(music.ui(k, l)), n = music.tracks.length, noun = plural(l, n, music.ui('n', l)), mm = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const item = x => '<li><a class="mp-b" href="/media/music/' + x.id + '.mp3" data-m="' + x.id + '">' + PLAY + '<span class="mp-t"><b>' + esc(music.tr(x.title, l)) + '</b><small>' + esc(music.sub(x, l)) + '</small></span><time datetime="PT' + Math.floor(x.sec / 60) + 'M' + x.sec % 60 + 'S">' + mm(x.sec) + '</time></a>' +
+      '<a class="mp-lic" href="' + esc(music.source(x)) + '"' + EXT + ' title="' + esc(x.lic === 'PD' ? music.ui('pd', l) : music.lic[x.lic][0]) + '">' + esc(music.lic[x.lic][0]) + '</a></li>';
+    let h = app.pageHead(t('h1'), t('sub'), 'laurel', t('menu'), '<p class="phead-count">' + n + ' ' + esc(noun) + '</p>', '50% 26%').replace(app.MEDIA.laurel, '/media/img/orpheus.webp');
+    h += '<section class="sec mp"><div class="wrap"><p class="mp-lede">' + t('lede') + '</p><div class="mp-top" id="mpTop"></div>';
+    for (const s of music.sets) {
+      const own = music.tracks.filter(x => x.set === s.id), kinds = Array.from(new Set(own.map(x => x.kind || '')));
+      h += '<section class="mp-s" id="' + s.id + '" aria-labelledby="mp-' + s.id + '"><div class="mp-h"><h2 id="mp-' + s.id + '">' + esc(music.tr(s.name, l)) + '</h2><p>' + esc(music.tr(s.text, l)) + '</p></div><div>' +
+        kinds.map(k => (k ? '<h3 class="mp-k">' + t(k) + '</h3>' : '') + '<ul class="mp-l">' + own.filter(x => (x.kind || '') === k).map(item).join('') + '</ul>').join('') + '</div></section>';
+    }
+    const used = Array.from(new Set(music.tracks.map(x => x.lic))).filter(k => music.lic[k][1]).sort();
+    return h + '<section class="mp-src"><h2>' + t('src') + '</h2><p>' + t('srcText') + '</p><p>' + t('sa') + ' ' + t('lic') + (l === 'fr' ? ' : ' : ': ') + used.map(k => '<a href="' + music.lic[k][1] + '"' + EXT + '>' + esc(music.lic[k][0]) + '</a>').join(', ') + '.</p><p>' + t('pic') + '</p></section></div></section>';
+  }
   for (const l of LANGS) {
     setLang(l);
     app.articleUrl = p => U[l]['a:' + p.id] ? abs(U[l]['a:' + p.id]) : '';
@@ -354,7 +409,7 @@ function build(opts) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(p.date || '')) art.datePublished = p.date;
       if (tags.length) art.keywords = tags.join(', ');
       const src = app.img(cover); if (src) art.image.push(abs(src));
-      add({ lang: l, key: 'a:' + p.id, section: 'stati', path: U[l]['a:' + p.id], title: t, desc, og, article: true, date: p.date, body, noindex: thin, pics: src ? [src] : [], ld: [art, crumbsLD([homeCrumb, [L('stati'), U[l]['s:stati']], [t, U[l]['a:' + p.id]]]), ORG] });
+      add({ lang: l, key: 'a:' + p.id, section: 'stati', path: U[l]['a:' + p.id], title: t, desc, og, article: true, music: music.forArticle(p0), date: p.date, body, noindex: thin, pics: src ? [src] : [], ld: [art, crumbsLD([homeCrumb, [L('stati'), U[l]['s:stati']], [t, U[l]['a:' + p.id]]]), ORG] });
     }
 
     /* the donation page: the address is checked and drawn as a QR code here, once, not in every browser */
@@ -430,6 +485,8 @@ function build(opts) {
     }
     const lib = app.library();
     if (lib.length) secPage('galereya', app.pageGallery().replace('<div class="masonry">', '<div class="masonry" data-l="' + esc([L('viewer'), L('close'), L('prevImg'), L('nextImg')].join('|')) + '">'), { desc: S.galereya[1].replace('{n}', lib.length), og: '/media/og/caryatids.jpg', pics: lib.map(e => app.img(e.src)).filter(Boolean) });
+    const mp = secPage('muzyka', musicPage(l), { desc: S.muzyka[1].replace('{n}', music.tracks.length), og: '/media/og/orpheus.jpg', pics: ['/media/img/orpheus.webp'] });
+    mp.ld.push(music.ld(l, abs, mp));
     secPage('kanaly', app.pageChannels(), { og: '/media/og/eur.jpg' });
     secPage('kontakty', app.pageContacts(), { og: '/media/og/eagle.jpg' });
 
@@ -474,7 +531,7 @@ function build(opts) {
   const idx = pages.filter(p => !p.noindex).sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang));
   out.file('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     idx.map(p => '<url><loc>' + abs(p.path) + '</loc><lastmod>' + p.mod + '</lastmod>' + (p.pics || []).slice(0, 200).map(s => '<image:image><image:loc>' + abs(s) + '</image:loc></image:image>').join('') + '</url>').join('\n') + '\n</urlset>\n');
-  out.file('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /automation/\nDisallow: /app/\nDisallow: /api/\n\nSitemap: ' + base + '/sitemap.xml\n');
+  out.file('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /automation/\nDisallow: /app/\nDisallow: /api/\nDisallow: /media/music/\n\nSitemap: ' + base + '/sitemap.xml\n');
   if (/^[a-z0-9-]{8,128}$/i.test(opts.indexNowKey || '')) out.file(opts.indexNowKey + '.txt', opts.indexNowKey);
 
   /* the application: data and templates only, never shown in search */
