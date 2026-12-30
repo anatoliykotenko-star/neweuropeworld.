@@ -76,7 +76,7 @@ async function searchPictures(query) {
     if (ii.width / ii.height > 2.2 || ii.height / ii.width > 2.2) { skip('shape'); continue; }
     if (!FREE.test(of('LicenseShortName'))) { skip('licence'); continue; }
     if (NOT_A_PICTURE.test(p.title)) { skip('subject'); continue; }
-    if (!process.env.COMMONS_API && !/^https:\/\/upload\.wikimedia\.org\//.test(ii.thumburl || '')) { skip('address ' + String(ii.thumburl || 'none').slice(0, 45)); continue; }
+    if (!process.env.COMMONS_API && !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(ii.thumburl || '')) { skip('address ' + String(ii.thumburl || 'none').slice(0, 45)); continue; }
     out.push({ title: String(p.title).replace(/^File:/, '').replace(/\.\w+$/, ''), url: ii.thumburl, w: ii.thumbwidth, h: ii.thumbheight, page: ii.descriptionurl, license: of('LicenseShortName'),
       artist: of('Artist').slice(0, 160), name: of('ObjectName').slice(0, 200), date: of('DateTimeOriginal').slice(0, 80), about: of('ImageDescription').slice(0, 500) });
   }
