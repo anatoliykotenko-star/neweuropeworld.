@@ -1,0 +1,384 @@
+{
+ "tracks": [
+  {
+   "id": "seikilos-voice",
+   "set": "greece",
+   "file": "Ο Επιτάφιος του Σεῖκιλου - Epitaph of Seikilos.ogg"
+  },
+  {
+   "id": "orfeo",
+   "set": "greece",
+   "file": "Orfeo - Toccata.ogg"
+  },
+  {
+   "id": "prometheus",
+   "set": "greece",
+   "file": "Beethoven Prometheus Creatures Op. 43 No. 1 - Overture.ogg"
+  },
+  {
+   "id": "syrinx",
+   "set": "greece",
+   "file": "Debussy - Syrinx.ogg"
+  },
+  {
+   "id": "delphes",
+   "set": "greece",
+   "file": "Claude Debussy - I Livre Prelude I... (...Danseuses de Delphes) - Patrizia Prati.ogg"
+  },
+  {
+   "id": "gymnopedie",
+   "set": "greece",
+   "file": "Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg"
+  },
+  {
+   "id": "appian",
+   "set": "rome",
+   "file": "Respighi Pines of the Appian way.oga"
+  },
+  {
+   "id": "catacomb",
+   "set": "rome",
+   "file": "Respighi Pines near a catacomb.ogg"
+  },
+  {
+   "id": "coriolan",
+   "set": "rome",
+   "file": "Ouvertüre \"Coriolan\" (c-moll, op. 62).ogg"
+  },
+  {
+   "id": "carnival",
+   "set": "rome",
+   "file": "Hector Berlioz - roman carnival overture, op. 9.ogg"
+  },
+  {
+   "id": "mars",
+   "set": "rome",
+   "file": "Holst- mars.ogg"
+  },
+  {
+   "id": "magnificat",
+   "set": "middle",
+   "file": "Schola Gregoriana-Antiphona et Magnificat.ogg"
+  },
+  {
+   "id": "resurrexi",
+   "set": "middle",
+   "file": "The Tudor Consort - 02 - Introit - Resurrexi et Adhuc Tecum Sum.ogg"
+  },
+  {
+   "id": "salve",
+   "set": "middle",
+   "file": "Petits Chanteurs de Passy - Salve Regina de Hermann Contract.ogg"
+  },
+  {
+   "id": "veni",
+   "set": "middle",
+   "file": "Veni.sancte.spiritus.ogg"
+  },
+  {
+   "id": "dies-irae",
+   "set": "middle",
+   "file": "Dies.irae.ogg"
+  },
+  {
+   "id": "hildegard",
+   "set": "middle",
+   "file": "O frondens.ogg"
+  },
+  {
+   "id": "breves",
+   "set": "middle",
+   "file": "Breves dies hominis.ogg"
+  },
+  {
+   "id": "strela",
+   "set": "middle",
+   "file": "Santa Maria.ogg"
+  },
+  {
+   "id": "chantar",
+   "set": "middle",
+   "file": "A Chantar.ogg"
+  },
+  {
+   "id": "josquin",
+   "set": "renaissance",
+   "file": "Josquin Desprez -- Mille regretz.opus"
+  },
+  {
+   "id": "palestrina",
+   "set": "renaissance",
+   "file": "The Tudor Consort - 02 - Palestrina - Kyrie - Missa Sicut lilium inter spinas.ogg"
+  },
+  {
+   "id": "tallis",
+   "set": "renaissance",
+   "file": "The Tudor Consort - Thomas Tallis - Loquebantur variis linguis.ogg"
+  },
+  {
+   "id": "byrd",
+   "set": "renaissance",
+   "file": "Byrd 4-Part Mass - Agnus Dei.ogg"
+  },
+  {
+   "id": "allegri",
+   "set": "renaissance",
+   "file": "Allegri - Miserere Mei, Deus - Ensamble Escénico Vocal (audio).ogg"
+  },
+  {
+   "id": "dowland",
+   "set": "renaissance",
+   "file": "Flow, my tears.ogg"
+  },
+  {
+   "id": "dowland2",
+   "set": "renaissance",
+   "file": "John Dowland -- Can she excuse my wrongs-.opus"
+  },
+  {
+   "id": "praetorius",
+   "set": "renaissance",
+   "file": "Volte - Stellar Brass - United States Air Force Band of the Rockies.mp3"
+  },
+  {
+   "id": "gesualdo",
+   "set": "renaissance",
+   "file": "Gesualdo-moro lasso al mio duolo.ogg"
+  },
+  {
+   "id": "winter",
+   "set": "baroque",
+   "file": "Vivaldi - Four Seasons 4 Winter mvt 1 Allegro non molto - John Harrison violin.oga"
+  },
+  {
+   "id": "summer",
+   "set": "baroque",
+   "file": "Vivaldi - Four Seasons 2 Summer mvt 3 Presto - John Harrison violin.oga"
+  },
+  {
+   "id": "spring",
+   "set": "baroque",
+   "file": "Vivaldi - Four Seasons 1 Spring mvt 1 Allegro - John Harrison violin.oga"
+  },
+  {
+   "id": "toccata",
+   "set": "baroque",
+   "file": "Bach, Toccata und Fuge d-moll BWV 565, Norbert Schenk.mp3"
+  },
+  {
+   "id": "air",
+   "set": "baroque",
+   "file": "Air - Air Force Strings - United States Air Force Band.mp3"
+  },
+  {
+   "id": "brandenburg",
+   "set": "baroque",
+   "file": "Bach - Brandenburg Concerto No. 3 - 1. Allegro.ogg"
+  },
+  {
+   "id": "jesus",
+   "set": "baroque",
+   "file": "Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg"
+  },
+  {
+   "id": "cello",
+   "set": "baroque",
+   "file": "JOHN MICHEL CELLO-J S BACH CELLO SUITE 1 in G Prelude.ogg"
+  },
+  {
+   "id": "sheba",
+   "set": "baroque",
+   "file": "Handel - Arrival of the Queen of Sheba.ogg"
+  },
+  {
+   "id": "corelli",
+   "set": "baroque",
+   "file": "Corelli - Concerto Grosso in G minor - Christmas Concerto - part 1.ogg"
+  },
+  {
+   "id": "tedeum",
+   "set": "baroque",
+   "file": "Charpentier, Te Deum (Prelude).ogg"
+  },
+  {
+   "id": "pachelbel",
+   "set": "baroque",
+   "file": "Canon (2004) - Strolling Strings - United States Air Force Band.mp3"
+  },
+  {
+   "id": "mozart-40",
+   "set": "classic",
+   "file": "Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac"
+  },
+  {
+   "id": "flute",
+   "set": "classic",
+   "file": "Mozart - Die Zauberflöte, K620 - Overture (Musopen Symphony).flac"
+  },
+  {
+   "id": "figaro",
+   "set": "classic",
+   "file": "Mozart - Le nozze di Figaro, K492 - Overture (Musopen Symphony).flac"
+  },
+  {
+   "id": "nachtmusik",
+   "set": "classic",
+   "file": "Mozart - Eine kleine Nachtmusik - 1. Allegro.ogg"
+  },
+  {
+   "id": "laudate",
+   "set": "classic",
+   "file": "Mozart - Vesperae Solemmes de Confessore - Laudate Dominum.ogg"
+  },
+  {
+   "id": "lark",
+   "set": "classic",
+   "file": "Haydn - String Quartet, Op. 64 No. 5 in D major 'The Lark' - I. Allegro moderato (Musopen String Quartet).flac"
+  },
+  {
+   "id": "beethoven-5",
+   "set": "classic",
+   "file": "Ludwig van Beethoven - symphony no. 5 in c minor, op. 67 - i. allegro con brio.ogg"
+  },
+  {
+   "id": "pathetique",
+   "set": "classic",
+   "file": "Daniel Veesey - 02 - Sonata 8 Pathetique - II Adagio cantabile.ogg"
+  },
+  {
+   "id": "egmont",
+   "set": "classic",
+   "file": "Beethoven EgmontOvertureOp.84 LudwigVanBeethoven-EgmontOvertureOp.84.ogg"
+  },
+  {
+   "id": "europe",
+   "set": "classic",
+   "file": "Anthem of Europe (US Navy instrumental long version).ogg"
+  },
+  {
+   "id": "schubert",
+   "set": "romantic",
+   "file": "Schubert's Impromptu no. 3 in G-flat major, D.899 - Chiara Bertoglio.ogg"
+  },
+  {
+   "id": "saltarello",
+   "set": "romantic",
+   "file": "Mendelssohn - Symphony No. 4 in A major, Op. 90 'Italian' - IV. Saltarello. Presto (Musopen Symphony).flac"
+  },
+  {
+   "id": "polonaise",
+   "set": "romantic",
+   "file": "Chopin - Polonaise op. 40 no 1.ogg"
+  },
+  {
+   "id": "liebestraum",
+   "set": "romantic",
+   "file": "Franz Liszt - Liebestraum, Ab Major.ogg"
+  },
+  {
+   "id": "valkyries",
+   "set": "romantic",
+   "file": "Ride of the Valkyries.ogg"
+  },
+  {
+   "id": "tannhauser",
+   "set": "romantic",
+   "file": "Overture to Tannhauser - U.S. Marine Band.ogg"
+  },
+  {
+   "id": "brahms-3",
+   "set": "romantic",
+   "file": "Brahms, Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto.ogg"
+  },
+  {
+   "id": "morning",
+   "set": "romantic",
+   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - I. Morning Mood (Musopen Symphony).flac"
+  },
+  {
+   "id": "aase",
+   "set": "romantic",
+   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - II. The Death of Aase (Musopen Symphony).flac"
+  },
+  {
+   "id": "mountain-king",
+   "set": "romantic",
+   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - IV. In the Hall of the Mountain King (Musopen Symphony).flac"
+  },
+  {
+   "id": "vltava",
+   "set": "romantic",
+   "file": "Smetana - Má Vlast - Vltava (Musopen Symphony).flac"
+  },
+  {
+   "id": "larghetto",
+   "set": "romantic",
+   "file": "Dvorak - Serenade for Strings Op. 22 - Larghetto.ogg"
+  },
+  {
+   "id": "donau",
+   "set": "romantic",
+   "file": "\"An der schönen, blauen Donau\" performed by the US Marine Band.mp3"
+  },
+  {
+   "id": "rakoczi",
+   "set": "romantic",
+   "file": "Marche Hongroise - U.S. Marine Band.ogg"
+  },
+  {
+   "id": "carmen",
+   "set": "romantic",
+   "file": "Carmen - Prelude to Act 1.ogg"
+  },
+  {
+   "id": "locus",
+   "set": "romantic",
+   "file": "Harmonica - Locus iste - live.ogg"
+  },
+  {
+   "id": "swan",
+   "set": "fin",
+   "file": "Camille Saint-Saëns - Le Cygne (No. 13) - Matilda Colliard and Stefano Ligoratti.ogg"
+  },
+  {
+   "id": "clair",
+   "set": "fin",
+   "file": "Clair de lune (Claude Debussy) Suite bergamasque.ogg"
+  },
+  {
+   "id": "cathedrale",
+   "set": "fin",
+   "file": "La Cathédrale engloutie - Claude Debussy - performed by Ivan Ilic.ogg"
+  },
+  {
+   "id": "gnossienne",
+   "set": "fin",
+   "file": "Satie - Gnossienne 1.ogg"
+  },
+  {
+   "id": "suk",
+   "set": "fin",
+   "file": "Suk - Meditation on the Old Czech Chorale Saint Wenceslas, Op. 35a (Musopen String Quartet).flac"
+  },
+  {
+   "id": "zarathustra",
+   "set": "fin",
+   "file": "Also Sprach Zarathustra - Einleitung.ogg"
+  },
+  {
+   "id": "asturias",
+   "set": "fin",
+   "file": "Legend (Leyenda) performed by Michael Laucke.flac"
+  },
+  {
+   "id": "shchedryk",
+   "set": "fin",
+   "file": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3"
+  },
+  {
+   "id": "holberg",
+   "set": "fin",
+   "file": "Grieg's Suite for Strings, Op. 40, \"From Holberg’s Time\" - I. Praeludium - Chamber Orchestra - United States Marine Band.mp3"
+  }
+ ]
+}
