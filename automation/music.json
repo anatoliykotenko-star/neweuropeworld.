@@ -1,6 +1,18 @@
 {
  "tracks": [
   {
+   "id": "delphic-a",
+   "set": "score",
+   "file": "1st delphic hymn.mid",
+   "raw": true
+  },
+  {
+   "id": "delphic-b",
+   "set": "score",
+   "file": "Primeiro Hino Délfico.mid",
+   "raw": true
+  },
+  {
    "id": "seikilos-voice",
    "set": "greece",
    "file": "Ο Επιτάφιος του Σεῖκιλου - Epitaph of Seikilos.ogg"
@@ -53,7 +65,9 @@
   {
    "id": "mars",
    "set": "rome",
-   "file": "Holst- mars.ogg"
+   "file": "Holst- mars.ogg",
+   "to": 207.5,
+   "fade": 3
   },
   {
    "id": "magnificat",
@@ -256,9 +270,15 @@
    "file": "Anthem of Europe (US Navy instrumental long version).ogg"
   },
   {
+   "id": "moonlight-r",
+   "set": "classic",
+   "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"
+  },
+  {
    "id": "schubert",
    "set": "romantic",
-   "file": "Schubert's Impromptu no. 3 in G-flat major, D.899 - Chiara Bertoglio.ogg"
+   "file": "Schubert's Impromptu no. 3 in G-flat major, D.899 - Chiara Bertoglio.ogg",
+   "max": 365
   },
   {
    "id": "saltarello",

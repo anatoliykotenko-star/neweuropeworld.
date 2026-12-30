@@ -80,10 +80,13 @@ function bounds(db, t) {
   return { from, to, fade };
 }
 function encode(src, dst, t, b) {
-  const len = b.to - b.from;
-  run('ffmpeg', ['-v', 'error', '-y', '-ss', b.from.toFixed(2), '-t', len.toFixed(2), '-i', src, '-map', '0:a:0', '-map_metadata', '-1',
-    '-af', 'aformat=channel_layouts=stereo,loudnorm=I=-20:TP=-2:LRA=9,afade=t=in:d=0.25,afade=t=out:st=' + (len - b.fade).toFixed(2) + ':d=' + b.fade,
-    '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '3', '-metadata', 'title=' + (t.title || {}).en, '-metadata', 'artist=' + t.by, '-metadata', 'copyright=' + t.license, dst]);
+  const len = b.to - b.from, wav = dst + '.wav';
+  run('ffmpeg', ['-v', 'error', '-y', '-ss', b.from.toFixed(2), '-t', len.toFixed(2), '-i', src, '-map', '0:a:0', '-af', 'aformat=channel_layouts=stereo,loudnorm=I=-20:TP=-2:LRA=9', '-ar', '44100', '-c:a', 'pcm_s24le', wav]);
+  const now = Number((/^I (-?[\d.]+)/.exec(measure(wav)) || [])[1]), gain = isFinite(now) ? Math.max(-6, Math.min(6, -20 - now)) : 0;          /* a long crescendo leaves the first pass too loud */
+  run('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-map_metadata', '-1',
+    '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=limit=0.8:level=false,afade=t=in:d=0.25,afade=t=out:st=' + (len - b.fade).toFixed(2) + ':d=' + b.fade,
+    '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '3', '-metadata', 'title=' + ((t.title || {}).en || t.id), '-metadata', 'artist=' + t.by, '-metadata', 'copyright=' + t.license, dst]);
+  fs.unlinkSync(wav);
 }
 function measure(file) {
   let t = ''; try { execFileSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', fs.openSync(file + '.txt', 'w')] }); t = fs.readFileSync(file + '.txt', 'utf8'); fs.unlinkSync(file + '.txt'); } catch (e) { return '?'; }
@@ -99,6 +102,7 @@ async function get(ids, log) {
       const i = await fileInfo(t.file), src = path.join(dir, 'src'), dst = path.join(dir, t.id + '.mp3');
       if (!FREE.test(i.license)) throw new Error('licence: ' + i.license);
       await fetchTo(i.url, src);
+      if (t.raw) { fs.copyFileSync(src, dst); done.push(t.id); log('G|' + [t.id, 'as it is', i.license, i.artist, i.text].join('|')); continue; }          /* scores in MIDI are played elsewhere */
       const db = levels(src), b = bounds(db, t);
       encode(src, dst, Object.assign({ by: i.artist }, t, { license: i.license }), b);
       done.push(t.id);
