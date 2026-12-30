@@ -1,18 +1,6 @@
 {
  "tracks": [
   {
-   "id": "delphic-a",
-   "set": "score",
-   "file": "1st delphic hymn.mid",
-   "raw": true
-  },
-  {
-   "id": "delphic-b",
-   "set": "score",
-   "file": "Primeiro Hino Délfico.mid",
-   "raw": true
-  },
-  {
    "id": "seikilos-voice",
    "set": "greece",
    "file": "Ο Επιτάφιος του Σεῖκιλου - Epitaph of Seikilos.ogg"
@@ -46,11 +34,6 @@
    "id": "appian",
    "set": "rome",
    "file": "Respighi Pines of the Appian way.oga"
-  },
-  {
-   "id": "catacomb",
-   "set": "rome",
-   "file": "Respighi Pines near a catacomb.ogg"
   },
   {
    "id": "coriolan",
@@ -149,11 +132,6 @@
    "to": 197.8
   },
   {
-   "id": "dowland2",
-   "set": "renaissance",
-   "file": "John Dowland -- Can she excuse my wrongs-.opus"
-  },
-  {
    "id": "praetorius",
    "set": "renaissance",
    "file": "Volte - Stellar Brass - United States Air Force Band of the Rockies.mp3"
@@ -197,7 +175,7 @@
    "id": "jesus",
    "set": "baroque",
    "file": "Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg",
-   "to": 192.9
+   "to": 192.6
   },
   {
    "id": "cello",
@@ -230,11 +208,6 @@
    "file": "Mozart - Symphony No. 40 in G minor, K550 - I. Molto allegro (Musopen Symphony).flac"
   },
   {
-   "id": "flute",
-   "set": "classic",
-   "file": "Mozart - Die Zauberflöte, K620 - Overture (Musopen Symphony).flac"
-  },
-  {
    "id": "figaro",
    "set": "classic",
    "file": "Mozart - Le nozze di Figaro, K492 - Overture (Musopen Symphony).flac"
@@ -265,19 +238,14 @@
    "file": "Daniel Veesey - 02 - Sonata 8 Pathetique - II Adagio cantabile.ogg"
   },
   {
-   "id": "egmont",
+   "id": "moonlight",
    "set": "classic",
-   "file": "Beethoven EgmontOvertureOp.84 LudwigVanBeethoven-EgmontOvertureOp.84.ogg"
+   "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"
   },
   {
    "id": "europe",
    "set": "classic",
    "file": "Anthem of Europe (US Navy instrumental long version).ogg"
-  },
-  {
-   "id": "moonlight-r",
-   "set": "classic",
-   "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"
   },
   {
    "id": "schubert",
@@ -321,14 +289,15 @@
    "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - I. Morning Mood (Musopen Symphony).flac"
   },
   {
-   "id": "aase",
-   "set": "romantic",
-   "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - II. The Death of Aase (Musopen Symphony).flac"
-  },
-  {
    "id": "mountain-king",
    "set": "romantic",
    "file": "Grieg - Peer Gynt Suite No. 1, Op. 46 - IV. In the Hall of the Mountain King (Musopen Symphony).flac"
+  },
+  {
+   "id": "holberg",
+   "set": "romantic",
+   "file": "Grieg's Suite for Strings, Op. 40, \"From Holberg’s Time\" - I. Praeludium - Chamber Orchestra - United States Marine Band.mp3",
+   "to": 152.6
   },
   {
    "id": "vltava",
@@ -371,11 +340,6 @@
    "file": "Clair de lune (Claude Debussy) Suite bergamasque.ogg"
   },
   {
-   "id": "cathedrale",
-   "set": "fin",
-   "file": "La Cathédrale engloutie - Claude Debussy - performed by Ivan Ilic.ogg"
-  },
-  {
    "id": "gnossienne",
    "set": "fin",
    "file": "Satie - Gnossienne 1.ogg"
@@ -398,12 +362,9 @@
   {
    "id": "shchedryk",
    "set": "fin",
-   "file": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3"
-  },
-  {
-   "id": "holberg",
-   "set": "fin",
-   "file": "Grieg's Suite for Strings, Op. 40, \"From Holberg’s Time\" - I. Praeludium - Chamber Orchestra - United States Marine Band.mp3"
+   "file": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3",
+   "to": 138.5,
+   "fade": 1.5
   }
  ]
 }
