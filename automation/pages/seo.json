@@ -868,5 +868,65 @@
    "t": "Melusina e Raimondino di Jean Dampt: avorio e argento",
    "d": "La curiosità di Raimondino manda in rovina il matrimonio con la fata Melusina; nel 1894 Jean Dampt ne fece una scultura in avorio e argento."
   }
+ },
+ "tg-ehreundtreuene-5328": {
+  "ru": {
+   "t": "Фау-1: первое боевое применение ракеты по Лондону 13 июня 1944",
+   "d": "Ночью 13 июня 1944 года немцы впервые применили крылатые ракеты: из десяти Фау-1 до Англии долетели четыре, одна ударила по мосту в Боу."
+  },
+  "uk": {
+   "t": "Фау-1: перше бойове застосування по Лондону 13 червня 1944",
+   "d": "У ніч на 13 червня 1944 року німці вперше застосували крилаті ракети: із десяти Фау-1 до Англії долетіли чотири, а одна влучила в міст у Боу."
+  },
+  "isv": {
+   "t": "Fau-1: prvo bojevo priměnjenje rakety po Londonu 13. junija 1944",
+   "d": "V noči na 13. junija 1944 Němci prvy raz priměnili krylate rakety: iz deset Fau-1 do Anglije doletěli četyri, a jedna udarila v most v Bou."
+  },
+  "en": {
+   "t": "V-1 missile: first combat use against London, 13 June 1944",
+   "d": "On the night of 13 June 1944 Germany first used cruise missiles in combat: of ten V-1s launched, four reached England and one hit a bridge in Bow."
+  },
+  "de": {
+   "t": "V1: erster Kampfeinsatz gegen London am 13. Juni 1944",
+   "d": "In der Nacht zum 13. Juni 1944 setzte Deutschland erstmals Marschflugkörper ein: Von zehn V1 erreichten vier England, eine traf eine Brücke in Bow."
+  },
+  "fr": {
+   "t": "V1 : premier emploi au combat contre Londres, 13 juin 1944",
+   "d": "Dans la nuit du 13 juin 1944, l'Allemagne emploie pour la première fois des missiles de croisière : sur dix V1, quatre atteignent l'Angleterre."
+  },
+  "it": {
+   "t": "V-1: primo uso bellico contro Londra, 13 giugno 1944",
+   "d": "Nella notte del 13 giugno 1944 la Germania usò per la prima volta missili da crociera: su dieci V-1 ne arrivarono quattro, uno colpì un ponte a Bow."
+  }
+ },
+ "tg-ehreundtreuene-5335": {
+  "ru": {
+   "t": "Начало Второй мировой войны: оборона Вестерплатте в 1939 году",
+   "d": "1 сентября 1939 года линкор «Шлезвиг-Гольштейн» открыл огонь по польскому складу на Вестерплатте. Гарнизон держался семь суток и отбил 13 атак."
+  },
+  "uk": {
+   "t": "Початок Другої світової війни: оборона Вестерплатте 1939 року",
+   "d": "1 вересня 1939 року лінкор «Шлезвіг-Гольштейн» відкрив вогонь по польському складу на Вестерплатте. Гарнізон тримався сім діб і відбив 13 атак."
+  },
+  "isv": {
+   "t": "Počętek Drugoj světovoj vojny: obrana Vesterplatte v 1939 godu",
+   "d": "1. septembra 1939 linkor «Šlezvig-Golštajn» otkryl ogenj po poljskom skladu na Vesterplatte. Garnizon deržal sedm dnji i odbil 13 atak."
+  },
+  "en": {
+   "t": "Start of World War II: the Defense of Westerplatte in 1939",
+   "d": "On 1 September 1939 the battleship Schleswig-Holstein shelled the Polish depot at Westerplatte. The garrison held for a week and repelled 13 attacks."
+  },
+  "de": {
+   "t": "Beginn des Zweiten Weltkriegs: Kampf um die Westerplatte",
+   "d": "Am 1. September 1939 beschoss das Linienschiff Schleswig-Holstein das polnische Depot auf der Westerplatte. Die Besatzung hielt sieben Tage stand."
+  },
+  "fr": {
+   "t": "Début de la Seconde Guerre mondiale : la Westerplatte en 1939",
+   "d": "Le 1er septembre 1939, le cuirassé Schleswig-Holstein tire sur le dépôt polonais de la Westerplatte. La garnison tient sept jours et repousse 13 attaques."
+  },
+  "it": {
+   "t": "Inizio della Seconda guerra mondiale: Westerplatte nel 1939",
+   "d": "Il 1° settembre 1939 la corazzata Schleswig-Holstein aprì il fuoco sul deposito polacco di Westerplatte. La guarnigione resistette sette giorni."
+  }
  }
 }
