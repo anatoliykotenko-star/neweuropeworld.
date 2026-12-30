@@ -90,4 +90,4 @@ async function download(url) {
   if (buf.length > 3 * 1024 * 1024 || !(buf[0] === 0xff && buf[1] === 0xd8)) throw new Error('not a JPEG or too large');
   return buf;
 }
-module.exports = { wikiquotePage, quoteCandidates, unwiki, searchPictures, download };
+module.exports = { api, wikiquotePage, quoteCandidates, unwiki, searchPictures, download };

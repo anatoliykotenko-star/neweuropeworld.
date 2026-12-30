@@ -1246,6 +1246,7 @@ async function commit() {
     for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
   });
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
+  for (const t of TASKS) if (t.startsWith('audiofind=')) await run(t, () => require('./music.js').find(decodeURIComponent(t.slice(10)), log));
   await run('translate', taskTranslate);
   if (TASKS.has('translate')) await taskSeo().catch(e => log('seo: ' + e.message));
   await commit();
