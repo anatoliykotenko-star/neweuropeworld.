@@ -1248,6 +1248,7 @@ async function commit() {
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   for (const t of TASKS) if (t.startsWith('audiofind=')) await run(t, () => require('./music.js').find(decodeURIComponent(t.slice(10)), log));
   for (const t of TASKS) if (t.startsWith('audioget=')) await run(t, () => require('./music.js').get(decodeURIComponent(t.slice(9)), log));
+  await run('audiolive', () => require('./music.js').live(SITE_URL, log));
   for (const t of TASKS) if (t.startsWith('wikiscore=')) await run(t, () => require('./music.js').scores(decodeURIComponent(t.slice(10)), log));
   await run('translate', taskTranslate);
   if (TASKS.has('translate')) await taskSeo().catch(e => log('seo: ' + e.message));

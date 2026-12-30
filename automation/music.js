@@ -3,6 +3,7 @@
  *   audiofind=<queries>   prints the recordings Commons has. A query is a category ("cat:Musopen") or words to search for, several go through |
  *   audioget=<ids>        downloads the recordings named in music.json ("file") on GitHub, brings them to one loudness, shortens the long ones at a quiet place
  *                         and leaves them in the branch "audio-work" to be listened to and looked at before they go to media/music
+ *   audiolive             asks the published site for every recording and for the pages of the section
  *   wikiscore=<pages>     prints the scores of Wikipedia articles (the melodies of antiquity are there)
  * Only recordings that may be used on any site: public domain, CC0, CC BY, CC BY-SA. */
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
@@ -134,4 +135,18 @@ async function scores(pages, log) {
     } catch (e) { log('score: ' + x + ': ' + e.message); }
   }
 }
-module.exports = { find, list, get, scores, FREE };
+async function live(base, log) {
+  const root = path.resolve(__dirname, '..'), lib = JSON.parse(fs.readFileSync(path.join(__dirname, 'music.json'), 'utf8')), bad = [];
+  for (const t of lib.tracks) {
+    const f = '/media/music/' + t.id + '.mp3', r = await fetch(base + f, { headers: { Range: 'bytes=0-99' }, signal: AbortSignal.timeout(20000) }), size = Number((/\/(\d+)$/.exec(r.headers.get('content-range') || '') || [])[1]);
+    await r.arrayBuffer();
+    if (r.status !== 206 || !/audio\/mp/.test(r.headers.get('content-type') || '') || size !== fs.statSync(path.join(root, f)).size) bad.push(t.id + ' (' + [r.status, r.headers.get('content-type'), size].join(' ') + ')');
+  }
+  log('audio: ' + (lib.tracks.length - bad.length) + ' of ' + lib.tracks.length + ' recordings are online' + (bad.length ? ', not right: ' + bad.join(', ') : ''));
+  const urls = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'urls.json'), 'utf8'));
+  for (const u of ['/'].concat(Object.values(urls).map(x => x['s:muzyka']), '/assets/m.js', '/assets/music/ru.json')) {
+    const r = await fetch(base + u, { signal: AbortSignal.timeout(20000) }), s = await r.text(), same = s === fs.readFileSync(path.join(root, u, u.endsWith('/') ? 'index.html' : ''), 'utf8');
+    log('audio: ' + u + ' ' + r.status + ' ' + (same ? 'the newest version' : 'differs from the repository') + (/<title>/.test(s) ? ', ' + /<title>([^<]*)/.exec(s)[1] + ', ' + (s.match(/class="mp-b"/g) || []).length + ' recordings, player ' + /id="musBtn"/.test(s) : ''));
+  }
+}
+module.exports = { find, list, get, scores, live, FREE };
