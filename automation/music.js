@@ -104,7 +104,8 @@ async function get(ids, log) {
   const lib = JSON.parse(fs.readFileSync(path.join(__dirname, 'music.json'), 'utf8')), want = ids.split('|').map(s => s.trim()).filter(Boolean);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'music-')), done = [];
   try { run('ffmpeg', ['-version']); } catch (e) { log('audio: installing ffmpeg'); run('sudo', ['apt-get', 'update', '-qq']); run('sudo', ['apt-get', 'install', '-y', '-qq', 'ffmpeg']); }
-  for (const t of lib.tracks.filter(x => x.file && (want.includes(x.id) || want.includes(x.set) || want[0] === 'all'))) {
+  const raw = want.filter(x => x.startsWith('raw:')).map((x, k) => ({ id: 'raw' + k, file: x.slice(4), raw: true }));          /* raw:<any file of Commons> comes as it is: a picture, a score */
+  for (const t of raw.concat(lib.tracks.filter(x => x.file && (want.includes(x.id) || want.includes(x.set) || want[0] === 'all')))) {
     try {
       const i = await fileInfo(t.file), src = path.join(dir, 'src'), dst = path.join(dir, t.id + '.mp3');
       if (!FREE.test(i.license)) throw new Error('licence: ' + i.license);
