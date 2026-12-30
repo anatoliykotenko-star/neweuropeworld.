@@ -794,7 +794,7 @@ async function discoverImages(query) {
         if (!LICENSE_OK.test(license)) continue;
         const artist = stripTags(meta.Artist && meta.Artist.value).slice(0, 120) || 'неизвестный автор';
         const imgUrl = ii.thumburl || ii.url;
-        if (!/^https:\/\/upload\.wikimedia\.org\//.test(imgUrl)) continue;            /* only Wikimedia's own file host */
+        if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(imgUrl)) continue;            /* only Wikimedia's own file host */
         const img = await fetchWithTimeout(imgUrl, { redirect: 'error' });
         if (!img.ok) continue;
         const buf = Buffer.from(await img.arrayBuffer());
