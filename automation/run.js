@@ -1241,6 +1241,16 @@ async function commit() {
   await run('quotes', taskQuotes);
   await run('images', taskImages);
   for (const t of TASKS) if (/^audit=\d+$/.test(t)) await run(t, () => taskAudit(Number(t.slice(6))));
+  for (const t of TASKS) if (/^posts=\w+(\/\d+)?$/.test(t)) await run(t, async () => {          /* what the public page of a channel gives for its last posts, and what the import makes of them */
+    const w = /^posts=(\w+)(?:\/(\d+))?$/.exec(t), r = await fetch(TME + '/s/' + w[1] + (w[2] ? '?before=' + w[2] : ''), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) }), h = await r.text();
+    const seen = tmePosts(h), min = (CFG.channelImport || {}).minChars || 1200;
+    log('posts: ' + w[1] + ' answers ' + r.status + ', ' + h.length + ' characters; the import has read up to #' + ((state.chImport || {})[w[1]] || '-'));
+    for (const b of h.split('tgme_widget_message_wrap').slice(1)) {
+      const id = (/data-post="\w+\/(\d+)"/.exec(b) || [])[1], m = seen.find(x => String(x.id) === id) || { text: '' };
+      const kinds = Array.from(new Set((b.match(/tgme_widget_message_(?:photo_wrap|video_wrap|video_player|document|poll|roundvideo_player|voice_player|sticker_wrap|link_preview|forwarded_from|grouped|unsupported\w*|reply)|message_media_not_supported\w*|js-message_\w+|blockquote|tg-spoiler/g) || []).map(x => x.replace('tgme_widget_message_', ''))));
+      log('posts: #' + id + ' ' + ((/datetime="([^"]+)"/.exec(b) || [])[1] || '') + ' read ' + plainOf(m.text).length + ' of ' + b.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length + (plainOf(m.text).length >= min ? ' LONG' : '') + ' [' + kinds.join(' ') + '] ' + str(plainOf(m.text).replace(/\s+/g, ' '), 90));
+    }
+  });
   for (const t of TASKS) if (/^show=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the text of one public post, for reading before importpost */
     const [user, id] = t.slice(5).split('/'), m = (await tmePage(user, Number(id) + 1)).find(x => x.id === Number(id));
     for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
