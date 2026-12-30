@@ -13,17 +13,17 @@ const FREE = /^(public domain|pd|cc0|cc[ -]by([ -]sa)?([ -]\d|$)|no restrictions
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 
-const PROPS = { prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName|Artist|ImageDescription|LicenseUrl|Credit' };
-const about = p => {
-  const i = (p.imageinfo || [])[0] || {}, m = i.extmetadata || {}, v = k => unwiki(String((m[k] || {}).value || '')).slice(0, 400);
-  return { file: String(p.title || '').replace(/^File:/, ''), url: i.url || '', mime: i.mime || '', size: i.size || 0, sec: Number(i.duration) || 0, license: v('LicenseShortName'), licenseUrl: v('LicenseUrl'), artist: v('Artist'), text: v('ImageDescription'), credit: v('Credit') };
+const PROPS = { prop: 'imageinfo', iiprop: 'url|size|mime|user|extmetadata', iiextmetadatafilter: 'LicenseShortName|Artist|ImageDescription|LicenseUrl|Credit' };
+const about = (p, whole) => {
+  const i = (p.imageinfo || [])[0] || {}, m = i.extmetadata || {}, v = k => unwiki(String((m[k] || {}).value || '')).slice(0, whole ? 2500 : 400);
+  return { user: i.user || '', file: String(p.title || '').replace(/^File:/, ''), url: i.url || '', mime: i.mime || '', size: i.size || 0, sec: Number(i.duration) || 0, license: v('LicenseShortName'), licenseUrl: v('LicenseUrl'), artist: v('Artist'), text: v('ImageDescription'), credit: v('Credit') };
 };
 async function list(q) {
   const cat = /^cat:/i.test(q), out = [];
   let more = {};
   for (let n = 0; n < (cat ? 5 : 1); n++) {
     const j = await api(COMMONS, Object.assign(cat ? { action: 'query', generator: 'categorymembers', gcmtitle: 'Category:' + q.slice(4).trim(), gcmtype: 'file', gcmlimit: '50' } : { action: 'query', generator: 'search', gsrnamespace: '6', gsrlimit: '40', gsrsearch: 'filetype:audio ' + q }, PROPS, more));
-    out.push(...Object.values((j.query || {}).pages || {}).map(about));
+    out.push(...Object.values((j.query || {}).pages || {}).map(p => about(p)));
     if (!j.continue) break;
     more = j.continue;
   }
@@ -31,6 +31,10 @@ async function list(q) {
 }
 async function find(queries, log) {
   for (const q of queries.split('|').map(s => s.trim()).filter(Boolean)) {
+    if (q.startsWith('info:')) {          /* everything Commons says about one file: who plays, on what terms */
+      try { const i = await fileInfo(q.slice(5), true); log('I|' + [i.file, i.user, i.license, i.licenseUrl, i.artist, i.credit, i.text].join('|')); } catch (e) { log('audio: ' + q + ': ' + e.message); }
+      continue;
+    }
     let r; try { r = await list(q.replace(/^all:/, '')); } catch (e) { log('audio: ' + q + ': ' + e.message); continue; }
     const all = q.startsWith('all:'), good = r.filter(x => all || /^(audio\/(?!midi)|application\/ogg)/.test(x.mime) && x.sec >= 45 && FREE.test(x.license)).sort((a, b) => a.file.localeCompare(b.file));
     log('audio: ' + q + ': ' + r.length + ' files, ' + good.length + ' free recordings');
@@ -40,10 +44,10 @@ async function find(queries, log) {
 
 /* ---------------- downloading ---------------- */
 const run = (cmd, args, o) => execFileSync(cmd, args, Object.assign({ maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }, o));
-async function fileInfo(name) {
+async function fileInfo(name, whole) {
   const j = await api(COMMONS, Object.assign({ action: 'query', titles: 'File:' + name }, PROPS)), p = Object.values((j.query || {}).pages || {})[0];
   if (!p || !p.imageinfo) throw new Error('no such file on Commons');
-  return about(p);
+  return about(p, whole);
 }
 async function fetchTo(url, to) {
   for (let i = 0; ; i++) {
