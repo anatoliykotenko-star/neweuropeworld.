@@ -65,9 +65,9 @@ function bounds(db, t) {
   const loud = db.slice().sort((a, b) => a - b)[Math.floor(db.length * 0.9)], floor = Math.max(-60, loud - 42);
   let a = db.findIndex(x => x > floor), z = db.length - 1;
   while (z > a && db[z] < floor) z--;
-  let from = Math.max(0, a * STEP - 0.2), to = Math.min(db.length * STEP, (z + 1) * STEP + 0.8), fade = 1;
+  let from = Math.max(0, a * STEP - 0.2), to = Math.min(db.length * STEP, (z + 1) * STEP + 0.8), fade = db[z - 1] > loud - 20 ? 2.5 : 1;          /* some recordings break off while the last chord sounds */
   if (t.from != null) from = t.from;
-  if (t.to != null) { to = t.to; fade = t.fade || 3.5; }
+  if (t.to != null) { to = t.to; fade = t.fade || 1; }
   else if (to - from > (t.max || 330)) {
     const want = from + (t.want || 225), wide = 38;
     let best = Infinity, at = want;
@@ -79,14 +79,16 @@ function bounds(db, t) {
   }
   return { from, to, fade };
 }
+/* one loudness for all pieces and a narrower range than in a concert hall, so that quiet places are heard and loud ones do not startle: this is music in the background.
+   A slow compressor with an even gain: the "loudnorm" filter guesses at the beginning of a piece and makes the first seconds jump */
 function encode(src, dst, t, b) {
-  const len = b.to - b.from, wav = dst + '.wav';
-  run('ffmpeg', ['-v', 'error', '-y', '-ss', b.from.toFixed(2), '-t', len.toFixed(2), '-i', src, '-map', '0:a:0', '-af', 'aformat=channel_layouts=stereo,loudnorm=I=-20:TP=-2:LRA=9', '-ar', '44100', '-c:a', 'pcm_s24le', wav]);
-  const now = Number((/^I (-?[\d.]+)/.exec(measure(wav)) || [])[1]), gain = isFinite(now) ? Math.max(-6, Math.min(6, -20 - now)) : 0;          /* a long crescendo leaves the first pass too loud */
-  run('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-map_metadata', '-1',
-    '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=limit=0.8:level=false,afade=t=in:d=0.25,afade=t=out:st=' + (len - b.fade).toFixed(2) + ':d=' + b.fade,
+  const len = b.to - b.from, wav = dst + '.wav', wav2 = dst + '.2.wav', loudness = f => { const v = Number((/^I (-?[\d.]+)/.exec(measure(f)) || [])[1]); if (!isFinite(v)) throw new Error('no loudness measured'); return v; };
+  run('ffmpeg', ['-v', 'error', '-y', '-ss', b.from.toFixed(2), '-t', len.toFixed(2), '-i', src, '-map', '0:a:0', '-af', 'aformat=channel_layouts=stereo', '-ar', '44100', '-c:a', 'pcm_f32le', wav]);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', 'volume=' + (-20 - loudness(wav)).toFixed(2) + 'dB,acompressor=threshold=-27dB:ratio=2.2:attack=140:release=1400:knee=6:detection=rms', '-c:a', 'pcm_f32le', wav2]);
+  run('ffmpeg', ['-v', 'error', '-y', '-i', wav2, '-map_metadata', '-1',
+    '-af', 'volume=' + (-20 - loudness(wav2)).toFixed(2) + 'dB,alimiter=limit=0.8:attack=8:release=120:level=false,afade=t=in:d=' + (t.fadein || 0.25) + ',afade=t=out:st=' + (len - b.fade).toFixed(2) + ':d=' + b.fade,
     '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '3', '-metadata', 'title=' + ((t.title || {}).en || t.id), '-metadata', 'artist=' + t.by, '-metadata', 'copyright=' + t.license, dst]);
-  fs.unlinkSync(wav);
+  fs.unlinkSync(wav); fs.unlinkSync(wav2);
 }
 function measure(file) {
   let t = ''; try { execFileSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', fs.openSync(file + '.txt', 'w')] }); t = fs.readFileSync(file + '.txt', 'utf8'); fs.unlinkSync(file + '.txt'); } catch (e) { return '?'; }
