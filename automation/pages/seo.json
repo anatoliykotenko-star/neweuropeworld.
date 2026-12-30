@@ -748,5 +748,65 @@
    "t": "Friedrich Nietzsche: musica, filologia, filosofia. Parte 1",
    "d": "Come la musica e la filologia hanno plasmato lo stile e il metodo di Nietzsche, dall'infanzia a Röcken alla cattedra a Basilea e al crollo a Torino."
   }
+ },
+ "tg-ehreundtreuene-5278": {
+  "ru": {
+   "t": "«Палец вниз» Жана-Леона Жерома: картина и спор о жесте",
+   "d": "Картина Жерома 1872 года с гладиатором и весталками. Какой жест означал пощаду, неизвестно, но полотно закрепило значение пальца вверх и вниз."
+  },
+  "uk": {
+   "t": "«Палець вниз» Жана-Леона Жерома: картина і суперечка про жест",
+   "d": "Картина Жерома 1872 року з гладіатором і весталками. Який жест означав пощаду, невідомо, але полотно закріпило значення пальця вгору і вниз."
+  },
+  "isv": {
+   "t": "«Palec dolu» Žana-Leona Žeroma: kartina i spor o žeste",
+   "d": "Kartina Žeroma iz 1872 goda s gladiatorom i vestalkami. Kaky žest značil poščadu, ne je znano, ale kartina utvrdila značenje palca gore i dolu."
+  },
+  "en": {
+   "t": "“Thumbs Down” by Jean-Léon Gérôme: the Painting and the Gesture",
+   "d": "Gérôme's 1872 painting shows a gladiator and vestal virgins. What the thumb gesture meant is unknown, but it set today's meaning of thumbs up and down."
+  },
+  "de": {
+   "t": "„Daumen runter“ von Jean-Léon Gérôme: Gemälde und Geste",
+   "d": "Gérômes Gemälde von 1872 zeigt einen Gladiator und Vestalinnen. Welche Geste Gnade bedeutete, ist unklar, doch das Bild prägte Daumen hoch und runter."
+  },
+  "fr": {
+   "t": "« Pouce baissé » de Jean-Léon Gérôme : le tableau et le geste",
+   "d": "Le tableau de Gérôme (1872) montre un gladiateur et des vestales. Le sens du geste du pouce reste incertain, mais l'œuvre a fixé son usage actuel."
+  },
+  "it": {
+   "t": "«Pollice verso» di Gérôme: il dipinto e il gesto del pollice",
+   "d": "Il dipinto di Gérôme del 1872 mostra un gladiatore e le vestali. Quale gesto significasse grazia non è noto, ma l'opera fissò il valore del pollice."
+  }
+ },
+ "tg-ehreundtreuene-5287": {
+  "ru": {
+   "t": "Дикая охота Петера Николая Арбо, 1868 год",
+   "d": "Картина Петера Николая Арбо 1868 года по норвежскому преданию: кавалькада мёртвых во главе с Сигурдом, валькирии и три версии сюжета."
+  },
+  "uk": {
+   "t": "Дике полювання Петера Ніколая Арбо, 1868 рік",
+   "d": "Картина Петера Ніколая Арбо 1868 року за норвезьким переказом: кавалькада мертвих на чолі із Сігурдом, валькірії та три версії сюжету."
+  },
+  "isv": {
+   "t": "Dika ohota Petera Nikolaja Arbo, 1868",
+   "d": "Kartina Petera Nikolaja Arbo iz 1868 roku po norvežskom predanju: kavalkada mŕtvyh pod vodstvom Sigurda, valkirije i tri varianty."
+  },
+  "en": {
+   "t": "The Wild Hunt by Peter Nicolai Arbo, 1868",
+   "d": "Peter Nicolai Arbo's 1868 painting of the Norwegian legend: a cavalcade of the dead led by Sigurd, valkyries, and the work's three versions."
+  },
+  "de": {
+   "t": "Die Wilde Jagd von Peter Nicolai Arbo, 1868",
+   "d": "Peter Nicolai Arbos Gemälde von 1868 nach norwegischer Sage: Ein Zug der Toten unter Sigurd, Walküren und drei Fassungen des Motivs."
+  },
+  "fr": {
+   "t": "La Chasse sauvage de Peter Nicolai Arbo, 1868",
+   "d": "Tableau de Peter Nicolai Arbo (1868) d'après la légende norvégienne : cavalcade des morts menée par Sigurd, valkyries et trois versions."
+  },
+  "it": {
+   "t": "La Caccia selvaggia di Peter Nicolai Arbo, 1868",
+   "d": "Dipinto di Peter Nicolai Arbo del 1868 dalla leggenda norvegese: la cavalcata dei morti guidata da Sigurd, le valchirie e le tre versioni."
+  }
  }
 }
