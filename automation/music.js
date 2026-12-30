@@ -88,7 +88,7 @@ function bounds(db, t) {
 function encode(src, dst, t, b) {
   const len = b.to - b.from, wav = dst + '.wav', wav2 = dst + '.2.wav', loudness = f => { const v = Number((/^I (-?[\d.]+)/.exec(measure(f)) || [])[1]); if (!isFinite(v)) throw new Error('no loudness measured'); return v; };
   run('ffmpeg', ['-v', 'error', '-y', '-ss', b.from.toFixed(2), '-t', len.toFixed(2), '-i', src, '-map', '0:a:0', '-af', 'aformat=channel_layouts=stereo', '-ar', '44100', '-c:a', 'pcm_f32le', wav]);
-  const lra = Number((/LRA (-?[\d.]+)/.exec(measure(wav)) || [])[1]) || 8, squeeze = lra > 13 ? '-36dB:ratio=3' : lra > 8 ? '-29dB:ratio=2.3' : '-26dB:ratio=1.8';
+  const lra = Number((/LRA (-?[\d.]+)/.exec(measure(wav)) || [])[1]) || 8, squeeze = t.squeeze ? t.squeeze : lra > 13 ? '-36dB:ratio=3' : lra > 8 ? '-29dB:ratio=2.3' : '-26dB:ratio=1.8';
   run('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', 'volume=' + (-20 - loudness(wav)).toFixed(2) + 'dB,acompressor=threshold=' + squeeze + ':attack=140:release=1400:knee=6:detection=rms', '-c:a', 'pcm_f32le', wav2]);
   run('ffmpeg', ['-v', 'error', '-y', '-i', wav2, '-map_metadata', '-1',
     '-af', 'volume=' + (-20 - loudness(wav2)).toFixed(2) + 'dB,alimiter=limit=0.8:attack=8:release=120:level=false,afade=t=in:d=' + (t.fadein || 0.25) + ',afade=t=out:st=' + (len - b.fade).toFixed(2) + ':d=' + b.fade,

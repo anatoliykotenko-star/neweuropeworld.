@@ -13,7 +13,7 @@
   {
    "id": "prometheus",
    "set": "greece",
-   "file": "Beethoven Prometheus Creatures Op. 43 No. 1 - Overture.ogg"
+   "file": "Beethoven Prometheus Creatures Op. 43 No. 14 - Solo della signora Cassentini.oga"
   },
   {
    "id": "syrinx",
@@ -33,7 +33,8 @@
   {
    "id": "appian",
    "set": "rome",
-   "file": "Respighi Pines of the Appian way.oga"
+   "file": "Respighi Pines of the Appian way.oga",
+   "squeeze": "-44dB:ratio=5"
   },
   {
    "id": "coriolan",
@@ -241,6 +242,11 @@
    "id": "moonlight",
    "set": "classic",
    "file": "Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg"
+  },
+  {
+   "id": "eroica",
+   "set": "classic",
+   "file": "Beethoven - Symphony No. 3 in E flat major, Op. 55 'Eroica' - I. Allegro con brio (Musopen Symphony).flac"
   },
   {
    "id": "europe",
