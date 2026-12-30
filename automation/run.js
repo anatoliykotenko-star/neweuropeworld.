@@ -1251,6 +1251,15 @@ async function commit() {
       log('posts: #' + id + ' ' + ((/datetime="([^"]+)"/.exec(b) || [])[1] || '') + ' read ' + plainOf(m.text).length + ' of ' + b.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').length + (plainOf(m.text).length >= min ? ' LONG' : '') + ' [' + kinds.join(' ') + '] ' + str(plainOf(m.text).replace(/\s+/g, ' '), 90));
     }
   });
+  for (const t of TASKS) if (/^peek=\w+\/\d+-\d+$/.test(t)) await run(t, async () => {          /* single posts by number: shows what exists although the page of the channel does not list it */
+    const w = /^peek=(\w+)\/(\d+)-(\d+)$/.exec(t);
+    for (let i = Number(w[2]); i <= Math.min(Number(w[3]), Number(w[2]) + 40); i++) {
+      const h = await (await fetch(TME + '/' + w[1] + '/' + i + '?embed=1&mode=tme', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EhreUndTreueSite/1.0)', 'Accept-Language': 'ru' }, signal: AbortSignal.timeout(20000) })).text();
+      const m = tmePosts('tgme_widget_message_wrap' + h).find(x => x.id === i), body = h.slice(Math.max(0, h.indexOf('<body'))).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      log('peek: #' + i + ' ' + ((/datetime="([^"]+)"/.exec(h) || [])[1] || '-') + ' read ' + plainOf((m || {}).text || '').length + ' | ' + str(body, 170));
+      await sleep(300);
+    }
+  });
   for (const t of TASKS) if (/^show=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the text of one public post, for reading before importpost */
     const [user, id] = t.slice(5).split('/'), m = (await tmePage(user, Number(id) + 1)).find(x => x.id === Number(id));
     for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
