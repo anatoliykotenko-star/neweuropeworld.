@@ -702,8 +702,9 @@ function tmePosts(html) {
     if (!id) continue;
     const tx = /<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(b);
     const ph = /tgme_widget_message_photo_wrap[^"]*"[^>]*background-image:url\('([^']+)'\)/.exec(b);
+    const vt = /tgme_widget_message_video_thumb[^"]*"[^>]*background-image:url\('([^']+)'\)/.exec(b);          /* a post with a film: its still */
     const dt = /<time[^>]*datetime="([^"]+)"/.exec(b);
-    out.push({ user: id[1], id: Number(id[2]), fwd: /tgme_widget_message_forwarded_from/.test(b), text: tx ? tmeText(tx[1]) : '', photo: ph ? ph[1] : '', date: dt ? dt[1].slice(0, 10) : today() });
+    out.push({ user: id[1], id: Number(id[2]), fwd: /tgme_widget_message_forwarded_from/.test(b), text: tx ? tmeText(tx[1]) : '', photo: ph ? ph[1] : vt ? vt[1] : '', still: !ph && !!vt, date: dt ? dt[1].slice(0, 10) : today() });
   }
   return out;
 }
@@ -755,6 +756,17 @@ function cleanArticle(a) {
 }
 const newFiles = new Map();
 function keepFile(rel, buf) { newFiles.set(rel, buf); const f = path.join(REPO, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); }
+/* a smaller picture looks worse than the drawing the site puts in its place */
+const COVER_MIN = 300;
+function jpegSize(b) {
+  for (let i = 2; i < b.length - 9;) {
+    if (b[i] !== 0xff || b[i + 1] === 0xff) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += (m >= 0xd0 && m <= 0xd9) || m === 1 ? 2 : 2 + b.readUInt16BE(i + 2);
+  }
+  return [0, 0];
+}
 async function saveCover(url, name) {
   if (!/^https:\/\/[\w.-]*(telesco\.pe|cdn-telegram\.org)\//.test(url)) return '';
   try {
@@ -762,6 +774,9 @@ async function saveCover(url, name) {
     if (!r.ok) return '';
     const buf = Buffer.from(await r.arrayBuffer());
     if (buf.length > 4 * 1024 * 1024 || !(buf[0] === 0xff && buf[1] === 0xd8)) return '';
+    const [w, h] = jpegSize(buf);
+    if (Math.min(w, h) < COVER_MIN) { log('cover: ' + name + ' is too small, ' + w + 'x' + h); return ''; }
+    log('cover: ' + name + ' ' + w + 'x' + h);
     keepFile('media/tg/' + name + '.jpg', buf);
     return '/media/tg/' + name + '.jpg';
   } catch (e) { return ''; }
@@ -878,13 +893,32 @@ async function taskImport() {
       const k = 'import|' + user + '|' + m.id, f = (state.fails || {})[k];
       if (!m.fwd && plainOf(m.text).length >= (ci.minChars || 1200) && !(f && f.n > RETRY_HOURS.length)) {
         if (resting(k)) break;                                                   /* the check could not be made: this post waits, and the later ones after it */
-        try { const a = await take(m, user); if (a) await complete(a, m, user); noteDone(k); }
+        try { const a = await take(m, user); if (a) { state.newArts = (state.newArts || []).concat({ id: a.id, at: Date.now() }).slice(-20); await complete(a, m, user); } noteDone(k); }
         catch (e) { noteFail(k, e); log('import: ' + user + ' #' + m.id + ' waits: ' + e.message); await aiTrouble(e); break; }
       }
       state.chImport[user] = Math.max(state.chImport[user], m.id);
     }
   }
   log('import: ' + added + ' new articles');
+}
+
+/* the owner hears of a new article when its page is really online, not when it is only saved: GitHub Pages needs a couple of minutes */
+async function taskTell() {
+  const list = state.newArts || [];
+  if (!KEY || !SITE_URL || !list.length) return;
+  let urls = {};
+  try { urls = JSON.parse(fs.readFileSync(path.join(REPO, 'assets', 'urls.json'), 'utf8')).ru || {}; } catch (e) { return; }
+  const wait = [];
+  for (const w of list) {
+    const p = site.posts.find(x => x.id === w.id), u = urls['a:' + w.id];
+    if (!p) continue;                                                             /* taken off the site in the meantime */
+    const r = u ? await fetch(SITE_URL + u, { method: 'HEAD', signal: AbortSignal.timeout(20000) }).catch(() => null) : null, on = !!(r && r.ok);
+    if (!on && Date.now() - w.at < 3 * 3600000) { wait.push(w); continue; }
+    const name = p.title + (p.series ? '\n' + p.series : '');
+    for (const o of owners()) await say(o.id, on ? '📄 На сайте новая статья:\n\n' + name + '\n\n' + SITE_URL + u : '⚠️ Статья «' + name + '» сохранена, но её страница не открывается уже 3 часа.', { disable_web_page_preview: !on }).catch(() => {});
+    log('import: ' + (on ? 'the owner knows that ' + w.id + ' is online' : 'the page of ' + w.id + ' is not online after 3 hours'));
+  }
+  if (wait.length !== list.length) { state.newArts = wait; stateDirty = true; }
 }
 
 /* ---------------- quotes and pictures: a little of each every day ---------------- */
@@ -1232,6 +1266,7 @@ async function commit() {
   log('tasks: ' + Array.from(TASKS).join(', ') + ' | bot ' + (TOKEN ? 'on' : 'off') + ', Claude ' + (AI ? 'on' : 'off'));
   const run = async (name, fn) => { if (!TASKS.has(name)) return; try { await fn(); } catch (e) { log(name + ' failed: ' + e.message); } };
   await taskPing().catch(e => log('indexnow: ' + e.message));
+  await taskTell().catch(e => log('import: ' + e.message));
   await run('feeds', taskFeeds);
   await run('visitscheck', async () => { const t = await visitsText(); log('visits: ' + (/Посетители сайта/.test(t) && !/\?/.test(t) ? 'GoatCounter answers, the bot can show the figures' : 'no figures: ' + t.split('\n')[0])); });          /* the log is public: no numbers here */
   await run('channels', taskChannels);
@@ -1263,6 +1298,17 @@ async function commit() {
   for (const t of TASKS) if (/^show=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the text of one public post, for reading before importpost */
     const [user, id] = t.slice(5).split('/'), m = (await tmePage(user, Number(id) + 1)).find(x => x.id === Number(id));
     for (const l of (m ? plainOf(m.text) : 'not found').split('\n').filter(x => x.trim())) log('show ' + user + '/' + id + ' ' + l.trim());
+  });
+  for (const t of TASKS) if (/^cover=\w+\/\d+$/.test(t)) await run(t, async () => {          /* the picture of a post for an article that has none: cover=<channel>/<number> */
+    const w = /^cover=(\w+)\/(\d+)$/.exec(t), m = (await tmePage(w[1], Number(w[2]) + 1)).find(x => x.id === Number(w[2])), p = site.posts.find(x => String(x.link || '').toLowerCase().endsWith('/' + w[1].toLowerCase() + '/' + w[2]));
+    if (!p || !m || !m.photo) return log('cover: ' + w[1] + '/' + w[2] + ': ' + (!p ? 'no such article' : !m ? 'no such post' : 'the post has no picture'));
+    const c = await saveCover(m.photo, w[1].toLowerCase() + '-' + w[2]);
+    if (c) { op({ op: 'add', post: Object.assign({}, p, { cover: c, alt: '' }) }); log('cover: ' + p.id + (m.still ? ' has a still of the film' : ' has the picture of the post')); }
+  });
+  for (const t of TASKS) if (/^live=[\w\/.-]*$/.test(t)) await run(t, async () => {          /* is a page of the site the same as in the repository: live=stati/ */
+    const u = '/' + t.slice(5).replace(/^\/+/, ''), f = path.join(REPO, u, u.endsWith('/') ? 'index.html' : ''), r = await fetch(SITE_URL + u, { signal: AbortSignal.timeout(20000) }), x = await r.text();
+    log('live: ' + u + ' ' + r.status + ', ' + (fs.existsSync(f) && x === fs.readFileSync(f, 'utf8') ? 'the newest version' : 'differs from the repository') + ', published ' + (r.headers.get('last-modified') || '-') + ', in the cache for ' + (r.headers.get('age') || 0) + ' s' +
+      (/class="hero-latest"/.test(x) ? ', newest article: ' + plainOf(/class="hero-latest"[^>]*>([\s\S]*?)<\/a>/.exec(x)[1].replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ') : ''));
   });
   for (const t of TASKS) if (t.startsWith('redraft=')) await run(t, () => taskRedraft(t.slice(8)));
   for (const t of TASKS) if (t.startsWith('audiofind=')) await run(t, () => require('./music.js').find(decodeURIComponent(t.slice(10)), log));

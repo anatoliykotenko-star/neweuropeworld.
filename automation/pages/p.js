@@ -80,7 +80,7 @@
   /* articles: search and topics */
   var q = $('q'), grid = $('artGrid');
   if (q && grid) {
-    var tag = 'all', cards = all('.card', grid), chips = all('[data-tag]');
+    var tag = 'all', cards = all('.card', grid), chips = all('[data-tag]'), series = d.querySelector('#artGrid .series-row');
     var filter = function () {
       var v = q.value.trim().toLowerCase(), n = 0;
       cards.forEach(function (c) {
@@ -88,6 +88,7 @@
         c.hidden = !ok; if (ok) n++;
       });
       $('noRes').hidden = n > 0;
+      if (series) series.hidden = !!v || tag !== 'all';
     };
     q.addEventListener('input', filter);
     on(W, 'pageshow', filter);          /* the browser puts the old words back after "back" */
